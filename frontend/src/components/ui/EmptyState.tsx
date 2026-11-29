@@ -25,14 +25,14 @@ export function EmptyState({
       )}
       {...props}
     >
-        <div className="w-12 h-12 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-muted)] mb-4">
-          {icon || <Inbox className="w-7 h-7" aria-hidden="true" />}
-        </div>
-        <h3 className="text-lg font-bold text-[#E6ECF8]">{title}</h3>
-        {description && (
-          <p className="mt-1.5 text-sm text-[#9AA8C4] max-w-md">{description}</p>
-        )}
-        {action && <div className="mt-6">{action}</div>}
+      <div className="w-12 h-12 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-muted)] mb-4">
+        {icon || <Inbox className="w-7 h-7" aria-hidden="true" />}
       </div>
-      )
+      <h3 className="text-lg font-bold text-[var(--text-main)]">{title}</h3>
+      {description && (
+          <p className="mt-1.5 text-sm text-[var(--text-muted)] max-w-md">{description}</p>
+      )}
+      {action && <div className="mt-6">{action}</div>}
+    </div>
+  )
 }

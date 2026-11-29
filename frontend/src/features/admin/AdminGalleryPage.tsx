@@ -203,10 +203,10 @@ export default function AdminGalleryPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
           <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-            <ImageIcon className="w-6 h-6 text-[#2F6BFF]" />
+            <ImageIcon className="w-6 h-6 text-[var(--primary)]" />
             Manajemen Galeri & Album Foto
           </h1>
-          <p className="text-sm text-[#9AA8C4] mt-1">
+          <p className="text-sm text-[var(--text-muted)] mt-1">
             Kelola arsip dokumentasi kegiatan warga Karang Taruna RT 001 RW 004.
           </p>
         </div>
@@ -218,9 +218,9 @@ export default function AdminGalleryPage() {
       </div>
 
       {/* Bar Filter & Pencarian */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#0C1427]/60 p-4 rounded-2xl border border-slate-800/80">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[var(--bg-surface)]/60 p-4 rounded-2xl border border-slate-800/80">
         <div className="relative sm:col-span-2">
-          <Search className="w-4 h-4 text-[#9AA8C4] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Cari judul album..."
@@ -229,7 +229,7 @@ export default function AdminGalleryPage() {
               setAlbumSearch(e.target.value)
               setAlbumPage(1)
             }}
-            className="w-full bg-[#060B18] border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-[#2F6BFF]"
+            className="w-full bg-[var(--bg-base)] border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-[var(--primary)]"
           />
         </div>
         <div>
@@ -252,11 +252,11 @@ export default function AdminGalleryPage() {
       {isLoadingAlbums ? (
         <div className="py-20 flex flex-col items-center justify-center gap-3">
           <Spinner size="lg" />
-          <p className="text-sm text-[#9AA8C4]">Memuat daftar album dokumentasi...</p>
+          <p className="text-sm text-[var(--text-muted)]">Memuat daftar album dokumentasi...</p>
         </div>
       ) : albums.length === 0 ? (
         <EmptyState
-          icon={<ImageIcon className="w-8 h-8 text-[#2F6BFF]" />}
+          icon={<ImageIcon className="w-8 h-8 text-[var(--primary)]" />}
           title="Belum Ada Album Dokumentasi"
           description="Buat album dokumentasi untuk menyimpan foto dan kenangan kegiatan Karang Taruna."
           action={
@@ -269,7 +269,7 @@ export default function AdminGalleryPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {albums.map((album) => (
-            <Card key={album.id} className="flex flex-col justify-between border-slate-800/80 bg-[#0C1427]/50 hover:border-slate-700 transition-all">
+            <Card key={album.id} className="flex flex-col justify-between border-slate-800/80 bg-[var(--bg-surface)]/50 hover:border-slate-700 transition-all">
               <div>
                 {/* Cover Album */}
                 <div className="relative aspect-video w-full rounded-t-2xl overflow-hidden bg-slate-900 border-b border-slate-800">
@@ -297,7 +297,7 @@ export default function AdminGalleryPage() {
                 </div>
 
                 <CardHeader className="pb-2">
-                  <div className="flex items-center gap-2 text-xs text-[#22D3EE] font-medium mb-1">
+                  <div className="flex items-center gap-2 text-xs text-[var(--accent)] font-medium mb-1">
                     <Calendar className="w-3.5 h-3.5" />
                     {album.taken_at ? formatDate(album.taken_at) : 'Tanggal tidak disetel'}
                   </div>
@@ -308,14 +308,14 @@ export default function AdminGalleryPage() {
                 </CardHeader>
 
                 {album.event && (
-                  <CardContent className="text-xs text-[#9AA8C4] pt-0">
+                  <CardContent className="text-xs text-[var(--text-muted)] pt-0">
                     <span className="text-slate-500">Terkait agenda:</span> {album.event.title}
                   </CardContent>
                 )}
               </div>
 
               {/* Footer & Aksi Album */}
-              <div className="p-4 border-t border-slate-800/80 flex items-center justify-between gap-2 bg-[#060B18]/40">
+              <div className="p-4 border-t border-slate-800/80 flex items-center justify-between gap-2 bg-[var(--bg-base)]/40">
                 <Button
                   to={`/admin/galeri/${album.id}`}
                   variant="primary"
@@ -373,7 +373,7 @@ export default function AdminGalleryPage() {
           >
             Sebelumnya
           </Button>
-          <span className="text-xs text-[#9AA8C4] px-2">
+          <span className="text-xs text-[var(--text-muted)] px-2">
             Halaman {albumPage} dari {albumTotalPages}
           </span>
           <Button

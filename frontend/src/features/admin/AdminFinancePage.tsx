@@ -444,10 +444,10 @@ export default function AdminFinancePage() {
       {/* Header Halaman */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#E6ECF8] tracking-tight">
+          <h1 className="text-2xl font-extrabold text-[var(--text-main)] tracking-tight">
             Pengelolaan Kas & Keuangan
           </h1>
-          <p className="text-xs sm:text-sm text-[#9AA8C4] mt-1">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">
             Pencatatan kas transparan RT 001 RW 004 dengan integritas bilangan bulat Rupiah dan audit log.
           </p>
         </div>
@@ -498,25 +498,25 @@ export default function AdminFinancePage() {
       {/* Kartu Ringkasan Keuangan */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Saldo Awal */}
-        <Card className="bg-[#0C1427] border-slate-800/80">
+        <Card className="bg-[var(--bg-surface)] border-slate-800/80">
           <CardContent className="p-4 sm:p-5">
-            <span className="text-xs font-semibold text-[#9AA8C4] uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
               Saldo Awal Kas
             </span>
-            <span className="text-xl sm:text-2xl font-extrabold text-[#E6ECF8] mt-1 block">
+            <span className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)] mt-1 block">
               {formatRupiah(settings?.opening_balance ?? 0)}
             </span>
-            <span className="text-[11px] text-[#9AA8C4] block mt-1">
+            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
               Per {settings?.opening_date ? formatDate(settings.opening_date) : '-'}
             </span>
           </CardContent>
         </Card>
 
         {/* Pemasukan Terbit */}
-        <Card className="bg-[#0C1427] border-slate-800/80">
+        <Card className="bg-[var(--bg-surface)] border-slate-800/80">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#9AA8C4] uppercase tracking-wider">
+              <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                 Total Pemasukan (Terbit)
               </span>
               <ArrowUpRight className="w-4 h-4 text-emerald-400" />
@@ -524,17 +524,17 @@ export default function AdminFinancePage() {
             <span className="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1 block">
               {formatRupiah(totalIncome)}
             </span>
-            <span className="text-[11px] text-[#9AA8C4] block mt-1">
+            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
               Daftar tersaring saat ini
             </span>
           </CardContent>
         </Card>
 
         {/* Pengeluaran Terbit */}
-        <Card className="bg-[#0C1427] border-slate-800/80">
+        <Card className="bg-[var(--bg-surface)] border-slate-800/80">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#9AA8C4] uppercase tracking-wider">
+              <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                 Total Pengeluaran (Terbit)
               </span>
               <ArrowDownRight className="w-4 h-4 text-rose-400" />
@@ -542,25 +542,25 @@ export default function AdminFinancePage() {
             <span className="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1 block">
               {formatRupiah(totalExpense)}
             </span>
-            <span className="text-[11px] text-[#9AA8C4] block mt-1">
+            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
               Daftar tersaring saat ini
             </span>
           </CardContent>
         </Card>
 
         {/* Saldo Kas Berjalan */}
-        <Card className="bg-[#0C1427] border-[#2F6BFF]/40 shadow-lg shadow-blue-950/20">
+        <Card className="bg-[var(--bg-surface)] border-[var(--primary)]/40 shadow-lg shadow-blue-950/20">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#22D3EE] uppercase tracking-wider">
+              <span className="text-xs font-semibold text-[var(--accent)] uppercase tracking-wider">
                 Saldo Kas Berjalan
               </span>
-              <Wallet className="w-4 h-4 text-[#22D3EE]" />
+              <Wallet className="w-4 h-4 text-[var(--accent)]" />
             </div>
-            <span className="text-xl sm:text-2xl font-black text-[#22D3EE] mt-1 block">
+            <span className="text-xl sm:text-2xl font-black text-[var(--accent)] mt-1 block">
               {formatRupiah((settings?.opening_balance ?? 0) + totalIncome - totalExpense)}
             </span>
-            <span className="text-[11px] text-[#9AA8C4] block mt-1">
+            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
               Akumulasi tersaring
             </span>
           </CardContent>
@@ -568,18 +568,18 @@ export default function AdminFinancePage() {
       </div>
 
       {/* Filter dan Pencarian */}
-      <Card className="bg-[#0C1427] border-slate-800/80">
+      <Card className="bg-[var(--bg-surface)] border-slate-800/80">
         <CardContent className="p-4 sm:p-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {/* Cari */}
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9AA8C4]" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                 placeholder="Cari transaksi / pihak..."
-                className="w-full pl-10 pr-4 py-2.5 bg-[#060B18] border border-slate-700/80 rounded-xl text-sm text-[#E6ECF8] placeholder-[#9AA8C4]/60 focus:outline-none focus:border-[#2F6BFF] min-h-[44px]"
+                className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-base)] border border-slate-700/80 rounded-xl text-sm text-[var(--text-main)] placeholder-[#9AA8C4]/60 focus:outline-none focus:border-[var(--primary)] min-h-[44px]"
               />
             </div>
 
@@ -641,11 +641,11 @@ export default function AdminFinancePage() {
       {loading ? (
         <div className="p-16 flex flex-col items-center justify-center gap-3">
           <Spinner />
-          <p className="text-sm text-[#9AA8C4]">Memuat transaksi kas...</p>
+          <p className="text-sm text-[var(--text-muted)]">Memuat transaksi kas...</p>
         </div>
       ) : transactions.length === 0 ? (
         <EmptyState
-          icon={<Wallet className="w-8 h-8 text-[#22D3EE]" />}
+          icon={<Wallet className="w-8 h-8 text-[var(--accent)]" />}
           title="Tidak ada transaksi ditemukan"
           description="Belum ada transaksi yang sesuai dengan filter atau kata kunci saat ini."
           action={
@@ -661,7 +661,7 @@ export default function AdminFinancePage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-800/80 bg-[#080E1E] text-xs font-semibold text-[#9AA8C4] uppercase tracking-wider">
+                    <tr className="border-b border-slate-800/80 bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                       <th className="py-3.5 px-4">Tanggal</th>
                       <th className="py-3.5 px-4">Jenis & Kategori</th>
                       <th className="py-3.5 px-4">Keterangan & Pihak</th>
@@ -677,7 +677,7 @@ export default function AdminFinancePage() {
                       const isCorrection = tx.corrects_id !== null
                       return (
                         <tr key={tx.id} className="hover:bg-slate-800/20 transition-colors">
-                          <td className="py-4 px-4 whitespace-nowrap text-xs text-[#9AA8C4] font-medium">
+                          <td className="py-4 px-4 whitespace-nowrap text-xs text-[var(--text-muted)] font-medium">
                             {formatDate(tx.transaction_date)}
                           </td>
                           <td className="py-4 px-4 whitespace-nowrap">
@@ -690,15 +690,15 @@ export default function AdminFinancePage() {
                               >
                                 {isIncome ? 'Masuk' : 'Keluar'}
                               </span>
-                              <span className="text-xs text-[#E6ECF8] font-medium">
+                              <span className="text-xs text-[var(--text-main)] font-medium">
                                 {tx.category ? tx.category.name : '-'}
                               </span>
                             </div>
                           </td>
                           <td className="py-4 px-4 max-w-xs">
-                            <p className="font-semibold text-[#E6ECF8] truncate">{tx.description}</p>
+                            <p className="font-semibold text-[var(--text-main)] truncate">{tx.description}</p>
                             {tx.counterparty && (
-                              <p className="text-[11px] text-[#9AA8C4] truncate">
+                              <p className="text-[11px] text-[var(--text-muted)] truncate">
                                 Pihak: {tx.counterparty}{' '}
                                 {tx.counterparty_public ? (
                                   <span className="text-cyan-400 font-medium">(Tampil di publik)</span>
@@ -726,7 +726,7 @@ export default function AdminFinancePage() {
                                   setActiveProofTx(tx)
                                   setIsProofModalOpen(true)
                                 }}
-                                className="inline-flex items-center gap-1 text-xs text-[#22D3EE] hover:underline cursor-pointer"
+                                className="inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:underline cursor-pointer"
                                 title="Lihat bukti nota privat"
                               >
                                 <Receipt className="w-4 h-4" />
@@ -739,7 +739,7 @@ export default function AdminFinancePage() {
                                   setActiveProofTx(tx)
                                   setIsProofModalOpen(true)
                                 }}
-                                className="text-xs text-slate-500 hover:text-[#22D3EE] cursor-pointer"
+                                className="text-xs text-slate-500 hover:text-[var(--accent)] cursor-pointer"
                                 title="Unggah bukti nota"
                               >
                                 + Nota
@@ -762,7 +762,7 @@ export default function AdminFinancePage() {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleOpenEditTx(tx)}
-                                className="text-[#9AA8C4] hover:text-[#22D3EE] min-h-[44px] min-w-[44px] px-2"
+                                className="text-[var(--text-muted)] hover:text-[var(--accent)] min-h-[44px] min-w-[44px] px-2"
                                 title="Ubah transaksi ini"
                                 aria-label="Ubah transaksi ini"
                               >
@@ -817,7 +817,7 @@ export default function AdminFinancePage() {
 
             {/* Paginasi */}
             {lastPage > 1 && (
-              <div className="flex items-center justify-between p-3 bg-[#0C1427] border border-slate-800/80 rounded-xl text-xs text-[#9AA8C4]">
+              <div className="flex items-center justify-between p-3 bg-[var(--bg-surface)] border border-slate-800/80 rounded-xl text-xs text-[var(--text-muted)]">
                 <span>
                   Menampilkan halaman {currentPage} dari {lastPage} (Total {totalItems} transaksi)
                 </span>
@@ -866,7 +866,7 @@ export default function AdminFinancePage() {
                   }}
                   className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-sm font-bold transition-all ${txType === 'income'
                     ? 'bg-emerald-950/40 border-emerald-500 text-emerald-300'
-                    : 'bg-[#060B18] border-slate-800 text-slate-400 hover:text-white'
+                    : 'bg-[var(--bg-base)] border-slate-800 text-slate-400 hover:text-white'
                     }`}
                 >
                   <ArrowUpRight className="w-4 h-4 text-emerald-400" />
@@ -882,7 +882,7 @@ export default function AdminFinancePage() {
                   }}
                   className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-sm font-bold transition-all ${txType === 'expense'
                     ? 'bg-rose-950/40 border-rose-500 text-rose-300'
-                    : 'bg-[#060B18] border-slate-800 text-slate-400 hover:text-white'
+                    : 'bg-[var(--bg-base)] border-slate-800 text-slate-400 hover:text-white'
                     }`}
                 >
                   <ArrowDownRight className="w-4 h-4 text-rose-400" />
@@ -945,12 +945,12 @@ export default function AdminFinancePage() {
 
               {/* Checkbox Publikasi Pihak */}
               {txCounterparty && (
-                <label className="flex items-center gap-2.5 p-3 bg-[#060B18] border border-slate-800 rounded-xl cursor-pointer text-xs text-[#9AA8C4]">
+                <label className="flex items-center gap-2.5 p-3 bg-[var(--bg-base)] border border-slate-800 rounded-xl cursor-pointer text-xs text-[var(--text-muted)]">
                   <input
                     type="checkbox"
                     checked={txCounterpartyPublic}
                     onChange={(e) => setTxCounterpartyPublic(e.target.checked)}
-                    className="w-4 h-4 rounded text-[#2F6BFF] bg-slate-800 border-slate-700"
+                    className="w-4 h-4 rounded text-[var(--primary)] bg-slate-800 border-slate-700"
                   />
                   <span>Tampilkan nama pihak &quot;{txCounterparty}&quot; pada laporan transparansi warga.</span>
                 </label>
@@ -1015,8 +1015,8 @@ export default function AdminFinancePage() {
           >
             <div className="space-y-6">
               {/* Form Tambah Kategori */}
-              <div className="p-4 bg-[#060B18] border border-slate-800 rounded-xl space-y-3">
-                <span className="text-xs font-bold text-[#E6ECF8] uppercase tracking-wider block">
+              <div className="p-4 bg-[var(--bg-base)] border border-slate-800 rounded-xl space-y-3">
+                <span className="text-xs font-bold text-[var(--text-main)] uppercase tracking-wider block">
                   Tambah Kategori Baru
                 </span>
                 <div className="flex gap-2">
@@ -1053,13 +1053,13 @@ export default function AdminFinancePage() {
 
               {/* Daftar Kategori */}
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                <span className="text-xs font-semibold text-[#9AA8C4] uppercase tracking-wider block">
+                <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
                   Daftar Kategori Tersedia:
                 </span>
                 {categories.map((cat) => (
                   <div
                     key={cat.id}
-                    className="flex items-center justify-between p-3 bg-[#060B18] border border-slate-800/80 rounded-xl text-xs"
+                    className="flex items-center justify-between p-3 bg-[var(--bg-base)] border border-slate-800/80 rounded-xl text-xs"
                   >
                     <div className="flex items-center gap-2">
                       <span
@@ -1068,7 +1068,7 @@ export default function AdminFinancePage() {
                       >
                         {cat.type === 'income' ? 'Masuk' : 'Keluar'}
                       </span>
-                      <span className={`font-medium ${cat.is_active ? 'text-[#E6ECF8]' : 'text-slate-500 line-through'}`}>
+                      <span className={`font-medium ${cat.is_active ? 'text-[var(--text-main)]' : 'text-slate-500 line-through'}`}>
                         {cat.name}
                       </span>
                     </div>
@@ -1108,7 +1108,7 @@ export default function AdminFinancePage() {
             size="md"
           >
             <div className="space-y-4">
-              <p className="text-xs text-[#9AA8C4] leading-relaxed">
+              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                 Saldo awal adalah angka saldo pembuka buku kas sebelum transaksi dicatat. Seluruh admin dan superadmin memiliki akses penuh untuk memperbarui nilai ini.
               </p>
 
@@ -1169,14 +1169,14 @@ export default function AdminFinancePage() {
           >
             {activeProofTx && (
               <div className="space-y-4">
-                <div className="text-xs text-[#9AA8C4]">
+                <div className="text-xs text-[var(--text-muted)]">
                   Transaksi: <strong>{activeProofTx.description}</strong> ({formatRupiah(activeProofTx.amount)})
                 </div>
 
                 {/* Jika Bukti Nota Sudah Ada */}
                 {activeProofTx.proof_path ? (
                   <div className="space-y-3">
-                    <div className="p-2 bg-[#060B18] border border-slate-800 rounded-xl overflow-hidden flex items-center justify-center max-h-80">
+                    <div className="p-2 bg-[var(--bg-base)] border border-slate-800 rounded-xl overflow-hidden flex items-center justify-center max-h-80">
                       <img
                         src={getAdminFinanceProofUrl(activeProofTx.id)}
                         alt="Bukti Nota Kas"
@@ -1188,7 +1188,7 @@ export default function AdminFinancePage() {
                         href={getAdminFinanceProofUrl(activeProofTx.id)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-[#22D3EE] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:underline"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         Buka Ukuran Penuh

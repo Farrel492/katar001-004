@@ -35,7 +35,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="block text-sm font-medium text-[#E6ECF8] select-none"
+            className="block text-sm font-medium text-[var(--text-main)] select-none"
           >
             {label}
           </label>
@@ -51,47 +51,47 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
               'focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent min-h-[44px] appearance-none pr-10 cursor-pointer',
               hasError
                 ? 'border-red-500 focus:ring-red-400'
-                : 'border-[var(--border-strong)] hover:border-slate-500',
+                : 'border-[var(--border-strong)] hover:border-[var(--text-muted)]',
           className,
             )}
           {...props}
           >
-          {options.map((opt) => (
-            <option
-              key={opt.value}
-              value={opt.value}
-              disabled={opt.disabled}
-              className="bg-[#0C1427] text-[#E6ECF8]"
-            >
-              {opt.label}
-            </option>
-          ))}
-        </select>
-        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#9AA8C4]">
+              {options.map((opt) => (
+                <option
+                  key={opt.value}
+                  value={opt.value}
+                  disabled={opt.disabled}
+                  className="bg-[var(--bg-surface)] text-[var(--text-main)]"
+                >
+                  {opt.label}
+                </option>
+              ))}
+          </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[var(--text-muted)]">
           <svg
             className="h-4 w-4 fill-current"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 20 20"
             aria-hidden="true"
           >
-            <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
-          </svg>
-        </div>
+          <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+        </svg>
       </div>
-        {
-      helperText && !hasError && (
-        <p id={helperId} className="text-xs text-[#9AA8C4]">
-          {helperText}
-        </p>
-      )
-    }
-    {
-      hasError && (
-        <p id={errorId} className="text-xs text-red-400 font-medium">
-          {errorMessage}
-        </p>
-      )
-    }
+        </div >
+{
+  helperText && !hasError && (
+    <p id={helperId} className="text-xs text-[var(--text-muted)]">
+      {helperText}
+    </p>
+  )
+}
+{
+  hasError && (
+    <p id={errorId} className="text-xs text-red-400 font-medium">
+      {errorMessage}
+    </p>
+  )
+}
       </div >
     )
   },

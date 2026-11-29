@@ -24,14 +24,14 @@ export function FormField({
     <div className={cn('w-full space-y-1.5', className)}>
       <label
         htmlFor={htmlFor}
-        className="block text-sm font-medium text-[#E6ECF8] select-none"
+        className="block text-sm font-medium text-[var(--text-main)] select-none"
       >
         {label}
         {required && <span className="text-red-400 ml-1" aria-hidden="true">*</span>}
       </label>
       {children}
       {helperText && !errorMessage && (
-        <p className="text-xs text-[#9AA8C4]">{helperText}</p>
+        <p className="text-xs text-[var(--text-muted)]">{helperText}</p>
       )}
       {errorMessage && (
         <p className="text-xs text-red-400 font-medium" role="alert">

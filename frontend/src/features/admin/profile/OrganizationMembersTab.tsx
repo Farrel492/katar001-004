@@ -262,13 +262,13 @@ export default function OrganizationMembersTab({
               className="w-10 h-10 rounded-xl object-cover border border-slate-700/60 shrink-0"
             />
           ) : (
-            <div className="w-10 h-10 rounded-xl bg-[#111B33] border border-slate-700/60 flex items-center justify-center text-xs font-bold text-[#22D3EE] shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] border border-slate-700/60 flex items-center justify-center text-xs font-bold text-[var(--accent)] shrink-0">
               {getInitials(row.name)}
             </div>
           )}
           <div>
-            <div className="font-semibold text-[#E6ECF8]">{row.name}</div>
-            <div className="text-xs text-[#9AA8C4]">{row.position}</div>
+            <div className="font-semibold text-[var(--text-main)]">{row.name}</div>
+            <div className="text-xs text-[var(--text-muted)]">{row.position}</div>
           </div>
         </div>
       ),
@@ -278,8 +278,8 @@ export default function OrganizationMembersTab({
       header: 'Divisi / Periode',
       render: (row) => (
         <div className="text-xs space-y-0.5">
-          <div className="text-[#E6ECF8]">{row.division || '-'}</div>
-          <div className="text-[#9AA8C4]">{row.period || '-'}</div>
+          <div className="text-[var(--text-main)]">{row.division || '-'}</div>
+          <div className="text-[var(--text-muted)]">{row.period || '-'}</div>
         </div>
       ),
     },
@@ -290,7 +290,7 @@ export default function OrganizationMembersTab({
         <button
           type="button"
           onClick={() => handleToggleVisible(row)}
-          className="min-h-[44px] inline-flex items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE] rounded-full"
+          className="min-h-[44px] inline-flex items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-full"
           aria-label={`Ubah visibilitas ${row.name}`}
         >
           {row.is_visible ? (
@@ -333,7 +333,7 @@ export default function OrganizationMembersTab({
             aria-label={`Ubah ${row.name}`}
             title="Ubah data"
           >
-            <Edit2 className="w-4 h-4 text-[#22D3EE]" />
+            <Edit2 className="w-4 h-4 text-[var(--accent)]" />
           </Button>
           <Button
             type="button"
@@ -358,8 +358,8 @@ export default function OrganizationMembersTab({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-[#E6ECF8]">Daftar Pengurus Organisasi</h2>
-          <p className="text-xs text-[#9AA8C4]">
+          <h2 className="text-lg font-bold text-[var(--text-main)]">Daftar Pengurus Organisasi</h2>
+          <p className="text-xs text-[var(--text-muted)]">
             Atur urutan agar Pembina & Ketua berada di posisi teratas. Gunakan tombol Naik/Turun.
           </p>
         </div>
@@ -396,14 +396,14 @@ export default function OrganizationMembersTab({
                     className="w-12 h-12 rounded-xl object-cover border border-slate-700/60 shrink-0"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-xl bg-[#111B33] border border-slate-700/60 flex items-center justify-center text-sm font-bold text-[#22D3EE] shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-[var(--bg-elevated)] border border-slate-700/60 flex items-center justify-center text-sm font-bold text-[var(--accent)] shrink-0">
                     {getInitials(row.name)}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h3 className="font-bold text-[#E6ECF8] truncate">{row.name}</h3>
-                  <p className="text-xs text-[#22D3EE] truncate">{row.position}</p>
-                  <p className="text-xs text-[#9AA8C4] truncate">
+                  <h3 className="font-bold text-[var(--text-main)] truncate">{row.name}</h3>
+                  <p className="text-xs text-[var(--accent)] truncate">{row.position}</p>
+                  <p className="text-xs text-[var(--text-muted)] truncate">
                     {[row.division, row.period].filter(Boolean).join(' • ') || '-'}
                   </p>
                 </div>
@@ -468,7 +468,7 @@ export default function OrganizationMembersTab({
                   className="min-h-[44px] min-w-[44px]"
                   aria-label={`Ubah ${row.name}`}
                 >
-                  <Edit2 className="w-4 h-4 text-[#22D3EE]" />
+                  <Edit2 className="w-4 h-4 text-[var(--accent)]" />
                 </Button>
                 <Button
                   type="button"
@@ -555,14 +555,14 @@ export default function OrganizationMembersTab({
             rows={3}
           />
 
-          <label className="flex items-center gap-3 p-3 rounded-xl bg-[#060B18] border border-slate-800 cursor-pointer min-h-[44px]">
+          <label className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-base)] border border-slate-800 cursor-pointer min-h-[44px]">
             <input
               type="checkbox"
               checked={form.is_visible}
               onChange={(e) => setForm((p) => ({ ...p, is_visible: e.target.checked }))}
-              className="w-4 h-4 rounded text-[#2F6BFF] focus:ring-2 focus:ring-[#22D3EE]"
+              className="w-4 h-4 rounded text-[var(--primary)] focus:ring-2 focus:ring-[var(--accent)]"
             />
-            <span className="text-sm text-[#E6ECF8]">
+            <span className="text-sm text-[var(--text-main)]">
               Tampilkan di halaman publik warga
             </span>
           </label>

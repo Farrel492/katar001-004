@@ -21,7 +21,7 @@ export function Spinner({
   return (
     <div className="inline-flex items-center justify-center gap-2" role="status">
       <svg
-        className={cn('animate-spin text-[#22D3EE]', sizeClasses[size], className)}
+        className={cn('animate-spin text-[var(--accent)]', sizeClasses[size], className)}
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
         viewBox="0 0 24 24"

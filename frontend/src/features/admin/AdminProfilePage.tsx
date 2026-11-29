@@ -38,7 +38,7 @@ export default function AdminProfilePage() {
       <div
         role="tablist"
         aria-label="Bagian Profil dan Struktur"
-        className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-[#0C1427] border border-slate-800/80 w-fit"
+        className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-[var(--bg-surface)] border border-slate-800/80 w-fit"
       >
         <button
           type="button"
@@ -46,10 +46,10 @@ export default function AdminProfilePage() {
           aria-selected={activeTab === 'profile'}
           onClick={() => setActiveTab('profile')}
           className={cn(
-            'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE]',
+            'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]',
             activeTab === 'profile'
               ? 'bg-[#2F6BFF] text-white shadow-md shadow-blue-950/50'
-              : 'text-[#9AA8C4] hover:text-white hover:bg-slate-800/40',
+              : 'text-[var(--text-muted)] hover:text-white hover:bg-slate-800/40',
           )}
         >
           <Building2 className="w-4 h-4" aria-hidden="true" />
@@ -61,10 +61,10 @@ export default function AdminProfilePage() {
           aria-selected={activeTab === 'members'}
           onClick={() => setActiveTab('members')}
           className={cn(
-            'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#22D3EE]',
+            'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]',
             activeTab === 'members'
               ? 'bg-[#2F6BFF] text-white shadow-md shadow-blue-950/50'
-              : 'text-[#9AA8C4] hover:text-white hover:bg-slate-800/40',
+              : 'text-[var(--text-muted)] hover:text-white hover:bg-slate-800/40',
           )}
         >
           <Users className="w-4 h-4" aria-hidden="true" />

@@ -28,25 +28,25 @@ export function StatCard({
       className={cn(
         'p-6 rounded-2xl border transition-all duration-200',
         featured
-          ? 'glass-effect shadow-xl shadow-cyan-950/20'
-          : 'bg-[#0C1427] border-slate-800/80 shadow-md',
+          ?'bg-[var(--bg-elevated)] border-[var(--border-strong)] shadow-md'
+          : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] shadow-sm',
         className,
       )}
       {...props}
     >
       <div className="flex items-center justify-between gap-4">
-        <span className="text-sm font-medium text-[#9AA8C4] tracking-wide">
-          {title}
-        </span>
-        {icon && (
-          <div className="w-10 h-10 rounded-xl bg-[#111B33] border border-slate-700/40 flex items-center justify-center text-[#22D3EE] shrink-0">
+          <span className="text-sm font-medium text-[var(--text-muted)] tracking-wide">
+            {title}
+          </span>
+          {icon && (
+          <div className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--accent)] shrink-0">
             {icon}
           </div>
         )}
       </div>
 
       <div className="mt-3">
-        <div className="text-2xl sm:text-3xl font-extrabold text-[#E6ECF8] tabular-nums tracking-tight">
+        <div className="text-2xl sm:text-3xl font-extrabold text-[var(--text-main)] tabular-nums tracking-tight">
           {value}
         </div>
         {(description || trend) && (
@@ -64,11 +64,11 @@ export function StatCard({
               </span>
             )}
             {description && (
-              <span className="text-xs text-[#9AA8C4]">{description}</span>
+              <span className="text-xs text-[var(--text-muted)]">{description}</span>
             )}
           </div>
         )}
       </div>
     </div>
-  )
-}
+          )
+          }

@@ -251,7 +251,7 @@ export default function OrganizationProfileTab({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-[#22D3EE]" aria-hidden="true" />
+            <Building2 className="w-5 h-5 text-[var(--accent)]" aria-hidden="true" />
             Logo & Identitas Organisasi
           </CardTitle>
         </CardHeader>
@@ -309,7 +309,7 @@ export default function OrganizationProfileTab({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <FileText className="w-5 h-5 text-[#22D3EE]" aria-hidden="true" />
+            <FileText className="w-5 h-5 text-[var(--accent)]" aria-hidden="true" />
             Tentang & Sejarah
           </CardTitle>
         </CardHeader>
@@ -338,7 +338,7 @@ export default function OrganizationProfileTab({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Target className="w-5 h-5 text-[#22D3EE]" aria-hidden="true" />
+            <Target className="w-5 h-5 text-[var(--accent)]" aria-hidden="true" />
             Visi, Misi & Nilai Utama
           </CardTitle>
         </CardHeader>
@@ -356,7 +356,7 @@ export default function OrganizationProfileTab({
           {/* Daftar Misi */}
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <label className="text-sm font-medium text-[#E6ECF8]">
+              <label className="text-sm font-medium text-[var(--text-main)]">
                 Daftar Misi Organisasi
               </label>
               <Button
@@ -380,7 +380,7 @@ export default function OrganizationProfileTab({
             <div className="space-y-2.5">
               {form.missions.map((mission, idx) => (
                 <div key={idx} className="flex items-start gap-2">
-                  <span className="min-w-[28px] h-[44px] flex items-center justify-center text-xs font-bold text-[#9AA8C4] tabular-nums">
+                  <span className="min-w-[28px] h-[44px] flex items-center justify-center text-xs font-bold text-[var(--text-muted)] tabular-nums">
                     {idx + 1}.
                   </span>
                   <div className="flex-1">
@@ -436,7 +436,7 @@ export default function OrganizationProfileTab({
           {/* Daftar Nilai Utama */}
           <div className="space-y-3 pt-4 border-t border-slate-800/70">
             <div className="flex items-center justify-between gap-2">
-              <label className="text-sm font-medium text-[#E6ECF8]">
+              <label className="text-sm font-medium text-[var(--text-main)]">
                 Nilai Utama Organisasi
               </label>
               <Button
@@ -452,7 +452,7 @@ export default function OrganizationProfileTab({
             </div>
 
             {(!form.values || form.values.length === 0) && (
-              <p className="text-xs text-[#9AA8C4]">
+              <p className="text-xs text-[var(--text-muted)]">
                 Belum ada nilai utama ditambahkan (opsional).
               </p>
             )}
@@ -491,7 +491,7 @@ export default function OrganizationProfileTab({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Phone className="w-5 h-5 text-[#22D3EE]" aria-hidden="true" />
+            <Phone className="w-5 h-5 text-[var(--accent)]" aria-hidden="true" />
             Kontak & Media Sosial Resmi
           </CardTitle>
         </CardHeader>

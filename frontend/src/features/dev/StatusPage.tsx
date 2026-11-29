@@ -11,7 +11,7 @@ export default function StatusPage() {
   })
 
   return (
-    <div className="min-h-screen bg-[#060B18] text-[#E6ECF8] py-12 antialiased">
+    <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-main)] py-12 antialiased">
       <Container size="narrow">
         <PageHeader
           title="Status Sistem"
@@ -27,7 +27,7 @@ export default function StatusPage() {
             {isLoading && (
               <div className="flex flex-col items-center justify-center py-10 space-y-3">
                 <div className="w-8 h-8 border-4 border-cyan-500/20 border-t-cyan-400 rounded-full animate-spin" />
-                <p className="text-sm text-[#9AA8C4]">Memeriksa status server...</p>
+                <p className="text-sm text-[var(--text-muted)]">Memeriksa status server...</p>
               </div>
             )}
 
@@ -44,8 +44,8 @@ export default function StatusPage() {
 
             {!isLoading && data && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-[#111B33] border border-slate-800 rounded-xl p-4">
-                  <span className="text-xs uppercase tracking-wider text-[#9AA8C4] font-semibold">
+                <div className="bg-[var(--bg-elevated)] border border-slate-800 rounded-xl p-4">
+                  <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
                     Status API Backend
                   </span>
                   <div className="flex items-center space-x-2 mt-2">
@@ -60,8 +60,8 @@ export default function StatusPage() {
                   </div>
                 </div>
 
-                <div className="bg-[#111B33] border border-slate-800 rounded-xl p-4">
-                  <span className="text-xs uppercase tracking-wider text-[#9AA8C4] font-semibold">
+                <div className="bg-[var(--bg-elevated)] border border-slate-800 rounded-xl p-4">
+                  <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
                     Koneksi Database (MySQL)
                   </span>
                   <div className="flex items-center space-x-2 mt-2">
@@ -76,8 +76,8 @@ export default function StatusPage() {
                   </div>
                 </div>
 
-                <div className="bg-[#111B33] border border-slate-800 rounded-xl p-4 sm:col-span-2">
-                  <span className="text-xs uppercase tracking-wider text-[#9AA8C4] font-semibold">
+                <div className="bg-[var(--bg-elevated)] border border-slate-800 rounded-xl p-4 sm:col-span-2">
+                  <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
                     Nama Aplikasi
                   </span>
                   <p className="text-sm font-medium text-slate-200 mt-1">
@@ -85,8 +85,8 @@ export default function StatusPage() {
                   </p>
                 </div>
 
-                <div className="bg-[#111B33] border border-slate-800 rounded-xl p-4 sm:col-span-2">
-                  <span className="text-xs uppercase tracking-wider text-[#9AA8C4] font-semibold">
+                <div className="bg-[var(--bg-elevated)] border border-slate-800 rounded-xl p-4 sm:col-span-2">
+                  <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
                     Waktu Server (Asia/Jakarta)
                   </span>
                   <p className="text-sm font-mono text-cyan-300 mt-1">
@@ -101,7 +101,7 @@ export default function StatusPage() {
             )}
 
             <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
-              <span className="text-xs text-[#9AA8C4]">
+              <span className="text-xs text-[var(--text-muted)]">
                 Path: <code className="text-cyan-400">/api/health</code>
               </span>
               <Button

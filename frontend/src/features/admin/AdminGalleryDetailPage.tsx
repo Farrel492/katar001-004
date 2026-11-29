@@ -190,7 +190,7 @@ export default function AdminGalleryDetailPage() {
     return (
       <div className="py-24 flex flex-col items-center justify-center gap-3">
         <Spinner size="lg" />
-        <p className="text-sm text-[#9AA8C4]">Memuat informasi album & foto...</p>
+        <p className="text-sm text-[var(--text-muted)]">Memuat informasi album & foto...</p>
       </div>
     )
   }
@@ -218,7 +218,7 @@ export default function AdminGalleryDetailPage() {
       <div className="space-y-3 border-b border-slate-800 pb-5">
         <Link
           to="/admin/galeri"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#9AA8C4] hover:text-white transition"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)] hover:text-white transition"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Kembali ke Semua Album
@@ -227,11 +227,11 @@ export default function AdminGalleryDetailPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-              <ImageIcon className="w-6 h-6 text-[#2F6BFF]" />
+              <ImageIcon className="w-6 h-6 text-[var(--primary)]" />
               {album.title}
             </h1>
-            <div className="flex items-center gap-2 text-xs text-[#9AA8C4] mt-1">
-              <Calendar className="w-3.5 h-3.5 text-[#22D3EE]" />
+            <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] mt-1">
+              <Calendar className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>{album.taken_at ? formatDate(album.taken_at) : 'Tanggal tidak disetel'}</span>
               <span>•</span>
               <span className="text-emerald-400 font-medium">Status: {album.status === 'published' ? 'Terbit' : 'Draft'}</span>
@@ -241,14 +241,14 @@ export default function AdminGalleryDetailPage() {
       </div>
 
       {/* Area Unggah Banyak Foto */}
-      <div className="p-5 rounded-2xl bg-[#0C1427]/70 border border-slate-800 space-y-4">
+      <div className="p-5 rounded-2xl bg-[var(--bg-surface)]/70 border border-slate-800 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <Upload className="w-4 h-4 text-[#2F6BFF]" />
+              <Upload className="w-4 h-4 text-[var(--primary)]" />
               Unggah Foto Baru
             </h2>
-            <p className="text-xs text-[#9AA8C4] mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Maksimal 10 foto sekaligus. Format JPG, PNG, atau WebP (maks 2 MB per file).
             </p>
           </div>
@@ -305,7 +305,7 @@ export default function AdminGalleryDetailPage() {
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-slate-800/80">
-              <span className="text-xs text-[#9AA8C4]">
+              <span className="text-xs text-[var(--text-muted)]">
                 {uploadFiles.length} foto siap diunggah
               </span>
               <Button
@@ -332,13 +332,13 @@ export default function AdminGalleryDetailPage() {
       <div>
         <h2 className="text-sm font-bold text-white mb-3 flex items-center justify-between">
           <span>Daftar Foto Tersimpan ({album.photos?.length || 0})</span>
-          <span className="text-xs text-[#9AA8C4] font-normal">
+          <span className="text-xs text-[var(--text-muted)] font-normal">
             Gunakan tombol panah untuk mengatur urutan tampilan foto.
           </span>
         </h2>
 
         {!album.photos || album.photos.length === 0 ? (
-          <div className="py-16 text-center text-xs text-[#9AA8C4] bg-slate-900/30 rounded-2xl border border-slate-800">
+          <div className="py-16 text-center text-xs text-[var(--text-muted)] bg-slate-900/30 rounded-2xl border border-slate-800">
             Belum ada foto dalam album ini. Silakan pilih dan unggah foto pada formulir di atas.
           </div>
         ) : (
@@ -348,8 +348,8 @@ export default function AdminGalleryDetailPage() {
               return (
                 <div
                   key={photo.id}
-                  className={`rounded-2xl overflow-hidden bg-[#0C1427] border transition-all flex flex-col justify-between ${
-                    isCover ? 'border-[#2F6BFF] ring-1 ring-[#2F6BFF]' : 'border-slate-800'
+                  className={`rounded-2xl overflow-hidden bg-[var(--bg-surface)] border transition-all flex flex-col justify-between ${
+                    isCover ? 'border-[var(--primary)] ring-1 ring-[#2F6BFF]' : 'border-slate-800'
                   }`}
                 >
                   <div className="relative aspect-video w-full bg-slate-950 overflow-hidden">
@@ -378,7 +378,7 @@ export default function AdminGalleryDetailPage() {
                           value={captionInput}
                           onChange={(e) => setCaptionInput(e.target.value)}
                           placeholder="Tulis keterangan foto..."
-                          className="w-full text-xs bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-white focus:outline-none focus:border-[#2F6BFF]"
+                          className="w-full text-xs bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-white focus:outline-none focus:border-[var(--primary)]"
                           maxLength={200}
                         />
                         <div className="flex justify-end gap-1">
@@ -401,7 +401,7 @@ export default function AdminGalleryDetailPage() {
                       </div>
                     ) : (
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-xs text-[#E6ECF8] line-clamp-2 italic">
+                        <p className="text-xs text-[var(--text-main)] line-clamp-2 italic">
                           {photo.caption || <span className="text-slate-600">Tanpa keterangan</span>}
                         </p>
                         <button

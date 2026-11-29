@@ -79,55 +79,55 @@ export function Modal({
       } else {
         container.focus()
       }
-  }, 50)
+    }, 50)
 
-  window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('keydown', handleKeyDown)
 
-  return () => {
-    window.clearTimeout(timer)
-    window.removeEventListener('keydown', handleKeyDown)
-    document.body.style.overflow = originalOverflow
-    previousFocusRef.current?.focus?.()
-  }
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = originalOverflow
+      previousFocusRef.current?.focus?.()
+    }
   }, [isOpen, handleKeyDown]) // handleKeyDown stabil → effect hanya jalan saat isOpen berubah
 
-if (!isOpen) return null
+  if (!isOpen) return null
 
-const sizeClasses: Record<NonNullable<ModalProps['size']>, string> = {
-  sm: 'max-w-md',
-  md: 'max-w-lg',
-  lg: 'max-w-2xl',
-  xl: 'max-w-4xl',
-}
+  const sizeClasses: Record<NonNullable<ModalProps['size']>, string> = {
+    sm: 'max-w-md',
+    md: 'max-w-lg',
+    lg: 'max-w-2xl',
+    xl: 'max-w-4xl',
+  }
 
-return (
-  <div
-    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs overflow-y-auto"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby={titleId}
-    aria-describedby={description ? descId : undefined}
-    onMouseDown={(e) => {
-      if (closeOnOverlayClick && e.target === e.currentTarget) {
-        onClose()
-      }
-    }}
-  >
+  return (
     <div
-      ref={dialogRef}
-      tabIndex={-1}
-      className={cn(
-        'bg-[#0C1427] border border-slate-800 rounded-2xl w-full overflow-hidden shadow-2xl my-auto focus:outline-none',
-        sizeClasses[size],
-      )}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      aria-describedby={description ? descId : undefined}
+      onMouseDown={(e) => {
+        if (closeOnOverlayClick && e.target === e.currentTarget) {
+          onClose()
+        }
+      }}
     >
-      <div className="flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-slate-800/80">
-        <div>
-          <h2 id={titleId} className="text-lg font-bold text-[#E6ECF8]">
-            {title}
-          </h2>
-          {description && (
-            <p id={descId} className="text-xs text-[#9AA8C4] mt-1 leading-relaxed">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className={cn(
+          'bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-2xl w-full overflow-hidden shadow-2xl my-auto focus:outline-none',
+          sizeClasses[size],
+        )}
+      >
+          <div className="flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-[var(--border-hairline)]">
+            <div>
+                <h2 id={titleId} className="text-lg font-bold text-[var(--text-main)]">
+                  {title}
+                </h2>
+                {description && (
+            <p id={descId} className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
               {description}
             </p>
           )}
@@ -135,15 +135,15 @@ return (
         <button
           type="button"
           onClick={onClose}
-          className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 rounded-xl flex items-center justify-center text-[#9AA8C4] hover:text-white hover:bg-slate-800/60 focus-visible:outline-2 focus-visible:outline-[#22D3EE] cursor-pointer"
+          className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[var(--accent)] cursor-pointer"
           aria-label={`Tutup ${title}`}
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <div className="p-5 sm:p-6 max-h-[80vh] overflow-y-auto">{children}</div>
-    </div>
-  </div>
-)
+            <div className="p-5 sm:p-6 max-h-[80vh] overflow-y-auto">{children}</div>
+          </div>
+        </div>
+        )
 }

@@ -14,11 +14,14 @@
   --color-text-faint: var(--text-faint);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-text: var(--primary-text);
   --color-accent: var(--accent);
-  --color-violet: var(--violet);
+  --color-highlight-yellow: var(--highlight-yellow);
+  --color-brand-red: var(--brand-red);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
   --color-info: var(--info);
   --radius-card: var(--radius-card);
   --radius-control: var(--radius-control);
@@ -49,7 +52,7 @@ body {
 
 /* Seleksi teks */
 ::selection {
-  background-color: rgba(34, 211, 238, 0.22);
+  background-color: rgba(237, 183, 23, 0.25);
   color: var(--text-main);
 }
 
@@ -67,7 +70,7 @@ body {
 
 /* Permukaan header/modal terukur tanpa blur berlapis */
 .glass-effect {
-  background-color: rgba(12, 20, 39, 0.92);
+  background-color: rgba(20, 20, 23, 0.94);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border-hairline);
@@ -76,7 +79,7 @@ body {
 /* Pola grid hairline statis untuk struktur presisi (tanpa glow/neon) */
 .bg-subtle-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(240, 230, 210, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(240, 230, 210, 0.035) 1px, transparent 1px);
   background-size: 32px 32px;
 }

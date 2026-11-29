@@ -39,7 +39,7 @@ export function Toast({ message, type = 'success', onDismiss, className }: Toast
       <button
         type="button"
         onClick={onDismiss}
-        className="min-w-[44px] min-h-[44px] -my-2 -mr-2 flex items-center justify-center rounded-lg hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#22D3EE] cursor-pointer"
+        className="min-w-[44px] min-h-[44px] -my-2 -mr-2 flex items-center justify-center rounded-lg hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[var(--accent)] cursor-pointer"
         aria-label="Tutup pemberitahuan"
       >
         <X className="w-4 h-4" />

@@ -1,30 +1,33 @@
 :root {
-  /* Color Palette - Dark Navy Base Tokens */
-  --bg-base: #060B18;
-  --bg-surface: #0C1427;
-  --bg-elevated: #111B33;
-  --border-hairline: rgba(148, 163, 184, 0.14);
+  /* Color Palette - Karang Taruna Black & Warm Gold Base Tokens */
+  --bg-base: #0B0B0D;
+  --bg-surface: #141417;
+  --bg-elevated: #1C1C21;
+  --border-hairline: rgba(240, 230, 210, 0.08);
   --border-subtle: var(--border-hairline);
-  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-strong: rgba(240, 230, 210, 0.18);
 
-  /* Typography Colors (WCAG AA/AAA verified on #060B18 & #0C1427) */
-  --text-main: #E6ECF8;
-  --text-muted: #9AA8C4;
-  --text-faint: #7E8FB0;
-  --text-link: #22D3EE;
+  /* Typography Colors (WCAG AA/AAA verified on #0B0B0D & #141417) */
+  --text-main: #F5F5F0;
+  --text-muted: #A8A398;
+  --text-faint: #78746B;
+  --text-link: #EDB717;
 
   /* Brand Accents */
-  --primary: #2A5FE0;
-  --primary-hover: #1E4EC7;
-  --accent: #22D3EE;
-  --violet: #8B7CF6;
+  --primary: #EDB717;
+  --primary-hover: #D9A612;
+  --primary-text: #0B0B0D;
+  --accent: #EDB717;
+  --accent-hover: #F5C738;
+  --highlight-yellow: #F7EE17;
+  --brand-red: #E13438;
 
   /* State Colors */
   --success: #34D399;
-  --warning: #FBBF24;
-  --danger: #DC2626;
+  --warning: #EDB717;
+  --danger: #EF4444;
   --danger-text: #F87171;
-  --info: #22D3EE;
+  --info: #38BDF8;
 
   /* Typography */
   --font-family-sans: 'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -46,7 +49,7 @@
   --radius-card: var(--radius-lg);
 
   /* Minimal Elevation */
-  --shadow-minimal: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
+  --shadow-minimal: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
 
   /* Minimum Mobile Touch Target */
   --min-touch-target: 44px;

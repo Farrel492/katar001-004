@@ -74,43 +74,43 @@ export function DataTable<T>({
       {/* Desktop Table */}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left text-sm" aria-label={ariaLabel}>
-          <thead className="bg-[#111B33]/80 border-b border-slate-800/80 text-xs font-semibold text-[#9AA8C4] uppercase tracking-wider">
-            <tr>
-              {columns.map((col) => (
-                <th key={col.key} scope="col" className={cn('px-5 py-4', col.className)}>
-                  {col.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-800/60">
-            {data.map((row, index) => (
-              <tr
-                key={keyExtractor(row)}
-                className={cn(
-                  'hover:bg-[#111B33]/40 transition-colors',
-                  rowClassName?.(row),
-                )}
-              >
+            <thead className="bg-[var(--bg-elevated)] border-b border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+              <tr>
                 {columns.map((col) => (
-                  <td key={col.key} className={cn('px-5 py-4 align-middle', col.className)}>
-                    {col.render(row, index)}
-                  </td>
+                  <th key={col.key} scope="col" className={cn('px-5 py-4', col.className)}>
+                    {col.header}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Mobile Stacked Cards */}
-      <div className="md:hidden divide-y divide-slate-800/80">
-        {data.map((row, index) => (
-          <div key={keyExtractor(row)} className="p-4">
-            {renderMobileCard(row, index)}
+            </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {data.map((row, index) => (
+                  <tr
+                    key={keyExtractor(row)}
+                    className={cn(
+                      'hover:bg-white/5 transition-colors',
+                      rowClassName?.(row),
+                    )}
+                  >
+                    {columns.map((col) => (
+                      <td key={col.key} className={cn('px-5 py-4 align-middle', col.className)}>
+                        {col.render(row, index)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        ))}
-      </div>
-    </Card>
-  )
+
+          {/* Mobile Stacked Cards */}
+          <div className="md:hidden divide-y divide-slate-800/80">
+            {data.map((row, index) => (
+              <div key={keyExtractor(row)} className="p-4">
+                {renderMobileCard(row, index)}
+              </div>
+            ))}
+          </div>
+        </Card>
+        )
 }

@@ -109,7 +109,7 @@ export default function StyleguidePage() {
   ]
 
   return (
-    <div className="py-10 bg-[#060B18] text-[#E6ECF8] min-h-screen">
+    <div className="py-10 bg-[var(--bg-base)] text-[var(--text-main)] min-h-screen">
       <Container>
         <PageHeader
           title="Design System & Styleguide"
@@ -120,7 +120,7 @@ export default function StyleguidePage() {
         {/* 1. PALET WARNA & RASIO KONTRAS */}
         <section className="mb-14">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-white">
-            <Sparkles className="w-5 h-5 text-[#22D3EE]" /> 1. Palet Warna & Rasio Kontras (WCAG AA/AAA)
+            <Sparkles className="w-5 h-5 text-[var(--accent)]" /> 1. Palet Warna & Rasio Kontras (WCAG AA/AAA)
           </h2>
           <Card>
             <CardHeader>
@@ -133,7 +133,7 @@ export default function StyleguidePage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-800 text-[#9AA8C4]">
+                    <tr className="border-b border-slate-800 text-[var(--text-muted)]">
                       <th className="py-3 px-4">Elemen / Peruntukan</th>
                       <th className="py-3 px-4">Foreground (Teks)</th>
                       <th className="py-3 px-4">Background (Latar)</th>
@@ -145,7 +145,7 @@ export default function StyleguidePage() {
                   <tbody className="divide-y divide-slate-800/60 font-mono text-xs sm:text-sm">
                     {contrastData.map((row) => (
                       <tr key={row.element} className="hover:bg-slate-800/20">
-                        <td className="py-3 px-4 font-sans font-medium text-[#E6ECF8]">{row.element}</td>
+                        <td className="py-3 px-4 font-sans font-medium text-[var(--text-main)]">{row.element}</td>
                         <td className="py-3 px-4 text-cyan-300">{row.fg}</td>
                         <td className="py-3 px-4 text-slate-400">{row.bg}</td>
                         <td className="py-3 px-4 font-bold text-emerald-400 tabular-nums">{row.ratio}</td>
@@ -154,7 +154,7 @@ export default function StyleguidePage() {
                             {row.wcag}
                           </span>
                         </td>
-                        <td className="py-3 px-4 font-sans text-xs text-[#9AA8C4]">{row.notes}</td>
+                        <td className="py-3 px-4 font-sans text-xs text-[var(--text-muted)]">{row.notes}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -167,7 +167,7 @@ export default function StyleguidePage() {
         {/* 2. TIPOGRAFI & PEMFORMATAN */}
         <section className="mb-14">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-white">
-            <Layers className="w-5 h-5 text-[#22D3EE]" /> 2. Tipografi & Utilitas Format (Plus Jakarta Sans)
+            <Layers className="w-5 h-5 text-[var(--accent)]" /> 2. Tipografi & Utilitas Format (Plus Jakarta Sans)
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card>
@@ -177,27 +177,27 @@ export default function StyleguidePage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <span className="text-xs text-[#9AA8C4] block">Heading 1 (h1)</span>
+                  <span className="text-xs text-[var(--text-muted)] block">Heading 1 (h1)</span>
                   <h1 className="text-3xl font-extrabold text-white">Karang Taruna RT 001</h1>
                 </div>
                 <div>
-                  <span className="text-xs text-[#9AA8C4] block">Heading 2 (h2)</span>
+                  <span className="text-xs text-[var(--text-muted)] block">Heading 2 (h2)</span>
                   <h2 className="text-2xl font-bold text-white">Transparansi Keuangan Warga</h2>
                 </div>
                 <div>
-                  <span className="text-xs text-[#9AA8C4] block">Heading 3 (h3)</span>
+                  <span className="text-xs text-[var(--text-muted)] block">Heading 3 (h3)</span>
                   <h3 className="text-xl font-semibold text-white">Agenda Kegiatan Mendatang</h3>
                 </div>
                 <div>
-                  <span className="text-xs text-[#9AA8C4] block">Teks Dasar Publik (18px)</span>
-                  <p className="text-[18px] text-[#E6ECF8] leading-relaxed">
+                  <span className="text-xs text-[var(--text-muted)] block">Teks Dasar Publik (18px)</span>
+                  <p className="text-[18px] text-[var(--text-main)] leading-relaxed">
                     Website informasi resmi untuk mendukung komunikasi antara pengurus dan warga lingkungan.
                   </p>
                 </div>
                 <div>
-                  <span className="text-xs text-[#9AA8C4] block">Teks Muted & Faint</span>
-                  <p className="text-sm text-[#9AA8C4]">Label deskripsi informasi (text-muted)</p>
-                  <p className="text-xs text-[#7182A4]">Catatan kaki dekoratif (text-faint)</p>
+                  <span className="text-xs text-[var(--text-muted)] block">Teks Muted & Faint</span>
+                  <p className="text-sm text-[var(--text-muted)]">Label deskripsi informasi (text-muted)</p>
+                  <p className="text-xs text-[var(--text-faint)]">Catatan kaki dekoratif (text-faint)</p>
                 </div>
               </CardContent>
             </Card>
@@ -208,27 +208,27 @@ export default function StyleguidePage() {
                 <CardDescription>Nominal uang integer Rupiah & tanggal zona waktu Jakarta</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 font-mono text-sm">
-                <div className="p-3 rounded-xl bg-[#060B18] border border-slate-800">
-                  <span className="text-xs text-[#9AA8C4] block font-sans">formatRupiah(1250000):</span>
+                <div className="p-3 rounded-xl bg-[var(--bg-base)] border border-slate-800">
+                  <span className="text-xs text-[var(--text-muted)] block font-sans">formatRupiah(1250000):</span>
                   <span className="text-emerald-400 font-bold tabular-nums text-lg">
                     {formatRupiah(1250000)}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#060B18] border border-slate-800">
-                  <span className="text-xs text-[#9AA8C4] block font-sans">formatRupiah(0) & formatRupiah(null):</span>
+                <div className="p-3 rounded-xl bg-[var(--bg-base)] border border-slate-800">
+                  <span className="text-xs text-[var(--text-muted)] block font-sans">formatRupiah(0) & formatRupiah(null):</span>
                   <span className="text-cyan-300 font-bold tabular-nums">
                     {formatRupiah(0)} &bull; {formatRupiah(null)}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#060B18] border border-slate-800">
-                  <span className="text-xs text-[#9AA8C4] block font-sans">formatDate(currentDate):</span>
-                  <span className="text-[#E6ECF8] font-sans">
+                <div className="p-3 rounded-xl bg-[var(--bg-base)] border border-slate-800">
+                  <span className="text-xs text-[var(--text-muted)] block font-sans">formatDate(currentDate):</span>
+                  <span className="text-[var(--text-main)] font-sans">
                     {formatDate(currentDate)}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#060B18] border border-slate-800">
-                  <span className="text-xs text-[#9AA8C4] block font-sans">formatDateTime('2026-11-23T12:00:00Z'):</span>
-                  <span className="text-[#E6ECF8] font-sans">
+                <div className="p-3 rounded-xl bg-[var(--bg-base)] border border-slate-800">
+                  <span className="text-xs text-[var(--text-muted)] block font-sans">formatDateTime('2026-11-23T12:00:00Z'):</span>
+                  <span className="text-[var(--text-main)] font-sans">
                     {formatDateTime('2026-11-23T12:00:00Z')}
                   </span>
                 </div>
@@ -240,7 +240,7 @@ export default function StyleguidePage() {
         {/* 3. TOMBOL & BADGE */}
         <section className="mb-14">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-white">
-            <Activity className="w-5 h-5 text-[#22D3EE]" /> 3. Komponen Tombol & Badge
+            <Activity className="w-5 h-5 text-[var(--accent)]" /> 3. Komponen Tombol & Badge
           </h2>
           <Card>
             <CardHeader>
@@ -278,7 +278,7 @@ export default function StyleguidePage() {
               </div>
 
               <div className="pt-4 border-t border-slate-800">
-                <span className="text-sm font-semibold text-[#9AA8C4] block mb-3">
+                <span className="text-sm font-semibold text-[var(--text-muted)] block mb-3">
                   Badge Status Konten & Sistem:
                 </span>
                 <div className="flex flex-wrap items-center gap-3">
@@ -297,7 +297,7 @@ export default function StyleguidePage() {
         {/* 4. STAT CARD & CARD VARIANTS */}
         <section className="mb-14">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-white">
-            <DollarSign className="w-5 h-5 text-[#22D3EE]" /> 4. StatCard & Card (Angka Tabular)
+            <DollarSign className="w-5 h-5 text-[var(--accent)]" /> 4. StatCard & Card (Angka Tabular)
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <StatCard
@@ -389,7 +389,7 @@ export default function StyleguidePage() {
                   <Spinner size="sm" />
                   <Spinner size="md" />
                   <Spinner size="lg" />
-                  <span className="text-sm text-[#9AA8C4]">Accessible Spinners</span>
+                  <span className="text-sm text-[var(--text-muted)]">Accessible Spinners</span>
                 </div>
                 <div className="space-y-2 pt-4 border-t border-slate-800">
                   <Skeleton className="h-6 w-3/4" />

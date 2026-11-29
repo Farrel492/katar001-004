@@ -414,7 +414,7 @@ export default function AdminUsersPage() {
         <EmptyState
           title="Belum Ada Akun Pengguna"
           description="Tambahkan akun pengurus pertama untuk mulai mengelola akses sistem."
-          icon={<Users className="w-8 h-8 text-[#9AA8C4]" />}
+          icon={<Users className="w-8 h-8 text-[var(--text-muted)]" />}
           action={
             <Button onClick={handleOpenAdd} className="min-h-[44px]">
               <UserPlus className="w-4 h-4 mr-2" />
@@ -427,7 +427,7 @@ export default function AdminUsersPage() {
           {/* Desktop Table View */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-sm" aria-label="Tabel Manajemen Akun">
-              <thead className="bg-[#111B33]/80 border-b border-slate-800/80 text-xs font-semibold text-[#9AA8C4] uppercase tracking-wider">
+              <thead className="bg-[var(--bg-elevated)]/80 border-b border-slate-800/80 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                 <tr>
                   <th scope="col" className="px-6 py-4">Nama Pengurus</th>
                   <th scope="col" className="px-6 py-4">Username</th>
@@ -446,13 +446,13 @@ export default function AdminUsersPage() {
                     <tr
                       key={u.id}
                       className={cn(
-                        'hover:bg-[#111B33]/40 transition-colors',
+                        'hover:bg-[var(--bg-elevated)]/40 transition-colors',
                         u.is_self && 'bg-blue-950/10',
                       )}
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-[#E6ECF8]">{u.name}</span>
+                          <span className="font-semibold text-[var(--text-main)]">{u.name}</span>
                           {u.is_self && (
                             <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-950/80 border border-blue-700/80 text-blue-300">
                               Anda
@@ -460,7 +460,7 @@ export default function AdminUsersPage() {
                           )}
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-mono text-xs text-[#9AA8C4]">
+                      <td className="px-6 py-4 font-mono text-xs text-[var(--text-muted)]">
                         @{u.username}
                       </td>
                       <td className="px-6 py-4">
@@ -470,7 +470,7 @@ export default function AdminUsersPage() {
                             Superadmin
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border select-none bg-cyan-950/60 border-cyan-800/70 text-[#22D3EE]">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border select-none bg-cyan-950/60 border-cyan-800/70 text-[var(--accent)]">
                             <Shield className="w-3.5 h-3.5" />
                             Admin
                           </span>
@@ -489,7 +489,7 @@ export default function AdminUsersPage() {
                           </span>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-xs text-[#9AA8C4]">
+                      <td className="px-6 py-4 text-xs text-[var(--text-muted)]">
                         {formatIndonesianDate(u.last_login_at)}
                       </td>
                       <td className="px-6 py-4 text-right">
@@ -503,7 +503,7 @@ export default function AdminUsersPage() {
                             title={`Ubah profil ${u.name}`}
                             aria-label={`Ubah akun ${u.name}`}
                           >
-                            <Edit2 className="w-4 h-4 text-[#22D3EE]" />
+                            <Edit2 className="w-4 h-4 text-[var(--accent)]" />
                           </Button>
 
                           {/* Reset Kata Sandi */}
@@ -561,14 +561,14 @@ export default function AdminUsersPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="font-bold text-[#E6ECF8] text-base">{u.name}</h4>
+                        <h4 className="font-bold text-[var(--text-main)] text-base">{u.name}</h4>
                         {u.is_self && (
                           <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-950/80 border border-blue-700/80 text-blue-300">
                             Anda
                           </span>
                         )}
                       </div>
-                      <p className="text-xs font-mono text-[#9AA8C4] mt-0.5">@{u.username}</p>
+                      <p className="text-xs font-mono text-[var(--text-muted)] mt-0.5">@{u.username}</p>
                     </div>
 
                     <div>
@@ -584,7 +584,7 @@ export default function AdminUsersPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-[#9AA8C4] pt-1">
+                  <div className="flex items-center justify-between text-xs text-[var(--text-muted)] pt-1">
                     <div>
                       {u.role === 'superadmin' ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border select-none bg-purple-950/80 border-purple-700 text-purple-300">
@@ -592,7 +592,7 @@ export default function AdminUsersPage() {
                           Superadmin
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border select-none bg-cyan-950/60 border-cyan-800/70 text-[#22D3EE]">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border select-none bg-cyan-950/60 border-cyan-800/70 text-[var(--accent)]">
                           <Shield className="w-3.5 h-3.5" />
                           Admin
                         </span>
@@ -611,7 +611,7 @@ export default function AdminUsersPage() {
                       onClick={() => handleOpenEdit(u)}
                       className="flex-1 min-h-[44px] text-xs cursor-pointer"
                     >
-                      <Edit2 className="w-3.5 h-3.5 mr-1.5 text-[#22D3EE]" />
+                      <Edit2 className="w-3.5 h-3.5 mr-1.5 text-[var(--accent)]" />
                       Ubah
                     </Button>
 
@@ -654,15 +654,15 @@ export default function AdminUsersPage() {
           aria-modal="true"
           aria-labelledby="modal-add-title"
         >
-          <div className="bg-[#0C1427] border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl animate-in fade-in duration-200">
+          <div className="bg-[var(--bg-surface)] border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl animate-in fade-in duration-200">
             <div className="flex items-center justify-between p-6 border-b border-slate-800/80">
-              <h2 id="modal-add-title" className="text-lg font-bold text-[#E6ECF8]">
+              <h2 id="modal-add-title" className="text-lg font-bold text-[var(--text-main)]">
                 Tambah Akun Pengurus Baru
               </h2>
               <button
                 type="button"
                 onClick={handleCloseAdd}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#9AA8C4] hover:text-white hover:bg-slate-800/60 focus-visible:outline-2 focus-visible:outline-cyan-400"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-white hover:bg-slate-800/60 focus-visible:outline-2 focus-visible:outline-cyan-400"
                 aria-label="Tutup dialog tambah akun"
               >
                 <X className="w-5 h-5" />
@@ -756,22 +756,22 @@ export default function AdminUsersPage() {
           aria-modal="true"
           aria-labelledby="modal-temp-pw-title"
         >
-          <div className="bg-[#0C1427] border border-cyan-800/80 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+          <div className="bg-[var(--bg-surface)] border border-cyan-800/80 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="p-6 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-cyan-950/80 border border-cyan-700/60 text-[#22D3EE] flex items-center justify-center mx-auto shadow-lg shadow-cyan-950/50">
+              <div className="w-12 h-12 rounded-2xl bg-cyan-950/80 border border-cyan-700/60 text-[var(--accent)] flex items-center justify-center mx-auto shadow-lg shadow-cyan-950/50">
                 <KeyRound className="w-6 h-6" />
               </div>
-              <h2 id="modal-temp-pw-title" className="text-xl font-bold text-[#E6ECF8]">
+              <h2 id="modal-temp-pw-title" className="text-xl font-bold text-[var(--text-main)]">
                 Kata Sandi Sementara
               </h2>
               {tempPasswordOwner && (
-                <p className="text-xs text-[#9AA8C4]">
+                <p className="text-xs text-[var(--text-muted)]">
                   Untuk akun: <strong className="text-white">{tempPasswordOwner}</strong>
                 </p>
               )}
 
               {/* Box Kata Sandi */}
-              <div className="mt-4 p-4 rounded-xl bg-[#060B18] border border-cyan-600/60 text-center space-y-2">
+              <div className="mt-4 p-4 rounded-xl bg-[var(--bg-base)] border border-cyan-600/60 text-center space-y-2">
                 <span className="block text-xl font-mono font-bold tracking-wider text-cyan-300 select-all">
                   {tempPassword}
                 </span>
@@ -827,15 +827,15 @@ export default function AdminUsersPage() {
           aria-modal="true"
           aria-labelledby="modal-edit-title"
         >
-          <div className="bg-[#0C1427] border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl animate-in fade-in duration-200">
+          <div className="bg-[var(--bg-surface)] border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl animate-in fade-in duration-200">
             <div className="flex items-center justify-between p-6 border-b border-slate-800/80">
-              <h2 id="modal-edit-title" className="text-lg font-bold text-[#E6ECF8]">
+              <h2 id="modal-edit-title" className="text-lg font-bold text-[var(--text-main)]">
                 Ubah Data Akun: {editingUser.name}
               </h2>
               <button
                 type="button"
                 onClick={handleCloseEdit}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#9AA8C4] hover:text-white hover:bg-slate-800/60 focus-visible:outline-2 focus-visible:outline-cyan-400"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-white hover:bg-slate-800/60 focus-visible:outline-2 focus-visible:outline-cyan-400"
                 aria-label="Tutup dialog ubah akun"
               >
                 <X className="w-5 h-5" />
@@ -864,16 +864,16 @@ export default function AdminUsersPage() {
               />
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-[#E6ECF8]">
+                <label className="block text-sm font-medium text-[var(--text-main)]">
                   Username
                 </label>
                 <input
                   type="text"
                   value={editingUser.username}
                   disabled
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#060B18]/60 text-slate-400 border border-slate-800 text-sm cursor-not-allowed min-h-[44px]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-base)]/60 text-slate-400 border border-slate-800 text-sm cursor-not-allowed min-h-[44px]"
                 />
-                <p className="text-xs text-[#7182A4]">
+                <p className="text-xs text-[var(--text-faint)]">
                   Username bersifat permanen dan tidak dapat diubah setelah dibuat.
                 </p>
               </div>
@@ -896,22 +896,22 @@ export default function AdminUsersPage() {
 
               {/* Status Aktif */}
               <div className="space-y-1.5 pt-1">
-                <label className="block text-sm font-medium text-[#E6ECF8]">
+                <label className="block text-sm font-medium text-[var(--text-main)]">
                   Status Akun
                 </label>
                 <div className="flex items-center gap-4">
-                  <label className="flex items-center gap-2 cursor-pointer text-sm text-[#E6ECF8]">
+                  <label className="flex items-center gap-2 cursor-pointer text-sm text-[var(--text-main)]">
                     <input
                       type="radio"
                       name="is_active"
                       checked={editIsActive === true}
                       onChange={() => setEditIsActive(true)}
                       disabled={editingUser.is_self}
-                      className="w-4 h-4 text-[#2F6BFF] focus:ring-cyan-400"
+                      className="w-4 h-4 text-[var(--primary)] focus:ring-cyan-400"
                     />
                     <span>Aktif</span>
                   </label>
-                  <label className="flex items-center gap-2 cursor-pointer text-sm text-[#E6ECF8]">
+                  <label className="flex items-center gap-2 cursor-pointer text-sm text-[var(--text-main)]">
                     <input
                       type="radio"
                       name="is_active"
@@ -923,13 +923,13 @@ export default function AdminUsersPage() {
                           editingUser.is_active &&
                           activeSuperadminCount <= 1)
                       }
-                      className="w-4 h-4 text-[#2F6BFF] focus:ring-cyan-400"
+                      className="w-4 h-4 text-[var(--primary)] focus:ring-cyan-400"
                     />
                     <span>Nonaktif</span>
                   </label>
                 </div>
                 {editingUser.is_self && (
-                  <p className="text-xs text-[#7182A4]">
+                  <p className="text-xs text-[var(--text-faint)]">
                     Anda tidak dapat menonaktifkan akun Anda sendiri.
                   </p>
                 )}
@@ -975,16 +975,16 @@ export default function AdminUsersPage() {
           aria-modal="true"
           aria-labelledby="modal-reset-title"
         >
-          <div className="bg-[#0C1427] border border-amber-800/80 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 p-6 space-y-4">
+          <div className="bg-[var(--bg-surface)] border border-amber-800/80 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 p-6 space-y-4">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-950/80 border border-amber-700/60 text-amber-400 flex items-center justify-center shrink-0">
                 <KeyRound className="w-5 h-5" />
               </div>
               <div>
-                <h2 id="modal-reset-title" className="text-base font-bold text-[#E6ECF8]">
+                <h2 id="modal-reset-title" className="text-base font-bold text-[var(--text-main)]">
                   Reset Kata Sandi Pengurus?
                 </h2>
-                <p className="text-xs text-[#9AA8C4] mt-1 leading-relaxed">
+                <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
                   Kata sandi baru sementara akan dibuat untuk akun{' '}
                   <strong className="text-white">@{resetTargetUser.username}</strong> ({resetTargetUser.name}).
                   Semua sesi aktif akun tersebut akan segera dikeluarkan demi keamanan.
@@ -1040,16 +1040,16 @@ export default function AdminUsersPage() {
           aria-modal="true"
           aria-labelledby="modal-delete-title"
         >
-          <div className="bg-[#0C1427] border border-red-800/80 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 p-6 space-y-4">
+          <div className="bg-[var(--bg-surface)] border border-red-800/80 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 p-6 space-y-4">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-red-950/80 border border-red-800/80 text-red-400 flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div>
-                <h2 id="modal-delete-title" className="text-base font-bold text-[#E6ECF8]">
+                <h2 id="modal-delete-title" className="text-base font-bold text-[var(--text-main)]">
                   Hapus Akun Pengurus?
                 </h2>
-                <p className="text-xs text-[#9AA8C4] mt-1 leading-relaxed">
+                <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
                   Anda akan menghapus akun <strong className="text-white">{deleteTargetUser.name}</strong> (@{deleteTargetUser.username}).
                   Akun akan dinonaktifkan, seluruh sesi login akan ditutup, dan dicatat pada audit log.
                 </p>

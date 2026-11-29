@@ -248,10 +248,10 @@ export default function AdminAspirationPage() {
       {/* Header Halaman */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#E6ECF8] tracking-tight">
+          <h1 className="text-2xl font-extrabold text-[var(--text-main)] tracking-tight">
             Kotak Saran & Aspirasi Warga
           </h1>
-          <p className="text-xs sm:text-sm text-[#9AA8C4] mt-1">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">
             Moderasi ide, keluhan, dan masukan dari warga RT 001 RW 004 secara aman dan transparan.
           </p>
         </div>
@@ -270,43 +270,43 @@ export default function AdminAspirationPage() {
       {/* Kartu Ringkasan Status */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === '' ? 'border-[#2F6BFF] bg-[#111B33]' : 'border-slate-800/80 bg-[#0C1427]'
+          className={`cursor-pointer transition-all border ${selectedStatus === '' ? 'border-[var(--primary)] bg-[var(--bg-elevated)]' : 'border-slate-800/80 bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus(''); setCurrentPage(1); }}
         >
           <CardContent className="p-4">
-            <span className="text-xs text-[#9AA8C4] block">Semua</span>
-            <span className="text-2xl font-extrabold text-[#E6ECF8] mt-1 block">
+            <span className="text-xs text-[var(--text-muted)] block">Semua</span>
+            <span className="text-2xl font-extrabold text-[var(--text-main)] mt-1 block">
               {stats?.total ?? 0}
             </span>
           </CardContent>
         </Card>
 
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === 'new' ? 'border-cyan-500 bg-cyan-950/20' : 'border-slate-800/80 bg-[#0C1427]'
+          className={`cursor-pointer transition-all border ${selectedStatus === 'new' ? 'border-cyan-500 bg-cyan-950/20' : 'border-slate-800/80 bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus('new'); setCurrentPage(1); }}
         >
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-[#9AA8C4]">Baru</span>
+              <span className="text-xs text-[var(--text-muted)]">Baru</span>
               {stats && stats.new > 0 && (
                 <span className="w-2 h-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
               )}
             </div>
-            <span className="text-2xl font-extrabold text-[#22D3EE] mt-1 block">
+            <span className="text-2xl font-extrabold text-[var(--accent)] mt-1 block">
               {stats?.new ?? 0}
             </span>
           </CardContent>
         </Card>
 
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === 'in_progress' ? 'border-amber-500 bg-amber-950/20' : 'border-slate-800/80 bg-[#0C1427]'
+          className={`cursor-pointer transition-all border ${selectedStatus === 'in_progress' ? 'border-amber-500 bg-amber-950/20' : 'border-slate-800/80 bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus('in_progress'); setCurrentPage(1); }}
         >
           <CardContent className="p-4">
-            <span className="text-xs text-[#9AA8C4] block">Diproses</span>
+            <span className="text-xs text-[var(--text-muted)] block">Diproses</span>
             <span className="text-2xl font-extrabold text-amber-400 mt-1 block">
               {stats?.in_progress ?? 0}
             </span>
@@ -314,12 +314,12 @@ export default function AdminAspirationPage() {
         </Card>
 
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === 'done' ? 'border-emerald-500 bg-emerald-950/20' : 'border-slate-800/80 bg-[#0C1427]'
+          className={`cursor-pointer transition-all border ${selectedStatus === 'done' ? 'border-emerald-500 bg-emerald-950/20' : 'border-slate-800/80 bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus('done'); setCurrentPage(1); }}
         >
           <CardContent className="p-4">
-            <span className="text-xs text-[#9AA8C4] block">Selesai</span>
+            <span className="text-xs text-[var(--text-muted)] block">Selesai</span>
             <span className="text-2xl font-extrabold text-emerald-400 mt-1 block">
               {stats?.done ?? 0}
             </span>
@@ -327,12 +327,12 @@ export default function AdminAspirationPage() {
         </Card>
 
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === 'rejected' ? 'border-red-500 bg-red-950/20' : 'border-slate-800/80 bg-[#0C1427]'
+          className={`cursor-pointer transition-all border ${selectedStatus === 'rejected' ? 'border-red-500 bg-red-950/20' : 'border-slate-800/80 bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus('rejected'); setCurrentPage(1); }}
         >
           <CardContent className="p-4">
-            <span className="text-xs text-[#9AA8C4] block">Ditolak</span>
+            <span className="text-xs text-[var(--text-muted)] block">Ditolak</span>
             <span className="text-2xl font-extrabold text-red-400 mt-1 block">
               {stats?.rejected ?? 0}
             </span>
@@ -340,13 +340,13 @@ export default function AdminAspirationPage() {
         </Card>
 
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === 'spam' ? 'border-slate-600 bg-slate-900/40' : 'border-slate-800/80 bg-[#0C1427]'
+          className={`cursor-pointer transition-all border ${selectedStatus === 'spam' ? 'border-slate-600 bg-slate-900/40' : 'border-slate-800/80 bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus('spam'); setCurrentPage(1); }}
         >
           <CardContent className="p-4">
-            <span className="text-xs text-[#9AA8C4] block">Spam</span>
-            <span className="text-2xl font-extrabold text-[#9AA8C4] mt-1 block">
+            <span className="text-xs text-[var(--text-muted)] block">Spam</span>
+            <span className="text-2xl font-extrabold text-[var(--text-muted)] mt-1 block">
               {stats?.spam ?? 0}
             </span>
           </CardContent>
@@ -354,18 +354,18 @@ export default function AdminAspirationPage() {
       </div>
 
       {/* Filter dan Kotak Pencarian */}
-      <Card className="bg-[#0C1427] border-slate-800/80">
+      <Card className="bg-[var(--bg-surface)] border-slate-800/80">
         <CardContent className="p-4 sm:p-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* Input Pencarian */}
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9AA8C4]" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                 placeholder="Cari subjek, isi, atau kode..."
-                className="w-full pl-10 pr-4 py-2.5 bg-[#060B18] border border-slate-700/80 rounded-xl text-sm text-[#E6ECF8] placeholder-[#9AA8C4]/60 focus:outline-none focus:border-[#2F6BFF] min-h-[44px]"
+                className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-base)] border border-slate-700/80 rounded-xl text-sm text-[var(--text-main)] placeholder-[#9AA8C4]/60 focus:outline-none focus:border-[var(--primary)] min-h-[44px]"
               />
             </div>
 
@@ -409,11 +409,11 @@ export default function AdminAspirationPage() {
       {loading ? (
         <div className="p-16 flex flex-col items-center justify-center gap-3">
           <Spinner />
-          <p className="text-sm text-[#9AA8C4]">Memuat data aspirasi warga...</p>
+          <p className="text-sm text-[var(--text-muted)]">Memuat data aspirasi warga...</p>
         </div>
       ) : aspirations.length === 0 ? (
         <EmptyState
-          icon={<MessageSquare className="w-8 h-8 text-[#22D3EE]" />}
+          icon={<MessageSquare className="w-8 h-8 text-[var(--accent)]" />}
           title="Tidak ada aspirasi ditemukan"
           description="Belum ada kiriman aspirasi yang sesuai dengan kriteria filter atau pencarian saat ini."
         />
@@ -424,7 +424,7 @@ export default function AdminAspirationPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-800/80 bg-[#080E1E] text-xs font-semibold text-[#9AA8C4] uppercase tracking-wider">
+                    <tr className="border-b border-slate-800/80 bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                       <th className="py-3.5 px-4">Kode Pelacakan</th>
                       <th className="py-3.5 px-4">Kategori & Subjek</th>
                       <th className="py-3.5 px-4">Pengirim</th>
@@ -443,25 +443,25 @@ export default function AdminAspirationPage() {
                           className="hover:bg-slate-800/20 transition-colors cursor-pointer group"
                           onClick={() => handleOpenDetail(item)}
                         >
-                          <td className="py-4 px-4 font-mono text-xs text-[#22D3EE] font-semibold whitespace-nowrap">
+                          <td className="py-4 px-4 font-mono text-xs text-[var(--accent)] font-semibold whitespace-nowrap">
                             {item.tracking_code}
                           </td>
                           <td className="py-4 px-4 max-w-xs">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800/60 text-[#9AA8C4] mr-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800/60 text-[var(--text-muted)] mr-2">
                               {CATEGORY_LABELS[item.category] || item.category}
                             </span>
-                            <p className="font-semibold text-[#E6ECF8] truncate group-hover:text-[#22D3EE] transition-colors mt-0.5">
+                            <p className="font-semibold text-[var(--text-main)] truncate group-hover:text-[var(--accent)] transition-colors mt-0.5">
                               {item.subject}
                             </p>
-                            <p className="text-xs text-[#9AA8C4] truncate mt-0.5 line-clamp-1">
+                            <p className="text-xs text-[var(--text-muted)] truncate mt-0.5 line-clamp-1">
                               {item.message}
                             </p>
                           </td>
-                          <td className="py-4 px-4 text-xs text-[#9AA8C4] whitespace-nowrap">
-                            <span className="font-medium text-[#E6ECF8] block">
+                          <td className="py-4 px-4 text-xs text-[var(--text-muted)] whitespace-nowrap">
+                            <span className="font-medium text-[var(--text-main)] block">
                               {item.name || 'Anonim (Warga)'}
                             </span>
-                            <span className="text-[11px] text-[#9AA8C4]">
+                            <span className="text-[11px] text-[var(--text-muted)]">
                               {item.contact || 'Tanpa Kontak'}
                             </span>
                           </td>
@@ -478,7 +478,7 @@ export default function AdminAspirationPage() {
                               <span className="text-xs text-slate-500">Internal</span>
                             )}
                           </td>
-                          <td className="py-4 px-4 text-xs text-[#9AA8C4] whitespace-nowrap">
+                          <td className="py-4 px-4 text-xs text-[var(--text-muted)] whitespace-nowrap">
                             {formatDateTime(item.created_at)}
                           </td>
                           <td className="py-4 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
@@ -487,7 +487,7 @@ export default function AdminAspirationPage() {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleOpenDetail(item)}
-                                className="text-[#9AA8C4] hover:text-[#22D3EE] min-h-[40px] px-2.5"
+                                className="text-[var(--text-muted)] hover:text-[var(--accent)] min-h-[40px] px-2.5"
                                 title="Buka rincian & moderasi"
                               >
                                 <Eye className="w-4 h-4 mr-1" />
@@ -517,7 +517,7 @@ export default function AdminAspirationPage() {
 
             {/* Kontrol Paginasi */}
             {lastPage > 1 && (
-              <div className="flex items-center justify-between p-3 bg-[#0C1427] border border-slate-800/80 rounded-xl text-xs text-[#9AA8C4]">
+              <div className="flex items-center justify-between p-3 bg-[var(--bg-surface)] border border-slate-800/80 rounded-xl text-xs text-[var(--text-muted)]">
                 <span>
                   Menampilkan halaman {currentPage} dari {lastPage} (Total {totalItems} aspirasi)
                 </span>
@@ -556,22 +556,22 @@ export default function AdminAspirationPage() {
             {detailLoading || !selectedAspiration ? (
               <div className="p-12 flex flex-col items-center justify-center gap-3">
                 <Spinner />
-                <p className="text-sm text-[#9AA8C4]">Memuat detail aspirasi...</p>
+                <p className="text-sm text-[var(--text-muted)]">Memuat detail aspirasi...</p>
               </div>
             ) : (
               <div className="space-y-6">
                 {/* Header Rincian */}
-                <div className="p-4 bg-[#060B18] border border-slate-800 rounded-xl space-y-3">
+                <div className="p-4 bg-[var(--bg-base)] border border-slate-800 rounded-xl space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-[#9AA8C4]">Kode Pelacakan:</span>
-                      <span className="font-mono text-sm font-bold text-[#22D3EE] bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/60">
+                      <span className="text-xs text-[var(--text-muted)]">Kode Pelacakan:</span>
+                      <span className="font-mono text-sm font-bold text-[var(--accent)] bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/60">
                         {selectedAspiration.tracking_code}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleCopyCode(selectedAspiration.tracking_code)}
-                        className="text-[#9AA8C4] hover:text-white p-1 rounded transition-colors"
+                        className="text-[var(--text-muted)] hover:text-white p-1 rounded transition-colors"
                         title="Salin kode pelacakan"
                       >
                         {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -590,20 +590,20 @@ export default function AdminAspirationPage() {
                   {/* Data Pengirim */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-xs">
                     <div>
-                      <span className="text-[#9AA8C4] block">Pengirim:</span>
-                      <span className="text-[#E6ECF8] font-medium">
+                      <span className="text-[var(--text-muted)] block">Pengirim:</span>
+                      <span className="text-[var(--text-main)] font-medium">
                         {selectedAspiration.name || 'Anonim (Warga)'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#9AA8C4] block">Kontak:</span>
-                      <span className="text-[#E6ECF8] font-medium">
+                      <span className="text-[var(--text-muted)] block">Kontak:</span>
+                      <span className="text-[var(--text-main)] font-medium">
                         {selectedAspiration.contact || 'Tidak dicantumkan'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#9AA8C4] block">Waktu Pengiriman:</span>
-                      <span className="text-[#E6ECF8]">
+                      <span className="text-[var(--text-muted)] block">Waktu Pengiriman:</span>
+                      <span className="text-[var(--text-main)]">
                         {formatDateTime(selectedAspiration.created_at)}
                       </span>
                     </div>
@@ -612,11 +612,11 @@ export default function AdminAspirationPage() {
 
                 {/* Isi Pesan Warga */}
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-[#9AA8C4] uppercase tracking-wider block">
+                  <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
                     Subjek & Isi Pesan Warga:
                   </span>
-                  <div className="p-4 bg-[#060B18] border border-slate-800/80 rounded-xl space-y-2">
-                    <h3 className="text-base font-bold text-[#E6ECF8]">
+                  <div className="p-4 bg-[var(--bg-base)] border border-slate-800/80 rounded-xl space-y-2">
+                    <h3 className="text-base font-bold text-[var(--text-main)]">
                       {selectedAspiration.subject}
                     </h3>
                     <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap break-words">
@@ -627,7 +627,7 @@ export default function AdminAspirationPage() {
 
                 {/* Form Moderasi Admin */}
                 <div className="p-4 bg-slate-900/30 border border-slate-800/80 rounded-xl space-y-4">
-                  <h4 className="text-xs font-bold text-[#22D3EE] uppercase tracking-wider">
+                  <h4 className="text-xs font-bold text-[var(--accent)] uppercase tracking-wider">
                     Panel Tindakan Moderasi
                   </h4>
 
@@ -656,7 +656,7 @@ export default function AdminAspirationPage() {
 
                     {/* Toggle Publikasi */}
                     <div className="flex flex-col justify-end pb-1.5">
-                      <label className="flex items-center gap-3 p-3 bg-[#060B18] border border-slate-800 rounded-xl cursor-pointer hover:border-slate-700 transition-colors">
+                      <label className="flex items-center gap-3 p-3 bg-[var(--bg-base)] border border-slate-800 rounded-xl cursor-pointer hover:border-slate-700 transition-colors">
                         <input
                           type="checkbox"
                           checked={formIsPublic}
@@ -668,13 +668,13 @@ export default function AdminAspirationPage() {
                             setFormIsPublic(e.target.checked)
                           }}
                           disabled={formStatus === 'spam' || formStatus === 'rejected'}
-                          className="w-4 h-4 rounded text-[#2F6BFF] focus:ring-0 bg-slate-800 border-slate-700"
+                          className="w-4 h-4 rounded text-[var(--primary)] focus:ring-0 bg-slate-800 border-slate-700"
                         />
                         <div>
-                          <span className="text-sm font-semibold text-[#E6ECF8] block">
+                          <span className="text-sm font-semibold text-[var(--text-main)] block">
                             Tampilkan di Publik
                           </span>
-                          <span className="text-[11px] text-[#9AA8C4] block">
+                          <span className="text-[11px] text-[var(--text-muted)] block">
                             Nama warga disamarkan menjadi &quot;Warga&quot; di halaman publik.
                           </span>
                         </div>

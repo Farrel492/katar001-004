@@ -36,42 +36,42 @@ export function ConfirmDialog({
             className={
               variant === 'danger'
                 ? 'w-10 h-10 rounded-xl bg-red-950/80 border border-red-800/80 text-red-400 flex items-center justify-center shrink-0'
-                : 'w-10 h-10 rounded-xl bg-blue-950/80 border border-blue-800/80 text-blue-400 flex items-center justify-center shrink-0'
+                : 'w-10 h-10 rounded-xl bg-amber-950/60 border border-amber-800/60 text-[var(--accent)] flex items-center justify-center shrink-0'
             }
           >
-            {variant === 'danger' ? (
-              <AlertTriangle className="w-5 h-5" aria-hidden="true" />
-            ) : (
-              <Info className="w-5 h-5" aria-hidden="true" />
-            )}
-          </div>
-          <div className="text-sm text-[#9AA8C4] leading-relaxed">{description}</div>
+          {variant === 'danger' ? (
+            <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+          ) : (
+            <Info className="w-5 h-5" aria-hidden="true" />
+          )}
         </div>
-
-        {errorMessage && (
-          <div
-            className="p-3 rounded-xl bg-red-950/40 border border-red-800/80 text-red-200 text-xs flex items-start gap-2"
-            role="alert"
-          >
-            <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-        <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-800/60">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={isLoading}>
-            {cancelLabel}
-          </Button>
-          <Button
-            type="button"
-            variant={variant === 'danger' ? 'danger' : 'primary'}
-            onClick={onConfirm}
-            isLoading={isLoading}
-          >
-            {confirmLabel}
-          </Button>
-        </div>
+        <div className="text-sm text-[var(--text-muted)] leading-relaxed">{description}</div>
       </div>
-    </Modal>
+
+      {errorMessage && (
+        <div
+          className="p-3 rounded-xl bg-red-950/40 border border-red-800/80 text-red-200 text-xs flex items-start gap-2"
+          role="alert"
+        >
+          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-800/60">
+        <Button type="button" variant="ghost" onClick={onClose} disabled={isLoading}>
+          {cancelLabel}
+        </Button>
+        <Button
+          type="button"
+          variant={variant === 'danger' ? 'danger' : 'primary'}
+          onClick={onConfirm}
+          isLoading={isLoading}
+        >
+          {confirmLabel}
+        </Button>
+      </div>
+    </div>
+    </Modal >
   )
 }

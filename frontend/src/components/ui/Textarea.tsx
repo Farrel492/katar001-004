@@ -28,7 +28,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label && (
           <label
             htmlFor={textareaId}
-            className="block text-sm font-medium text-[#E6ECF8] select-none"
+            className="block text-sm font-medium text-[var(--text-main)] select-none"
           >
             {label}
           </label>
@@ -44,24 +44,24 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             'placeholder:text-[var(--text-faint)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent min-h-[44px]',
             hasError
               ? 'border-red-500 focus:ring-red-400'
-              : 'border-[var(--border-strong)] hover:border-slate-500',
+              : 'border-[var(--border-strong)] hover:border-[var(--text-muted)]',
         className,
           )}
         {...props}
         />
         {helperText && !hasError && (
-          <p id={helperId} className="text-xs text-[#9AA8C4]">
-            {helperText}
-          </p>
+            <p id={helperId} className="text-xs text-[var(--text-muted)]">
+              {helperText}
+            </p>
         )}
-        {hasError && (
-          <p id={errorId} className="text-xs text-red-400 font-medium">
-            {errorMessage}
-          </p>
-        )}
-      </div>
-    )
-  },
-)
+            {hasError && (
+              <p id={errorId} className="text-xs text-red-400 font-medium">
+                {errorMessage}
+              </p>
+            )}
+          </div>
+        )
+        },
+        )
 
-Textarea.displayName = 'Textarea'
+        Textarea.displayName = 'Textarea'

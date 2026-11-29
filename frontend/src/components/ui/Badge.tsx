@@ -8,6 +8,7 @@ export type BadgeVariant =
   | 'info'
   | 'warning'
   | 'danger'
+  | 'brand'
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant
@@ -16,12 +17,13 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 export function Badge({ variant = 'info', className, children, ...props }: BadgeProps) {
   const variantClasses: Record<BadgeVariant, string> = {
-    draft: 'bg-slate-800/80 text-slate-300 border-slate-700/60',
-    preview: 'bg-violet-950/60 text-violet-300 border-violet-800/70',
+    draft: 'bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border-strong)]',
+    preview: 'bg-amber-950/50 text-[var(--primary)] border-[var(--primary)]/40',
     published: 'bg-emerald-950/60 text-emerald-300 border-emerald-800/70',
-    info: 'bg-cyan-950/60 text-cyan-300 border-cyan-800/70',
-    warning: 'bg-amber-950/60 text-amber-300 border-amber-800/70',
-    danger: 'bg-rose-950/60 text-rose-300 border-rose-800/70',
+    info: 'bg-[var(--bg-elevated)] text-[var(--primary)] border-[var(--border-strong)]',
+    warning: 'bg-amber-950/60 text-[var(--highlight-yellow)] border-amber-500/50',
+    danger: 'bg-red-950/60 text-[var(--danger-text)] border-red-800/70',
+    brand: 'bg-red-950/40 text-red-200 border-[var(--brand-red)]/60',
   }
 
   return (

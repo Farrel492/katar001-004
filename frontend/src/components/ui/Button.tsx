@@ -30,7 +30,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
     ref,
   ) => {
     const baseClasses =
-    'inline-flex items-center justify-center font-semibold rounded-[var(--radius-sm)] transition-colors duration-150 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none'
+      'inline-flex items-center justify-center font-semibold rounded-[var(--radius-sm)] transition-colors duration-150 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none'
 
     const sizeClasses: Record<ButtonSize, string> = {
       sm: 'text-sm px-3.5 py-2 min-h-[44px] sm:min-h-[38px]',
@@ -40,13 +40,13 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
 
     const variantClasses: Record<ButtonVariant, string> = {
       primary:
-      'bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white border border-transparent',
+      'bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] font-bold border border-transparent shadow-sm active:scale-[0.99]',
       secondary:
-      'bg-[var(--bg-elevated)] hover:bg-[#172442] text-[var(--text-main)] border border-[var(--border-strong)] hover:border-slate-500',
+      'bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--text-main)] border border-[var(--border-strong)] hover:border-[var(--text-muted)] active:scale-[0.99]',
       ghost:
-        'bg-transparent hover:bg-slate-800/40 text-[var(--text-muted)] hover:text-[var(--text-main)] border border-transparent',
+      'bg-transparent hover:bg-white/5 text-[var(--text-muted)] hover:text-[var(--text-main)] border border-transparent',
       danger:
-      'bg-[var(--danger)] hover:bg-red-700 text-white border border-transparent',
+      'bg-[var(--danger)] hover:bg-red-700 text-white border border-transparent active:scale-[0.99]',
     }
 
     const combinedClassName = cn(

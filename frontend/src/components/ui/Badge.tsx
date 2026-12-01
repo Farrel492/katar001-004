@@ -18,12 +18,12 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 export function Badge({ variant = 'info', className, children, ...props }: BadgeProps) {
   const variantClasses: Record<BadgeVariant, string> = {
     draft: 'bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border-strong)]',
-    preview: 'bg-amber-950/50 text-[var(--primary)] border-[var(--primary)]/40',
-    published: 'bg-emerald-950/60 text-emerald-300 border-emerald-800/70',
-    info: 'bg-[var(--bg-elevated)] text-[var(--primary)] border-[var(--border-strong)]',
-    warning: 'bg-amber-950/60 text-[var(--highlight-yellow)] border-amber-500/50',
-    danger: 'bg-red-950/60 text-[var(--danger-text)] border-red-800/70',
-    brand: 'bg-red-950/40 text-red-200 border-[var(--brand-red)]/60',
+    preview: 'bg-[var(--warning-surface)] text-[var(--primary)] border-[var(--warning-border)]',
+    published: 'bg-[var(--success-surface)] text-[var(--success-text)] border-[var(--success-border)]',
+    info: 'bg-[var(--info-surface)] text-[var(--primary)] border-[var(--info-border)]',
+    warning: 'bg-[var(--warning-surface)] text-[var(--highlight-yellow)] border-[var(--warning-border)]',
+    danger: 'bg-[var(--danger-surface)] text-[var(--danger-text)] border-[var(--danger-border)]',
+    brand: 'bg-[var(--danger-surface)] text-[var(--text-main)] border-[var(--brand-red)]',
   }
 
   return (

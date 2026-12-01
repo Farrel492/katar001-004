@@ -14,14 +14,14 @@ export function Toast({ message, type = 'success', onDismiss, className }: Toast
   if (!message) return null
 
   const styles: Record<ToastType, string> = {
-    success: 'bg-emerald-950/70 border-emerald-800/80 text-emerald-200',
-    error: 'bg-red-950/70 border-red-800/80 text-red-200',
-    info: 'bg-cyan-950/70 border-cyan-800/80 text-cyan-200',
+    success: 'bg-[var(--success-surface)] border-[var(--success-border)] text-[var(--success-text)]',
+    error: 'bg-[var(--danger-surface)] border-[var(--danger-border)] text-[var(--danger-text)]',
+    info: 'bg-[var(--info-surface)] border-[var(--info-border)] text-[var(--info-text)]',
   }
 
   const Icon = type === 'success' ? CheckCircle2 : type === 'error' ? AlertTriangle : Info
   const iconColor =
-    type === 'success' ? 'text-emerald-400' : type === 'error' ? 'text-red-400' : 'text-cyan-400'
+    type === 'success' ? 'text-[var(--success)]' : type === 'error' ? 'text-[var(--danger)]' : 'text-[var(--accent)]'
 
   return (
     <div

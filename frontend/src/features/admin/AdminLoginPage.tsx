@@ -84,10 +84,10 @@ export default function AdminLoginPage() {
                 <CardContent>
                   {errorMsg && (
                     <div
-                      className="mb-6 p-4 rounded-[var(--radius-sm)] bg-red-950/40 border border-red-800/80 text-red-200 text-xs flex items-start gap-2.5"
+                      className="mb-6 p-4 rounded-[var(--radius-sm)] bg-[var(--danger-surface)] border border-[var(--danger-border)] text-[var(--danger-text)] text-xs flex items-start gap-2.5"
                       role="alert"
                     >
-                      <AlertTriangle className="w-4 h-4 text-[var(--danger-text)] shrink-0 mt-0.5" aria-hidden="true" />
+                      <AlertTriangle className="w-4 h-4 text-[var(--danger)] shrink-0 mt-0.5" aria-hidden="true" />
                       <div>{errorMsg}</div>
                     </div>
                   )}

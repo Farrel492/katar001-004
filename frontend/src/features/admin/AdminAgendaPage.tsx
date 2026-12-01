@@ -226,89 +226,89 @@ export default function AdminAgendaPage() {
       />
 
       {/* Header Utama */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
-        <div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-            <Calendar className="w-6 h-6 text-[var(--primary)]" />
-            Manajemen Agenda Kegiatan
-          </h1>
-          <p className="text-sm text-[var(--text-muted)] mt-1">
-            Kelola jadwal kegiatan, rapat, dan kerja bakti warga RT 001 RW 004.
-          </p>
-        </div>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+          <div>
+              <h1 className="text-2xl font-extrabold text-[var(--text-main)] tracking-tight flex items-center gap-2.5">
+                <Calendar className="w-6 h-6 text-[var(--primary)]" />
+                Manajemen Agenda Kegiatan
+              </h1>
+              <p className="text-sm text-[var(--text-muted)] mt-1">
+                Kelola jadwal kegiatan, rapat, dan kerja bakti warga RT 001 RW 004.
+              </p>
+          </div>
 
-        <Button onClick={openCreateEventModal} className="flex items-center gap-2 shadow-md">
-          <Plus className="w-4 h-4" />
-          Tambah Agenda Baru
-        </Button>
-      </div>
-
-      {/* Bar Filter & Pencarian */ }
-  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[var(--bg-surface)]/60 p-4 rounded-2xl border border-slate-800/80">
-    <div className="relative sm:col-span-2">
-      <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-      <input
-        type="text"
-        placeholder="Cari judul kegiatan..."
-        value={eventSearch}
-        onChange={(e) => {
-          setEventSearch(e.target.value)
-          setEventPage(1)
-        }}
-        className="w-full bg-[var(--bg-base)] border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-[var(--primary)]"
-      />
-    </div>
-    <div>
-      <Select
-        value={eventStatusFilter}
-        onChange={(e) => {
-          setEventStatusFilter(e.target.value)
-          setEventPage(1)
-        }}
-        options={[
-          { value: '', label: 'Semua Status' },
-          { value: 'published', label: 'Terbit (Published)' },
-          { value: 'draft', label: 'Draft' },
-        ]}
-      />
-    </div>
-  </div>
-
-      {/* Konten Agenda */}
-      {isLoadingEvents ? (
-        <div className="py-20 flex flex-col items-center justify-center gap-3">
-          <Spinner size="lg" />
-          <p className="text-sm text-[var(--text-muted)]">Memuat daftar agenda...</p>
-        </div>
-      ) : events.length === 0 ? (
-        <EmptyState
-          icon={<Calendar className="w-8 h-8 text-[var(--primary)]" />}
-          title="Belum Ada Agenda Kegiatan"
-          description="Buat agenda baru untuk mengumumkan rencana kegiatan warga RT 001."
-          action={
-            <Button onClick={openCreateEventModal} className="flex items-center gap-2">
+            <Button onClick={openCreateEventModal} className="flex items-center gap-2 shadow-sm">
               <Plus className="w-4 h-4" />
-              Buat Agenda Pertama
+              Tambah Agenda Baru
             </Button>
-          }
-        />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {events.map((event) => {
-            const isUpcoming = new Date(event.starts_at) >= new Date()
-            return (
-              <Card key={event.id} className="flex flex-col justify-between border-slate-800/80 bg-[var(--bg-surface)]/50 hover:border-slate-700 transition-all">
-                <div>
-                  <div className="relative aspect-video w-full rounded-t-2xl overflow-hidden bg-slate-900 border-b border-slate-800">
-                    {event.cover_url ? (
-                      <img
-                        src={event.cover_url}
-                        alt={event.title}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-slate-700">
+        </div>
+
+        {/* Bar Filter & Pencarian */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[var(--bg-surface)]/60 p-4 rounded-2xl border border-[var(--border-hairline)]">
+            <div className="relative sm:col-span-2">
+              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Cari judul kegiatan..."
+                value={eventSearch}
+                onChange={(e) => {
+                  setEventSearch(e.target.value)
+                  setEventPage(1)
+                }}
+                className="w-full bg-[var(--bg-base)] border border-[var(--border-hairline)] rounded-xl pl-10 pr-4 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--primary)]"
+              />
+            </div>
+            <div>
+              <Select
+                value={eventStatusFilter}
+                onChange={(e) => {
+                  setEventStatusFilter(e.target.value)
+                  setEventPage(1)
+                }}
+                options={[
+                  { value: '', label: 'Semua Status' },
+                  { value: 'published', label: 'Terbit (Published)' },
+                  { value: 'draft', label: 'Draft' },
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Konten Agenda */}
+          {isLoadingEvents ? (
+            <div className="py-20 flex flex-col items-center justify-center gap-3">
+              <Spinner size="lg" />
+              <p className="text-sm text-[var(--text-muted)]">Memuat daftar agenda...</p>
+            </div>
+          ) : events.length === 0 ? (
+            <EmptyState
+              icon={<Calendar className="w-8 h-8 text-[var(--primary)]" />}
+              title="Belum Ada Agenda Kegiatan"
+              description="Buat agenda baru untuk mengumumkan rencana kegiatan warga RT 001."
+              action={
+                <Button onClick={openCreateEventModal} className="flex items-center gap-2">
+                  <Plus className="w-4 h-4" />
+                  Buat Agenda Pertama
+                </Button>
+              }
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {events.map((event) => {
+                const isUpcoming = new Date(event.starts_at) >= new Date()
+                return (
+                    <Card key={event.id} className="flex flex-col justify-between border-[var(--border-hairline)] bg-[var(--bg-surface)]/50 hover:border-[var(--border-strong)] transition-all">
+                      <div>
+                          <div className="relative aspect-video w-full rounded-t-2xl overflow-hidden bg-[var(--bg-elevated)] border-b border-[var(--border-hairline)]">
+                            {event.cover_url ? (
+                              <img
+                                src={event.cover_url}
+                                alt={event.title}
+                                className="w-full h-full object-cover"
+                                loading="lazy"
+                              />
+                            ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[var(--text-faint)]">
                         <Calendar className="w-10 h-10 opacity-30" />
                       </div>
                     )}
@@ -326,7 +326,7 @@ export default function AdminAgendaPage() {
                     <div className="flex items-center gap-2 text-xs text-[var(--accent)] font-medium mb-1">
                       <Clock className="w-3.5 h-3.5" />
                       {formatDateTime(event.starts_at)}
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] ${isUpcoming ? 'bg-blue-950 text-blue-300' : 'bg-slate-800 text-slate-400'}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-[10px] ${isUpcoming ? 'bg-[var(--warning-surface)] text-[var(--accent)] border border-[var(--warning-border)]' : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'}`}>
                         {isUpcoming ? 'Akan Datang' : 'Sudah Lewat'}
                       </span>
                     </div>
@@ -337,227 +337,227 @@ export default function AdminAgendaPage() {
                   <CardContent className="space-y-2 text-xs text-[var(--text-muted)]">
                     {event.location && (
                       <div className="flex items-center gap-2">
-                        <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-[var(--text-faint)] shrink-0" />
                         <span className="line-clamp-1">{event.location}</span>
                       </div>
                     )}
                   </CardContent>
                 </div>
 
-                <div className="p-4 border-t border-slate-800/80 flex items-center justify-between gap-2 bg-[var(--bg-base)]/40">
-                  <Button
-                    variant={event.status === 'published' ? 'secondary' : 'primary'}
-                    size="sm"
-                    onClick={() => handleTogglePublishEvent(event)}
-                    className="text-xs"
-                  >
-                    {event.status === 'published' ? 'Batal Terbit' : 'Terbitkan'}
-                  </Button>
+                            <div className="p-4 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 bg-[var(--bg-base)]/40">
+                              <Button
+                                variant={event.status === 'published' ? 'secondary' : 'primary'}
+                                size="sm"
+                                onClick={() => handleTogglePublishEvent(event)}
+                                className="text-xs"
+                              >
+                                {event.status === 'published' ? 'Batal Terbit' : 'Terbitkan'}
+                              </Button>
 
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => openEditEventModal(event)}
-                      title="Ubah Agenda"
-                    >
-                      <Edit className="w-4 h-4 text-blue-400" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setConfirmDeleteEvent(event)}
-                      title="Hapus Agenda"
-                    >
-                      <Trash2 className="w-4 h-4 text-red-400" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            )
+                              <div className="flex items-center gap-1.5">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => openEditEventModal(event)}
+                                  title="Ubah Agenda"
+                                >
+                                  <Edit className="w-4 h-4 text-[var(--accent)]" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setConfirmDeleteEvent(event)}
+                                  title="Hapus Agenda"
+                                >
+                                  <Trash2 className="w-4 h-4 text-[var(--danger-text)]" />
+                                </Button>
+                              </div>
+                            </div>
+                          </Card>
+                          )
           })}
-        </div>
+                        </div>
       )}
 
-      {/* Paginasi Event */}
-      {eventTotalPages > 1 && (
-        <div className="flex justify-center items-center gap-2 pt-4">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={eventPage <= 1}
-            onClick={() => setEventPage((p) => Math.max(1, p - 1))}
-          >
-            Sebelumnya
-          </Button>
-          <span className="text-xs text-[var(--text-muted)] px-2">
-            Halaman {eventPage} dari {eventTotalPages}
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={eventPage >= eventTotalPages}
-            onClick={() => setEventPage((p) => Math.min(eventTotalPages, p + 1))}
-          >
-            Selanjutnya
-          </Button>
-        </div>
-      )}
+                        {/* Paginasi Event */}
+                        {eventTotalPages > 1 && (
+                          <div className="flex justify-center items-center gap-2 pt-4">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              disabled={eventPage <= 1}
+                              onClick={() => setEventPage((p) => Math.max(1, p - 1))}
+                            >
+                              Sebelumnya
+                            </Button>
+                            <span className="text-xs text-[var(--text-muted)] px-2">
+                              Halaman {eventPage} dari {eventTotalPages}
+                            </span>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              disabled={eventPage >= eventTotalPages}
+                              onClick={() => setEventPage((p) => Math.min(eventTotalPages, p + 1))}
+                            >
+                              Selanjutnya
+                            </Button>
+                          </div>
+                        )}
 
-      {/* Modal Form Tambah / Ubah Event */}
-      <Modal
-        isOpen={isEventModalOpen}
-        onClose={() => setIsEventModalOpen(false)}
-        title={editingEvent ? 'Ubah Agenda Kegiatan' : 'Tambah Agenda Kegiatan Baru'}
-        size="lg"
-      >
-        <form onSubmit={handleSaveEvent} className="space-y-4">
-          <FormField label="Judul Agenda" required errorMessage={eventFormErrors.title}>
-            <Input
-              value={eventFormData.title}
-              onChange={(e) => {
-                setEventFormData({ ...eventFormData, title: e.target.value })
-                setIsEventDirty(true)
-              }}
-              placeholder="Contoh: Kerja Bakti Akbar Lingkungan RT 001"
-              maxLength={150}
-            />
-          </FormField>
+                        {/* Modal Form Tambah / Ubah Event */}
+                        <Modal
+                          isOpen={isEventModalOpen}
+                          onClose={() => setIsEventModalOpen(false)}
+                          title={editingEvent ? 'Ubah Agenda Kegiatan' : 'Tambah Agenda Kegiatan Baru'}
+                          size="lg"
+                        >
+                          <form onSubmit={handleSaveEvent} className="space-y-4">
+                            <FormField label="Judul Agenda" required errorMessage={eventFormErrors.title}>
+                              <Input
+                                value={eventFormData.title}
+                                onChange={(e) => {
+                                  setEventFormData({ ...eventFormData, title: e.target.value })
+                                  setIsEventDirty(true)
+                                }}
+                                placeholder="Contoh: Kerja Bakti Akbar Lingkungan RT 001"
+                                maxLength={150}
+                              />
+                            </FormField>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField label="Kategori" required>
-              <Select
-                value={eventFormData.category}
-                onChange={(e) => {
-                  setEventFormData({ ...eventFormData, category: e.target.value })
-                  setIsEventDirty(true)
-                }}
-                options={[
-                  { value: 'Kegiatan', label: 'Kegiatan Umum' },
-                  { value: 'Bakti Sosial', label: 'Bakti Sosial' },
-                  { value: 'Rapat', label: 'Rapat Koordinasi' },
-                  { value: 'Olahraga', label: 'Olahraga / Seni' },
-                  { value: 'Lainnya', label: 'Lainnya' },
-                ]}
-              />
-            </FormField>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <FormField label="Kategori" required>
+                                <Select
+                                  value={eventFormData.category}
+                                  onChange={(e) => {
+                                    setEventFormData({ ...eventFormData, category: e.target.value })
+                                    setIsEventDirty(true)
+                                  }}
+                                  options={[
+                                    { value: 'Kegiatan', label: 'Kegiatan Umum' },
+                                    { value: 'Bakti Sosial', label: 'Bakti Sosial' },
+                                    { value: 'Rapat', label: 'Rapat Koordinasi' },
+                                    { value: 'Olahraga', label: 'Olahraga / Seni' },
+                                    { value: 'Lainnya', label: 'Lainnya' },
+                                  ]}
+                                />
+                              </FormField>
 
-            <FormField label="Status Publikasi">
-              <Select
-                value={eventFormData.status}
-                onChange={(e) => {
-                  setEventFormData({ ...eventFormData, status: e.target.value as 'draft' | 'published' })
-                  setIsEventDirty(true)
-                }}
-                options={[
-                  { value: 'draft', label: 'Draft (Belum Tampil di Publik)' },
-                  { value: 'published', label: 'Terbitkan Langsung' },
-                ]}
-              />
-            </FormField>
-          </div>
+                              <FormField label="Status Publikasi">
+                                <Select
+                                  value={eventFormData.status}
+                                  onChange={(e) => {
+                                    setEventFormData({ ...eventFormData, status: e.target.value as 'draft' | 'published' })
+                                    setIsEventDirty(true)
+                                  }}
+                                  options={[
+                                    { value: 'draft', label: 'Draft (Belum Tampil di Publik)' },
+                                    { value: 'published', label: 'Terbitkan Langsung' },
+                                  ]}
+                                />
+                              </FormField>
+                            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField label="Waktu Mulai" required errorMessage={eventFormErrors.starts_at}>
-              <Input
-                type="datetime-local"
-                value={eventFormData.starts_at}
-                onChange={(e) => {
-                  setEventFormData({ ...eventFormData, starts_at: e.target.value })
-                  setIsEventDirty(true)
-                }}
-              />
-            </FormField>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <FormField label="Waktu Mulai" required errorMessage={eventFormErrors.starts_at}>
+                                <Input
+                                  type="datetime-local"
+                                  value={eventFormData.starts_at}
+                                  onChange={(e) => {
+                                    setEventFormData({ ...eventFormData, starts_at: e.target.value })
+                                    setIsEventDirty(true)
+                                  }}
+                                />
+                              </FormField>
 
-            <FormField label="Waktu Selesai (Opsional)">
-              <Input
-                type="datetime-local"
-                value={eventFormData.ends_at}
-                onChange={(e) => {
-                  setEventFormData({ ...eventFormData, ends_at: e.target.value })
-                  setIsEventDirty(true)
-                }}
-              />
-            </FormField>
-          </div>
+                              <FormField label="Waktu Selesai (Opsional)">
+                                <Input
+                                  type="datetime-local"
+                                  value={eventFormData.ends_at}
+                                  onChange={(e) => {
+                                    setEventFormData({ ...eventFormData, ends_at: e.target.value })
+                                    setIsEventDirty(true)
+                                  }}
+                                />
+                              </FormField>
+                            </div>
 
-          <FormField label="Lokasi Acara">
-            <Input
-              value={eventFormData.location}
-              onChange={(e) => {
-                setEventFormData({ ...eventFormData, location: e.target.value })
-                setIsEventDirty(true)
-              }}
-              placeholder="Contoh: Balai Warga RW 004 / Sepanjang Jalan Utama RT 001"
-              maxLength={150}
-            />
-          </FormField>
+                            <FormField label="Lokasi Acara">
+                              <Input
+                                value={eventFormData.location}
+                                onChange={(e) => {
+                                  setEventFormData({ ...eventFormData, location: e.target.value })
+                                  setIsEventDirty(true)
+                                }}
+                                placeholder="Contoh: Balai Warga RW 004 / Sepanjang Jalan Utama RT 001"
+                                maxLength={150}
+                              />
+                            </FormField>
 
-          <FormField label="Ringkasan Singkat (maks 300 karakter)" required>
-            <Textarea
-              value={eventFormData.summary}
-              onChange={(e) => {
-                setEventFormData({ ...eventFormData, summary: e.target.value })
-                setIsEventDirty(true)
-              }}
-              placeholder="Ringkasan singkat yang akan muncul pada kartu kegiatan..."
-              maxLength={300}
-              rows={2}
-            />
-          </FormField>
+                            <FormField label="Ringkasan Singkat (maks 300 karakter)" required>
+                              <Textarea
+                                value={eventFormData.summary}
+                                onChange={(e) => {
+                                  setEventFormData({ ...eventFormData, summary: e.target.value })
+                                  setIsEventDirty(true)
+                                }}
+                                placeholder="Ringkasan singkat yang akan muncul pada kartu kegiatan..."
+                                maxLength={300}
+                                rows={2}
+                              />
+                            </FormField>
 
-          <FormField label="Deskripsi Lengkap Acara" required>
-            <Textarea
-              value={eventFormData.description}
-              onChange={(e) => {
-                setEventFormData({ ...eventFormData, description: e.target.value })
-                setIsEventDirty(true)
-              }}
-              placeholder="Jelaskan detail susunan acara, perlengkapan yang perlu dibawa, dll..."
-              rows={4}
-            />
-          </FormField>
+                            <FormField label="Deskripsi Lengkap Acara" required>
+                              <Textarea
+                                value={eventFormData.description}
+                                onChange={(e) => {
+                                  setEventFormData({ ...eventFormData, description: e.target.value })
+                                  setIsEventDirty(true)
+                                }}
+                                placeholder="Jelaskan detail susunan acara, perlengkapan yang perlu dibawa, dll..."
+                                rows={4}
+                              />
+                            </FormField>
 
-          {editingEvent && (
-            <ImageUploadField
-              label="Foto Sampul Acara (JPG/PNG/WebP, maks 2 MB)"
-              currentUrl={editingEvent.cover_url}
-              aspect="wide"
-              onUpload={async (file) => {
-                await uploadEventCover(editingEvent.id, file)
-                showToast('Foto sampul berhasil diperbarui.', 'success')
-                fetchEvents()
-              }}
-              onDelete={async () => {
-                await deleteEventCover(editingEvent.id)
-                showToast('Foto sampul berhasil dihapus.', 'success')
-                fetchEvents()
-              }}
-            />
-          )}
+                            {editingEvent && (
+                              <ImageUploadField
+                                label="Foto Sampul Acara (JPG/PNG/WebP, maks 2 MB)"
+                                currentUrl={editingEvent.cover_url}
+                                aspect="wide"
+                                onUpload={async (file) => {
+                                  await uploadEventCover(editingEvent.id, file)
+                                  showToast('Foto sampul berhasil diperbarui.', 'success')
+                                  fetchEvents()
+                                }}
+                                onDelete={async () => {
+                                  await deleteEventCover(editingEvent.id)
+                                  showToast('Foto sampul berhasil dihapus.', 'success')
+                                  fetchEvents()
+                                }}
+                              />
+                            )}
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
-            <Button type="button" variant="secondary" onClick={() => setIsEventModalOpen(false)}>
-              Batal
-            </Button>
-            <Button type="submit" disabled={isSavingEvent}>
-              {isSavingEvent && <Spinner size="sm" className="mr-2" />}
-              {editingEvent ? 'Simpan Perubahan' : 'Buat Agenda'}
-            </Button>
-          </div>
-        </form>
-      </Modal>
+                              <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border-hairline)]">
+                                <Button type="button" variant="secondary" onClick={() => setIsEventModalOpen(false)}>
+                                  Batal
+                                </Button>
+                                <Button type="submit" disabled={isSavingEvent}>
+                                  {isSavingEvent && <Spinner size="sm" className="mr-2" />}
+                                  {editingEvent ? 'Simpan Perubahan' : 'Buat Agenda'}
+                                </Button>
+                              </div>
+                          </form>
+                        </Modal>
 
-  {/* Dialog Konfirmasi Hapus Event */ }
-  <ConfirmDialog
-    isOpen={!!confirmDeleteEvent}
-    title="Hapus Agenda Kegiatan?"
-    description={`Apakah Anda yakin ingin menghapus agenda "${confirmDeleteEvent?.title}"? Tindakan ini akan mengarsipkan agenda (soft delete).`}
-    confirmLabel="Hapus Agenda"
-    variant="danger"
-    onConfirm={handleDeleteEvent}
-    onClose={() => setConfirmDeleteEvent(null)}
-  />
-    </div >
-  )
+                        {/* Dialog Konfirmasi Hapus Event */}
+                        <ConfirmDialog
+                          isOpen={!!confirmDeleteEvent}
+                          title="Hapus Agenda Kegiatan?"
+                          description={`Apakah Anda yakin ingin menghapus agenda "${confirmDeleteEvent?.title}"? Tindakan ini akan mengarsipkan agenda (soft delete).`}
+                          confirmLabel="Hapus Agenda"
+                          variant="danger"
+                          onConfirm={handleDeleteEvent}
+                          onClose={() => setConfirmDeleteEvent(null)}
+                        />
+                      </div >
+                      )
 }

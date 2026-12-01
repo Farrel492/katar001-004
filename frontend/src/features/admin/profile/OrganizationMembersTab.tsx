@@ -259,144 +259,144 @@ export default function OrganizationMembersTab({
             <img
               src={row.photo_url}
               alt={row.name}
-              className="w-10 h-10 rounded-xl object-cover border border-slate-700/60 shrink-0"
+              className="w-10 h-10 rounded-xl object-cover border border-[var(--border-strong)] shrink-0"
             />
           ) : (
-            <div className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] border border-slate-700/60 flex items-center justify-center text-xs font-bold text-[var(--accent)] shrink-0">
-              {getInitials(row.name)}
+              <div className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] flex items-center justify-center text-xs font-bold text-[var(--accent)] shrink-0">
+                {getInitials(row.name)}
+              </div>
+          )}
+              <div>
+                <div className="font-semibold text-[var(--text-main)]">{row.name}</div>
+                <div className="text-xs text-[var(--text-muted)]">{row.position}</div>
+              </div>
             </div>
-          )}
-          <div>
-            <div className="font-semibold text-[var(--text-main)]">{row.name}</div>
-            <div className="text-xs text-[var(--text-muted)]">{row.position}</div>
+          ),
+    },
+          {
+            key: 'division',
+          header: 'Divisi / Periode',
+      render: (row) => (
+          <div className="text-xs space-y-0.5">
+            <div className="text-[var(--text-main)]">{row.division || '-'}</div>
+            <div className="text-[var(--text-muted)]">{row.period || '-'}</div>
           </div>
-        </div>
-      ),
+          ),
     },
-    {
-      key: 'division',
-      header: 'Divisi / Periode',
+          {
+            key: 'visibility',
+          header: 'Publikasi',
       render: (row) => (
-        <div className="text-xs space-y-0.5">
-          <div className="text-[var(--text-main)]">{row.division || '-'}</div>
-          <div className="text-[var(--text-muted)]">{row.period || '-'}</div>
-        </div>
-      ),
+          <button
+            type="button"
+            onClick={() => handleToggleVisible(row)}
+            className="min-h-[44px] inline-flex items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-full"
+            aria-label={`Ubah visibilitas ${row.name}`}
+          >
+            {row.is_visible ? (
+              <Badge variant="published">
+                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                Tampil
+              </Badge>
+            ) : (
+              <Badge variant="draft">
+                <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                Tersembunyi
+              </Badge>
+            )}
+          </button>
+          ),
     },
-    {
-      key: 'visibility',
-      header: 'Publikasi',
+          {
+            key: 'actions',
+          header: 'Aksi',
+          className: 'text-right',
       render: (row) => (
-        <button
-          type="button"
-          onClick={() => handleToggleVisible(row)}
-          className="min-h-[44px] inline-flex items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-full"
-          aria-label={`Ubah visibilitas ${row.name}`}
-        >
-          {row.is_visible ? (
-            <Badge variant="published">
-              <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-              Tampil
-            </Badge>
-          ) : (
-            <Badge variant="draft">
-              <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
-              Tersembunyi
-            </Badge>
-          )}
-        </button>
-      ),
+          <div className="flex items-center justify-end gap-1.5">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setPhotoTarget(row)}
+              className="min-h-[44px] min-w-[44px] px-2.5"
+              aria-label={`Atur foto ${row.name}`}
+              title="Atur foto"
+            >
+              <Camera className="w-4 h-4 text-[var(--accent)]" />
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => openEditModal(row)}
+              className="min-h-[44px] min-w-[44px] px-2.5"
+              aria-label={`Ubah ${row.name}`}
+              title="Ubah data"
+            >
+              <Edit2 className="w-4 h-4 text-[var(--accent)]" />
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setDeleteError(null)
+                setDeleteTarget(row)
+              }}
+              className="min-h-[44px] min-w-[44px] px-2.5 hover:bg-[var(--danger-surface)] hover:border-[var(--danger-border)]"
+              aria-label={`Hapus ${row.name}`}
+              title="Hapus pengurus"
+            >
+              <Trash2 className="w-4 h-4 text-[var(--danger)]" />
+            </Button>
+          </div>
+          ),
     },
-    {
-      key: 'actions',
-      header: 'Aksi',
-      className: 'text-right',
-      render: (row) => (
-        <div className="flex items-center justify-end gap-1.5">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => setPhotoTarget(row)}
-            className="min-h-[44px] min-w-[44px] px-2.5"
-            aria-label={`Atur foto ${row.name}`}
-            title="Atur foto"
-          >
-            <Camera className="w-4 h-4 text-amber-400" />
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => openEditModal(row)}
-            className="min-h-[44px] min-w-[44px] px-2.5"
-            aria-label={`Ubah ${row.name}`}
-            title="Ubah data"
-          >
-            <Edit2 className="w-4 h-4 text-[var(--accent)]" />
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              setDeleteError(null)
-              setDeleteTarget(row)
-            }}
-            className="min-h-[44px] min-w-[44px] px-2.5 hover:bg-red-950/40 hover:border-red-800"
-            aria-label={`Hapus ${row.name}`}
-            title="Hapus pengurus"
-          >
-            <Trash2 className="w-4 h-4 text-[#F87171]" />
-          </Button>
-        </div>
-      ),
-    },
-  ]
+          ]
 
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-[var(--text-main)]">Daftar Pengurus Organisasi</h2>
-          <p className="text-xs text-[var(--text-muted)]">
-            Atur urutan agar Pembina & Ketua berada di posisi teratas. Gunakan tombol Naik/Turun.
-          </p>
-        </div>
-        <Button type="button" onClick={openAddModal} className="min-h-[44px]">
-          <UserPlus className="w-4 h-4 mr-2" />
-          Tambah Pengurus
-        </Button>
-      </div>
+          return (
+          <div className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-[var(--text-main)]">Daftar Pengurus Organisasi</h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Atur urutan agar Pembina & Ketua berada di posisi teratas. Gunakan tombol Naik/Turun.
+                </p>
+              </div>
+              <Button type="button" onClick={openAddModal} className="min-h-[44px]">
+                <UserPlus className="w-4 h-4 mr-2" />
+                Tambah Pengurus
+              </Button>
+            </div>
 
-      <DataTable
-        data={members}
-        columns={columns}
-        keyExtractor={(row) => row.id ?? row.name}
-        ariaLabel="Tabel Struktur Pengurus"
-        isLoading={isLoading}
-        error={loadError}
-        onRetry={loadMembers}
-        emptyTitle="Belum Ada Pengurus"
-        emptyDescription="Tambahkan anggota pengurus pertama untuk ditampilkan pada struktur organisasi."
-        emptyAction={
-          <Button type="button" onClick={openAddModal}>
-            <UserPlus className="w-4 h-4 mr-2" />
-            Tambah Pengurus
-          </Button>
-        }
-        renderMobileCard={(row, index) => (
-          <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                {row.photo_url ? (
-                  <img
-                    src={row.photo_url}
-                    alt={row.name}
-                    className="w-12 h-12 rounded-xl object-cover border border-slate-700/60 shrink-0"
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded-xl bg-[var(--bg-elevated)] border border-slate-700/60 flex items-center justify-center text-sm font-bold text-[var(--accent)] shrink-0">
+            <DataTable
+              data={members}
+              columns={columns}
+              keyExtractor={(row) => row.id ?? row.name}
+              ariaLabel="Tabel Struktur Pengurus"
+              isLoading={isLoading}
+              error={loadError}
+              onRetry={loadMembers}
+              emptyTitle="Belum Ada Pengurus"
+              emptyDescription="Tambahkan anggota pengurus pertama untuk ditampilkan pada struktur organisasi."
+              emptyAction={
+                <Button type="button" onClick={openAddModal}>
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  Tambah Pengurus
+                </Button>
+              }
+              renderMobileCard={(row, index) => (
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {row.photo_url ? (
+                        <img
+                          src={row.photo_url}
+                          alt={row.name}
+                          className="w-12 h-12 rounded-xl object-cover border border-[var(--border-strong)] shrink-0"
+                        />
+                      ) : (
+                  <div className="w-12 h-12 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] flex items-center justify-center text-sm font-bold text-[var(--accent)] shrink-0">
                     {getInitials(row.name)}
                   </div>
                 )}
@@ -423,222 +423,222 @@ export default function OrganizationMembersTab({
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/60">
-              <div className="flex items-center gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={index === 0 || isReordering}
-                  onClick={() => handleMove(index, -1)}
-                  className="min-w-[44px] min-h-[44px] px-0"
-                  aria-label={`Naikkan ${row.name}`}
-                >
-                  <ArrowUp className="w-4 h-4" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={index === members.length - 1 || isReordering}
-                  onClick={() => handleMove(index, 1)}
-                  className="min-w-[44px] min-h-[44px] px-0"
-                  aria-label={`Turunkan ${row.name}`}
-                >
-                  <ArrowDown className="w-4 h-4" />
-                </Button>
-              </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)]">
+                        <div className="flex items-center gap-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={index === 0 || isReordering}
+                            onClick={() => handleMove(index, -1)}
+                            className="min-w-[44px] min-h-[44px] px-0"
+                            aria-label={`Naikkan ${row.name}`}
+                          >
+                            <ArrowUp className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={index === members.length - 1 || isReordering}
+                            onClick={() => handleMove(index, 1)}
+                            className="min-w-[44px] min-h-[44px] px-0"
+                            aria-label={`Turunkan ${row.name}`}
+                          >
+                            <ArrowDown className="w-4 h-4" />
+                          </Button>
+                        </div>
 
-              <div className="flex items-center gap-1.5">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setPhotoTarget(row)}
-                  className="min-h-[44px] min-w-[44px]"
-                  aria-label={`Foto ${row.name}`}
-                >
-                  <Camera className="w-4 h-4 text-amber-400" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => openEditModal(row)}
-                  className="min-h-[44px] min-w-[44px]"
-                  aria-label={`Ubah ${row.name}`}
-                >
-                  <Edit2 className="w-4 h-4 text-[var(--accent)]" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    setDeleteError(null)
-                    setDeleteTarget(row)
-                  }}
-                  className="min-h-[44px] min-w-[44px]"
-                  aria-label={`Hapus ${row.name}`}
-                >
-                  <Trash2 className="w-4 h-4 text-[#F87171]" />
-                </Button>
-              </div>
-            </div>
-          </div>
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setPhotoTarget(row)}
+                            className="min-h-[44px] min-w-[44px]"
+                            aria-label={`Foto ${row.name}`}
+                          >
+                            <Camera className="w-4 h-4 text-[var(--accent)]" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => openEditModal(row)}
+                            className="min-h-[44px] min-w-[44px]"
+                            aria-label={`Ubah ${row.name}`}
+                          >
+                            <Edit2 className="w-4 h-4 text-[var(--accent)]" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              setDeleteError(null)
+                              setDeleteTarget(row)
+                            }}
+                            className="min-h-[44px] min-w-[44px]"
+                            aria-label={`Hapus ${row.name}`}
+                          >
+                            <Trash2 className="w-4 h-4 text-[var(--danger-text)]" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
         )}
       />
 
-      {/* Modal Tambah / Ubah Pengurus */}
-      <Modal
-        isOpen={isFormOpen}
-        onClose={() => !isSubmittingForm && setIsFormOpen(false)}
-        title={editingMember ? `Ubah Pengurus: ${editingMember.name}` : 'Tambah Pengurus Baru'}
-        closeOnOverlayClick={!isSubmittingForm}
-      >
-        <form onSubmit={handleFormSubmit} className="space-y-4">
-          {formError && (
-            <div
-              className="p-3.5 rounded-xl bg-red-950/40 border border-red-800/80 text-red-200 text-xs flex items-start gap-2"
-              role="alert"
-            >
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-              <span>{formError}</span>
-            </div>
-          )}
+                    {/* Modal Tambah / Ubah Pengurus */}
+                    <Modal
+                      isOpen={isFormOpen}
+                      onClose={() => !isSubmittingForm && setIsFormOpen(false)}
+                      title={editingMember ? `Ubah Pengurus: ${editingMember.name}` : 'Tambah Pengurus Baru'}
+                      closeOnOverlayClick={!isSubmittingForm}
+                    >
+                      <form onSubmit={handleFormSubmit} className="space-y-4">
+                        {formError && (
+                          <div
+                            className="p-3.5 rounded-xl bg-[var(--danger-surface)] border border-[var(--danger-border)] text-[var(--danger-text)] text-xs flex items-start gap-2"
+                            role="alert"
+                          >
+                            <AlertTriangle className="w-4 h-4 text-[var(--danger)] shrink-0 mt-0.5" />
+                            <span>{formError}</span>
+                          </div>
+                        )}
 
-          <Input
-            label="Nama Lengkap"
-            value={form.name}
-            onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-            errorMessage={fieldErrors.name?.[0]}
-            maxLength={100}
-            required
-          />
+                        <Input
+                          label="Nama Lengkap"
+                          value={form.name}
+                          onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                          errorMessage={fieldErrors.name?.[0]}
+                          maxLength={100}
+                          required
+                        />
 
-          <Input
-            label="Jabatan"
-            value={form.position}
-            onChange={(e) => setForm((p) => ({ ...p, position: e.target.value }))}
-            errorMessage={fieldErrors.position?.[0]}
-            placeholder="Contoh: Ketua Umum, Sekretaris, Koordinator Olahraga"
-            maxLength={100}
-            required
-          />
+                        <Input
+                          label="Jabatan"
+                          value={form.position}
+                          onChange={(e) => setForm((p) => ({ ...p, position: e.target.value }))}
+                          errorMessage={fieldErrors.position?.[0]}
+                          placeholder="Contoh: Ketua Umum, Sekretaris, Koordinator Olahraga"
+                          maxLength={100}
+                          required
+                        />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input
-              label="Divisi / Bidang"
-              value={form.division ?? ''}
-              onChange={(e) => setForm((p) => ({ ...p, division: e.target.value }))}
-              errorMessage={fieldErrors.division?.[0]}
-              placeholder="Contoh: Pengurus Harian"
-              maxLength={100}
-            />
-            <Input
-              label="Periode Kepengurusan"
-              value={form.period ?? ''}
-              onChange={(e) => setForm((p) => ({ ...p, period: e.target.value }))}
-              errorMessage={fieldErrors.period?.[0]}
-              placeholder="Contoh: 2025-2028"
-              maxLength={50}
-            />
-          </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <Input
+                            label="Divisi / Bidang"
+                            value={form.division ?? ''}
+                            onChange={(e) => setForm((p) => ({ ...p, division: e.target.value }))}
+                            errorMessage={fieldErrors.division?.[0]}
+                            placeholder="Contoh: Pengurus Harian"
+                            maxLength={100}
+                          />
+                          <Input
+                            label="Periode Kepengurusan"
+                            value={form.period ?? ''}
+                            onChange={(e) => setForm((p) => ({ ...p, period: e.target.value }))}
+                            errorMessage={fieldErrors.period?.[0]}
+                            placeholder="Contoh: 2025-2028"
+                            maxLength={50}
+                          />
+                        </div>
 
-          <Textarea
-            label="Bio / Tugas Singkat"
-            value={form.bio ?? ''}
-            onChange={(e) => setForm((p) => ({ ...p, bio: e.target.value }))}
-            errorMessage={fieldErrors.bio?.[0]}
-            helperText="Maksimal 300 karakter."
-            maxLength={300}
-            rows={3}
-          />
+                        <Textarea
+                          label="Bio / Tugas Singkat"
+                          value={form.bio ?? ''}
+                          onChange={(e) => setForm((p) => ({ ...p, bio: e.target.value }))}
+                          errorMessage={fieldErrors.bio?.[0]}
+                          helperText="Maksimal 300 karakter."
+                          maxLength={300}
+                          rows={3}
+                        />
 
-          <label className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-base)] border border-slate-800 cursor-pointer min-h-[44px]">
-            <input
-              type="checkbox"
-              checked={form.is_visible}
-              onChange={(e) => setForm((p) => ({ ...p, is_visible: e.target.checked }))}
-              className="w-4 h-4 rounded text-[var(--primary)] focus:ring-2 focus:ring-[var(--accent)]"
-            />
-            <span className="text-sm text-[var(--text-main)]">
-              Tampilkan di halaman publik warga
-            </span>
-          </label>
+                          <label className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-base)] border border-[var(--border-hairline)] cursor-pointer min-h-[44px]">
+                            <input
+                              type="checkbox"
+                              checked={form.is_visible}
+                              onChange={(e) => setForm((p) => ({ ...p, is_visible: e.target.checked }))}
+                              className="w-4 h-4 rounded text-[var(--primary)] focus:ring-2 focus:ring-[var(--accent)]"
+                            />
+                            <span className="text-sm text-[var(--text-main)]">
+                              Tampilkan di halaman publik warga
+                            </span>
+                          </label>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800/60">
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={isSubmittingForm}
-              onClick={() => setIsFormOpen(false)}
-            >
-              Batal
-            </Button>
-            <Button type="submit" isLoading={isSubmittingForm}>
-              {editingMember ? 'Simpan Perubahan' : 'Tambah Pengurus'}
-            </Button>
-          </div>
-        </form>
-      </Modal>
+                            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border-hairline)]">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                disabled={isSubmittingForm}
+                                onClick={() => setIsFormOpen(false)}
+                              >
+                                Batal
+                              </Button>
+                              <Button type="submit" isLoading={isSubmittingForm}>
+                                {editingMember ? 'Simpan Perubahan' : 'Tambah Pengurus'}
+                              </Button>
+                            </div>
+                          </form>
+                        </Modal>
 
-      {/* Modal Foto Pengurus */}
-      <Modal
-        isOpen={Boolean(photoTarget)}
-        onClose={() => setPhotoTarget(null)}
-        title={`Foto Pengurus: ${photoTarget?.name || ''}`}
-        size="sm"
-      >
-        {photoTarget && photoTarget.id && (
-          <div className="space-y-4">
-            <ImageUploadField
-              label="Unggah Foto Profil"
-              currentUrl={photoTarget.photo_url}
-              fallbackText={getInitials(photoTarget.name)}
-              onUpload={async (file) => {
-                const res = await uploadMemberPhoto(photoTarget.id!, file)
-                setPhotoTarget(res.data)
-                onSuccess(res.message || 'Foto pengurus berhasil diperbarui.')
-                await loadMembers()
-              }}
-              onDelete={
-                photoTarget.photo_url
-                  ? async () => {
-                      const res = await deleteMemberPhoto(photoTarget.id!)
-                      setPhotoTarget(res.data)
-                      onSuccess(res.message || 'Foto pengurus berhasil dihapus.')
-                      await loadMembers()
-                    }
-                  : undefined
-              }
-            />
-            <div className="flex justify-end pt-2 border-t border-slate-800/60">
-              <Button type="button" variant="secondary" onClick={() => setPhotoTarget(null)}>
-                Selesai
-              </Button>
-            </div>
-          </div>
+                        {/* Modal Foto Pengurus */}
+                        <Modal
+                          isOpen={Boolean(photoTarget)}
+                          onClose={() => setPhotoTarget(null)}
+                          title={`Foto Pengurus: ${photoTarget?.name || ''}`}
+                          size="sm"
+                        >
+                          {photoTarget && photoTarget.id && (
+                            <div className="space-y-4">
+                              <ImageUploadField
+                                label="Unggah Foto Profil"
+                                currentUrl={photoTarget.photo_url}
+                                fallbackText={getInitials(photoTarget.name)}
+                                onUpload={async (file) => {
+                                  const res = await uploadMemberPhoto(photoTarget.id!, file)
+                                  setPhotoTarget(res.data)
+                                  onSuccess(res.message || 'Foto pengurus berhasil diperbarui.')
+                                  await loadMembers()
+                                }}
+                                onDelete={
+                                  photoTarget.photo_url
+                                    ? async () => {
+                                      const res = await deleteMemberPhoto(photoTarget.id!)
+                                      setPhotoTarget(res.data)
+                                      onSuccess(res.message || 'Foto pengurus berhasil dihapus.')
+                                      await loadMembers()
+                                    }
+                                    : undefined
+                                }
+                              />
+                                <div className="flex justify-end pt-2 border-t border-[var(--border-hairline)]">
+                                  <Button type="button" variant="secondary" onClick={() => setPhotoTarget(null)}>
+                                    Selesai
+                                  </Button>
+                                </div>
+                              </div>
         )}
-      </Modal>
+                            </Modal>
 
       {/* Dialog Konfirmasi Hapus */}
-      <ConfirmDialog
-        isOpen={Boolean(deleteTarget)}
-        onClose={() => !isDeleting && setDeleteTarget(null)}
-        onConfirm={handleConfirmDelete}
-        title="Hapus Pengurus?"
-        description={
-          <>
-            Anda yakin ingin menghapus <strong className="text-white">{deleteTarget?.name}</strong>{' '}
-            ({deleteTarget?.position})? Foto pengurus juga akan dihapus permanen dari penyimpanan.
-          </>
-        }
-        confirmLabel="Hapus Pengurus"
-        variant="danger"
-        isLoading={isDeleting}
-        errorMessage={deleteError}
-      />
-    </div>
-  )
+                          <ConfirmDialog
+                            isOpen={Boolean(deleteTarget)}
+                            onClose={() => !isDeleting && setDeleteTarget(null)}
+                            onConfirm={handleConfirmDelete}
+                            title="Hapus Pengurus?"
+                            description={
+                              <>
+                                Anda yakin ingin menghapus <strong className="text-white">{deleteTarget?.name}</strong>{' '}
+                                ({deleteTarget?.position})? Foto pengurus juga akan dihapus permanen dari penyimpanan.
+                              </>
+                            }
+                            confirmLabel="Hapus Pengurus"
+                            variant="danger"
+                            isLoading={isDeleting}
+                            errorMessage={deleteError}
+                          />
+                        </div>
+                        )
 }

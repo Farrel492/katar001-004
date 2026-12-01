@@ -198,10 +198,10 @@ export default function AdminGalleryDetailPage() {
   if (!album) {
     return (
       <div className="py-16 text-center space-y-4">
-        <p className="text-sm text-red-400">Album tidak ditemukan atau telah dihapus.</p>
-        <Link to="/admin/galeri" className="text-sm text-blue-400 hover:underline">
-          Kembali ke Daftar Galeri
-        </Link>
+          <p className="text-sm text-[var(--danger-text)]">Album tidak ditemukan atau telah dihapus.</p>
+          <Link to="/admin/galeri" className="text-sm text-[var(--accent)] hover:underline">
+            Kembali ke Daftar Galeri
+          </Link>
       </div>
     )
   }
@@ -215,122 +215,122 @@ export default function AdminGalleryDetailPage() {
       />
 
       {/* Navigasi Balik & Info Singkat */}
-      <div className="space-y-3 border-b border-slate-800 pb-5">
-        <Link
-          to="/admin/galeri"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)] hover:text-white transition"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          Kembali ke Semua Album
-        </Link>
-
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-              <ImageIcon className="w-6 h-6 text-[var(--primary)]" />
-              {album.title}
-            </h1>
-            <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] mt-1">
-              <Calendar className="w-3.5 h-3.5 text-[var(--accent)]" />
-              <span>{album.taken_at ? formatDate(album.taken_at) : 'Tanggal tidak disetel'}</span>
-              <span>•</span>
-              <span className="text-emerald-400 font-medium">Status: {album.status === 'published' ? 'Terbit' : 'Draft'}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Area Unggah Banyak Foto */}
-      <div className="p-5 rounded-2xl bg-[var(--bg-surface)]/70 border border-slate-800 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <Upload className="w-4 h-4 text-[var(--primary)]" />
-              Unggah Foto Baru
-            </h2>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              Maksimal 10 foto sekaligus. Format JPG, PNG, atau WebP (maks 2 MB per file).
-            </p>
-          </div>
-
-          <label
-            htmlFor={uploadInputId}
-            className="px-3.5 py-2 rounded-xl bg-[#2F6BFF] hover:bg-blue-600 text-white text-xs font-semibold cursor-pointer transition shadow flex items-center gap-1.5"
+        <div className="space-y-3 border-b border-[var(--border-hairline)] pb-5">
+          <Link
+            to="/admin/galeri"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-main)] transition"
           >
-            <Plus className="w-4 h-4" />
-            Pilih Foto
-          </label>
-          <input
-            id={uploadInputId}
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-            className="hidden"
-            onChange={handleSelectPhotos}
-            disabled={isUploadingPhotos}
-          />
-        </div>
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Kembali ke Semua Album
+          </Link>
 
-        {/* Antrean File yang Dipilih */}
-        {uploadFiles.length > 0 && (
-          <div className="space-y-3 pt-3 border-t border-slate-800/80">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 max-h-60 overflow-y-auto p-1">
-              {uploadFiles.map((item, idx) => (
-                <div key={idx} className="relative rounded-xl overflow-hidden bg-slate-900 border border-slate-800 group">
-                  <img src={item.preview} alt="Pratinjau" className="w-full aspect-square object-cover" />
-                  <div className="p-1.5 bg-slate-950/90">
-                    <input
-                      type="text"
-                      placeholder="Keterangan..."
-                      value={item.caption}
-                      onChange={(e) => {
-                        const val = e.target.value
-                        setUploadFiles((prev) =>
-                          prev.map((f, i) => (i === idx ? { ...f, caption: val } : f))
-                        )
-                      }}
-                      className="w-full bg-transparent text-[11px] text-white border-none focus:outline-none placeholder:text-slate-600"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setUploadFiles((prev) => prev.filter((_, i) => i !== idx))}
-                    className="absolute top-1 right-1 p-1 rounded-full bg-black/60 text-white hover:bg-red-600 transition"
-                    title="Batal pilih"
-                  >
-                    <XCircle className="w-3.5 h-3.5" />
-                  </button>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 className="text-2xl font-extrabold text-[var(--text-main)] tracking-tight flex items-center gap-2.5">
+                  <ImageIcon className="w-6 h-6 text-[var(--primary)]" />
+                  {album.title}
+                </h1>
+                <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] mt-1">
+                  <Calendar className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  <span>{album.taken_at ? formatDate(album.taken_at) : 'Tanggal tidak disetel'}</span>
+                  <span>•</span>
+                  <span className="text-[var(--success)] font-medium">Status: {album.status === 'published' ? 'Terbit' : 'Draft'}</span>
                 </div>
-              ))}
-            </div>
-
-            <div className="flex items-center justify-between pt-2 border-t border-slate-800/80">
-              <span className="text-xs text-[var(--text-muted)]">
-                {uploadFiles.length} foto siap diunggah
-              </span>
-              <Button
-                size="sm"
-                onClick={handleExecuteUpload}
-                disabled={isUploadingPhotos}
-                className="text-xs"
-              >
-                {isUploadingPhotos ? (
-                  <>
-                    <Spinner size="sm" className="mr-1.5" />
-                    {uploadProgressMsg || 'Mengunggah...'}
-                  </>
-                ) : (
-                  'Mulai Unggah Semua'
-                )}
-              </Button>
             </div>
           </div>
+        </div>
+
+        {/* Area Unggah Banyak Foto */}
+          <div className="p-5 rounded-2xl bg-[var(--bg-surface)]/70 border border-[var(--border-hairline)] space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                  <h2 className="text-sm font-bold text-[var(--text-main)] flex items-center gap-2">
+                    <Upload className="w-4 h-4 text-[var(--primary)]" />
+                    Unggah Foto Baru
+                  </h2>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    Maksimal 10 foto sekaligus. Format JPG, PNG, atau WebP (maks 2 MB per file).
+                  </p>
+              </div>
+
+              <label
+                htmlFor={uploadInputId}
+                className="px-3.5 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] text-xs font-bold cursor-pointer transition shadow-sm flex items-center gap-1.5"
+              >
+                <Plus className="w-4 h-4" />
+                Pilih Foto
+              </label>
+              <input
+                id={uploadInputId}
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={handleSelectPhotos}
+                disabled={isUploadingPhotos}
+              />
+            </div>
+
+            {/* Antrean File yang Dipilih */}
+            {uploadFiles.length > 0 && (
+                <div className="space-y-3 pt-3 border-t border-[var(--border-hairline)]">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 max-h-60 overflow-y-auto p-1">
+                    {uploadFiles.map((item, idx) => (
+                        <div key={idx} className="relative rounded-xl overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border-hairline)] group">
+                          <img src={item.preview} alt="Pratinjau" className="w-full aspect-square object-cover" />
+                            <div className="p-1.5 bg-[var(--bg-base)]/90">
+                              <input
+                                type="text"
+                                placeholder="Keterangan..."
+                                value={item.caption}
+                                onChange={(e) => {
+                                  const val = e.target.value
+                                  setUploadFiles((prev) =>
+                                    prev.map((f, i) => (i === idx ? { ...f, caption: val } : f))
+                                  )
+                                }}
+                                className="w-full bg-transparent text-[11px] text-[var(--text-main)] border-none focus:outline-none placeholder:text-[var(--text-faint)]"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setUploadFiles((prev) => prev.filter((_, i) => i !== idx))}
+                              className="absolute top-1 right-1 p-1 rounded-full bg-black/60 text-white hover:bg-[var(--danger-hover)] transition"
+                              title="Batal pilih"
+                            >
+                              <XCircle className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+              ))}
+                        </div>
+
+                          <div className="flex items-center justify-between pt-2 border-t border-[var(--border-hairline)]">
+                            <span className="text-xs text-[var(--text-muted)]">
+                              {uploadFiles.length} foto siap diunggah
+                            </span>
+                            <Button
+                              size="sm"
+                              onClick={handleExecuteUpload}
+                              disabled={isUploadingPhotos}
+                              className="text-xs"
+                            >
+                              {isUploadingPhotos ? (
+                                <>
+                                  <Spinner size="sm" className="mr-1.5" />
+                                  {uploadProgressMsg || 'Mengunggah...'}
+                                </>
+                              ) : (
+                                'Mulai Unggah Semua'
+                              )}
+                            </Button>
+                          </div>
+                        </div>
         )}
-      </div>
+                      </div>
 
       {/* Grid Koleksi Foto yang Sudah Ada */}
       <div>
-        <h2 className="text-sm font-bold text-white mb-3 flex items-center justify-between">
+        <h2 className="text-sm font-bold text-[var(--text-main)] mb-3 flex items-center justify-between">
           <span>Daftar Foto Tersimpan ({album.photos?.length || 0})</span>
           <span className="text-xs text-[var(--text-muted)] font-normal">
             Gunakan tombol panah untuk mengatur urutan tampilan foto.
@@ -338,7 +338,7 @@ export default function AdminGalleryDetailPage() {
         </h2>
 
         {!album.photos || album.photos.length === 0 ? (
-          <div className="py-16 text-center text-xs text-[var(--text-muted)] bg-slate-900/30 rounded-2xl border border-slate-800">
+          <div className="py-16 text-center text-xs text-[var(--text-muted)] bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-hairline)]">
             Belum ada foto dalam album ini. Silakan pilih dan unggah foto pada formulir di atas.
           </div>
         ) : (
@@ -349,10 +349,10 @@ export default function AdminGalleryDetailPage() {
                 <div
                   key={photo.id}
                   className={`rounded-2xl overflow-hidden bg-[var(--bg-surface)] border transition-all flex flex-col justify-between ${
-                    isCover ? 'border-[var(--primary)] ring-1 ring-[#2F6BFF]' : 'border-slate-800'
+                    isCover ? 'border-[var(--primary)] ring-1 ring-[var(--primary)]' : 'border-[var(--border-hairline)]'
                   }`}
                 >
-                  <div className="relative aspect-video w-full bg-slate-950 overflow-hidden">
+                  <div className="relative aspect-video w-full bg-[var(--bg-base)] overflow-hidden">
                     <img
                       src={photo.photo_url}
                       alt={photo.caption || 'Foto dokumentasi'}
@@ -360,7 +360,7 @@ export default function AdminGalleryDetailPage() {
                       loading="lazy"
                     />
                     {isCover && (
-                      <div className="absolute top-2 left-2 bg-[#2F6BFF] text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">
+                      <div className="absolute top-2 left-2 bg-[var(--primary)] text-[var(--primary-text)] text-[10px] font-bold px-2 py-0.5 rounded-md shadow">
                         Sampul Album
                       </div>
                     )}
@@ -378,7 +378,7 @@ export default function AdminGalleryDetailPage() {
                           value={captionInput}
                           onChange={(e) => setCaptionInput(e.target.value)}
                           placeholder="Tulis keterangan foto..."
-                          className="w-full text-xs bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-white focus:outline-none focus:border-[var(--primary)]"
+                          className="w-full text-xs bg-[var(--bg-elevated)] border border-[var(--border-strong)] rounded-lg p-1.5 text-[var(--text-main)] focus:outline-none focus:border-[var(--primary)]"
                           maxLength={200}
                         />
                         <div className="flex justify-end gap-1">
@@ -402,7 +402,7 @@ export default function AdminGalleryDetailPage() {
                     ) : (
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-xs text-[var(--text-main)] line-clamp-2 italic">
-                          {photo.caption || <span className="text-slate-600">Tanpa keterangan</span>}
+                          {photo.caption || <span className="text-[var(--text-faint)]">Tanpa keterangan</span>}
                         </p>
                         <button
                           type="button"
@@ -410,7 +410,7 @@ export default function AdminGalleryDetailPage() {
                             setEditingCaptionId(photo.id)
                             setCaptionInput(photo.caption || '')
                           }}
-                          className="text-slate-500 hover:text-blue-400 p-0.5"
+                          className="text-[var(--text-muted)] hover:text-[var(--accent)] p-0.5"
                           title="Ubah keterangan"
                         >
                           <Edit className="w-3.5 h-3.5" />
@@ -420,13 +420,13 @@ export default function AdminGalleryDetailPage() {
                   </div>
 
                   {/* Tombol Reorder & Aksi Foto */}
-                  <div className="p-2 border-t border-slate-800/80 bg-slate-950/40 flex items-center justify-between">
+                  <div className="p-2 border-t border-[var(--border-hairline)] bg-[var(--bg-base)]/40 flex items-center justify-between">
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         disabled={index === 0}
                         onClick={() => handleMovePhoto(index, 'up')}
-                        className="p-1 rounded bg-slate-900 text-slate-400 hover:text-white disabled:opacity-30 disabled:hover:text-slate-400"
+                        className="p-1 rounded bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)] disabled:opacity-30"
                         title="Geser ke depan"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
@@ -435,7 +435,7 @@ export default function AdminGalleryDetailPage() {
                         type="button"
                         disabled={index === album.photos!.length - 1}
                         onClick={() => handleMovePhoto(index, 'down')}
-                        className="p-1 rounded bg-slate-900 text-slate-400 hover:text-white disabled:opacity-30 disabled:hover:text-slate-400"
+                        className="p-1 rounded bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-main)] disabled:opacity-30"
                         title="Geser ke belakang"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
@@ -447,7 +447,7 @@ export default function AdminGalleryDetailPage() {
                         <button
                           type="button"
                           onClick={() => handleSetCoverPhoto(photo.id)}
-                          className="px-2 py-0.5 rounded text-[10px] text-blue-400 hover:bg-blue-950/40 border border-blue-900/60"
+                          className="px-2 py-0.5 rounded text-[10px] text-[var(--accent)] hover:bg-[var(--warning-surface)] border border-[var(--warning-border)]"
                         >
                           Jadikan Sampul
                         </button>
@@ -455,7 +455,7 @@ export default function AdminGalleryDetailPage() {
                       <button
                         type="button"
                         onClick={() => setConfirmDeletePhoto(photo)}
-                        className="p-1 rounded text-red-400 hover:bg-red-950/40"
+                        className="p-1 rounded text-[var(--danger)] hover:bg-[var(--danger-surface)]"
                         title="Hapus foto"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

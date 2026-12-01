@@ -270,7 +270,7 @@ export default function AdminAspirationPage() {
       {/* Kartu Ringkasan Status */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === '' ? 'border-[var(--primary)] bg-[var(--bg-elevated)]' : 'border-slate-800/80 bg-[var(--bg-surface)]'
+          className={`cursor-pointer transition-all border ${selectedStatus === '' ? 'border-[var(--primary)] bg-[var(--bg-elevated)]' : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus(''); setCurrentPage(1); }}
         >
@@ -283,7 +283,7 @@ export default function AdminAspirationPage() {
         </Card>
 
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === 'new' ? 'border-cyan-500 bg-cyan-950/20' : 'border-slate-800/80 bg-[var(--bg-surface)]'
+          className={`cursor-pointer transition-all border ${selectedStatus === 'new' ? 'border-[var(--primary)] bg-[var(--warning-surface)]' : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus('new'); setCurrentPage(1); }}
         >
@@ -301,46 +301,46 @@ export default function AdminAspirationPage() {
         </Card>
 
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === 'in_progress' ? 'border-amber-500 bg-amber-950/20' : 'border-slate-800/80 bg-[var(--bg-surface)]'
+          className={`cursor-pointer transition-all border ${selectedStatus === 'in_progress' ? 'border-[var(--warning)] bg-[var(--warning-surface)]' : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus('in_progress'); setCurrentPage(1); }}
         >
           <CardContent className="p-4">
             <span className="text-xs text-[var(--text-muted)] block">Diproses</span>
-            <span className="text-2xl font-extrabold text-amber-400 mt-1 block">
+            <span className="text-2xl font-extrabold text-[var(--warning-text)] mt-1 block">
               {stats?.in_progress ?? 0}
             </span>
           </CardContent>
         </Card>
 
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === 'done' ? 'border-emerald-500 bg-emerald-950/20' : 'border-slate-800/80 bg-[var(--bg-surface)]'
+          className={`cursor-pointer transition-all border ${selectedStatus === 'done' ? 'border-[var(--success)] bg-[var(--success-surface)]' : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus('done'); setCurrentPage(1); }}
         >
           <CardContent className="p-4">
             <span className="text-xs text-[var(--text-muted)] block">Selesai</span>
-            <span className="text-2xl font-extrabold text-emerald-400 mt-1 block">
+            <span className="text-2xl font-extrabold text-[var(--success)] mt-1 block">
               {stats?.done ?? 0}
             </span>
           </CardContent>
         </Card>
 
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === 'rejected' ? 'border-red-500 bg-red-950/20' : 'border-slate-800/80 bg-[var(--bg-surface)]'
+          className={`cursor-pointer transition-all border ${selectedStatus === 'rejected' ? 'border-[var(--danger)] bg-[var(--danger-surface)]' : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus('rejected'); setCurrentPage(1); }}
         >
           <CardContent className="p-4">
             <span className="text-xs text-[var(--text-muted)] block">Ditolak</span>
-            <span className="text-2xl font-extrabold text-red-400 mt-1 block">
-              {stats?.rejected ?? 0}
-            </span>
+              <span className="text-2xl font-extrabold text-[var(--danger)] mt-1 block">
+                {stats?.rejected ?? 0}
+              </span>
           </CardContent>
         </Card>
 
         <Card
-          className={`cursor-pointer transition-all border ${selectedStatus === 'spam' ? 'border-slate-600 bg-slate-900/40' : 'border-slate-800/80 bg-[var(--bg-surface)]'
+          className={`cursor-pointer transition-all border ${selectedStatus === 'spam' ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)]' : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
             }`}
           onClick={() => { setSelectedStatus('spam'); setCurrentPage(1); }}
         >
@@ -354,435 +354,435 @@ export default function AdminAspirationPage() {
       </div>
 
       {/* Filter dan Kotak Pencarian */}
-      <Card className="bg-[var(--bg-surface)] border-slate-800/80">
-        <CardContent className="p-4 sm:p-5">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Input Pencarian */}
-            <div className="relative">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                placeholder="Cari subjek, isi, atau kode..."
-                className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-base)] border border-slate-700/80 rounded-xl text-sm text-[var(--text-main)] placeholder-[#9AA8C4]/60 focus:outline-none focus:border-[var(--primary)] min-h-[44px]"
-              />
-            </div>
+        <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
+          <CardContent className="p-4 sm:p-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Input Pencarian */}
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+                  placeholder="Cari subjek, isi, atau kode..."
+                  className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-base)] border border-[var(--border-strong)] rounded-xl text-sm text-[var(--text-main)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--primary)] min-h-[44px]"
+                />
+              </div>
 
-            {/* Filter Status */}
-            <div>
-              <Select
-                value={selectedStatus}
-                onChange={(e) => { setSelectedStatus(e.target.value); setCurrentPage(1); }}
-                options={[
-                  { value: '', label: 'Semua Status' },
-                  { value: 'new', label: 'Baru' },
-                  { value: 'read', label: 'Dibaca' },
-                  { value: 'in_progress', label: 'Diproses' },
-                  { value: 'done', label: 'Selesai' },
-                  { value: 'rejected', label: 'Ditolak' },
-                  { value: 'spam', label: 'Spam' },
-                ]}
-              />
-            </div>
+              {/* Filter Status */}
+              <div>
+                <Select
+                  value={selectedStatus}
+                  onChange={(e) => { setSelectedStatus(e.target.value); setCurrentPage(1); }}
+                  options={[
+                    { value: '', label: 'Semua Status' },
+                    { value: 'new', label: 'Baru' },
+                    { value: 'read', label: 'Dibaca' },
+                    { value: 'in_progress', label: 'Diproses' },
+                    { value: 'done', label: 'Selesai' },
+                    { value: 'rejected', label: 'Ditolak' },
+                    { value: 'spam', label: 'Spam' },
+                  ]}
+                />
+              </div>
 
-            {/* Filter Kategori */}
-            <div>
-              <Select
-                value={selectedCategory}
-                onChange={(e) => { setSelectedCategory(e.target.value); setCurrentPage(1); }}
-                options={[
-                  { value: '', label: 'Semua Kategori' },
-                  { value: 'saran', label: 'Saran' },
-                  { value: 'keluhan', label: 'Keluhan' },
-                  { value: 'pertanyaan', label: 'Pertanyaan' },
-                  { value: 'usulan_kegiatan', label: 'Usulan Kegiatan' },
-                  { value: 'lainnya', label: 'Lainnya' },
-                ]}
-              />
+              {/* Filter Kategori */}
+              <div>
+                <Select
+                  value={selectedCategory}
+                  onChange={(e) => { setSelectedCategory(e.target.value); setCurrentPage(1); }}
+                  options={[
+                    { value: '', label: 'Semua Kategori' },
+                    { value: 'saran', label: 'Saran' },
+                    { value: 'keluhan', label: 'Keluhan' },
+                    { value: 'pertanyaan', label: 'Pertanyaan' },
+                    { value: 'usulan_kegiatan', label: 'Usulan Kegiatan' },
+                    { value: 'lainnya', label: 'Lainnya' },
+                  ]}
+                />
+              </div>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Daftar Aspirasi */}
+        {loading ? (
+          <div className="p-16 flex flex-col items-center justify-center gap-3">
+            <Spinner />
+            <p className="text-sm text-[var(--text-muted)]">Memuat data aspirasi warga...</p>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Daftar Aspirasi */}
-      {loading ? (
-        <div className="p-16 flex flex-col items-center justify-center gap-3">
-          <Spinner />
-          <p className="text-sm text-[var(--text-muted)]">Memuat data aspirasi warga...</p>
-        </div>
-      ) : aspirations.length === 0 ? (
-        <EmptyState
-          icon={<MessageSquare className="w-8 h-8 text-[var(--accent)]" />}
-          title="Tidak ada aspirasi ditemukan"
-          description="Belum ada kiriman aspirasi yang sesuai dengan kriteria filter atau pencarian saat ini."
-        />
-      ) : (
-        <div className="space-y-4">
-          {/* Tampilan Desktop Tabel & Mobile Card */}
+        ) : aspirations.length === 0 ? (
+          <EmptyState
+            icon={<MessageSquare className="w-8 h-8 text-[var(--accent)]" />}
+            title="Tidak ada aspirasi ditemukan"
+            description="Belum ada kiriman aspirasi yang sesuai dengan kriteria filter atau pencarian saat ini."
+          />
+        ) : (
+          <div className="space-y-4">
+            {/* Tampilan Desktop Tabel & Mobile Card */}
             <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-lg)] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-800/80 bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                      <th className="py-3.5 px-4">Kode Pelacakan</th>
-                      <th className="py-3.5 px-4">Kategori & Subjek</th>
-                      <th className="py-3.5 px-4">Pengirim</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-4">Publikasi</th>
-                      <th className="py-3.5 px-4">Tanggal</th>
-                      <th className="py-3.5 px-4 text-right">Aksi</th>
-                    </tr>
+                      <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                        <th className="py-3.5 px-4">Kode Pelacakan</th>
+                        <th className="py-3.5 px-4">Kategori & Subjek</th>
+                        <th className="py-3.5 px-4">Pengirim</th>
+                        <th className="py-3.5 px-4">Status</th>
+                        <th className="py-3.5 px-4">Publikasi</th>
+                        <th className="py-3.5 px-4">Tanggal</th>
+                        <th className="py-3.5 px-4 text-right">Aksi</th>
+                      </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-sm">
-                    {aspirations.map((item) => {
-                      const statusInfo = STATUS_CONFIG[item.status] || { label: item.status, variant: 'draft' }
-                      return (
-                        <tr
-                          key={item.id}
-                          className="hover:bg-slate-800/20 transition-colors cursor-pointer group"
-                          onClick={() => handleOpenDetail(item)}
-                        >
-                          <td className="py-4 px-4 font-mono text-xs text-[var(--accent)] font-semibold whitespace-nowrap">
-                            {item.tracking_code}
-                          </td>
-                          <td className="py-4 px-4 max-w-xs">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800/60 text-[var(--text-muted)] mr-2">
-                              {CATEGORY_LABELS[item.category] || item.category}
-                            </span>
-                            <p className="font-semibold text-[var(--text-main)] truncate group-hover:text-[var(--accent)] transition-colors mt-0.5">
-                              {item.subject}
-                            </p>
-                            <p className="text-xs text-[var(--text-muted)] truncate mt-0.5 line-clamp-1">
-                              {item.message}
-                            </p>
-                          </td>
-                          <td className="py-4 px-4 text-xs text-[var(--text-muted)] whitespace-nowrap">
-                            <span className="font-medium text-[var(--text-main)] block">
-                              {item.name || 'Anonim (Warga)'}
-                            </span>
-                            <span className="text-[11px] text-[var(--text-muted)]">
-                              {item.contact || 'Tanpa Kontak'}
-                            </span>
-                          </td>
-                          <td className="py-4 px-4 whitespace-nowrap">
-                            <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                          </td>
-                          <td className="py-4 px-4 whitespace-nowrap">
-                            {item.is_public ? (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
-                                <Eye className="w-3.5 h-3.5" />
-                                Publik
+                    <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
+                      {aspirations.map((item) => {
+                        const statusInfo = STATUS_CONFIG[item.status] || { label: item.status, variant: 'draft' }
+                        return (
+                          <tr
+                            key={item.id}
+                            className="hover:bg-[var(--bg-elevated)]/50 transition-colors cursor-pointer group"
+                            onClick={() => handleOpenDetail(item)}
+                          >
+                            <td className="py-4 px-4 font-mono text-xs text-[var(--accent)] font-semibold whitespace-nowrap">
+                              {item.tracking_code}
+                            </td>
+                            <td className="py-4 px-4 max-w-xs">
+                                <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-muted)] mr-2">
+                                  {CATEGORY_LABELS[item.category] || item.category}
+                                </span>
+                                <p className="font-semibold text-[var(--text-main)] truncate group-hover:text-[var(--accent)] transition-colors mt-0.5">
+                                  {item.subject}
+                                </p>
+                                <p className="text-xs text-[var(--text-muted)] truncate mt-0.5 line-clamp-1">
+                                  {item.message}
+                                </p>
+                            </td>
+                            <td className="py-4 px-4 text-xs text-[var(--text-muted)] whitespace-nowrap">
+                              <span className="font-medium text-[var(--text-main)] block">
+                                {item.name || 'Anonim (Warga)'}
                               </span>
-                            ) : (
-                              <span className="text-xs text-slate-500">Internal</span>
-                            )}
-                          </td>
-                          <td className="py-4 px-4 text-xs text-[var(--text-muted)] whitespace-nowrap">
-                            {formatDateTime(item.created_at)}
-                          </td>
-                          <td className="py-4 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                            <div className="flex items-center justify-end gap-1.5">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleOpenDetail(item)}
-                                className="text-[var(--text-muted)] hover:text-[var(--accent)] min-h-[40px] px-2.5"
-                                title="Buka rincian & moderasi"
-                              >
-                                <Eye className="w-4 h-4 mr-1" />
-                                Detail
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                  setDeletingId(item.id)
-                                  setIsDeleteOpen(true)
-                                }}
-                                className="text-red-400 hover:text-red-300 hover:bg-red-950/30 min-h-[40px] px-2"
-                                title="Hapus aspirasi"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
+                              <span className="text-[11px] text-[var(--text-muted)]">
+                                {item.contact || 'Tanpa Kontak'}
+                              </span>
+                            </td>
+                            <td className="py-4 px-4 whitespace-nowrap">
+                              <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                            </td>
+                            <td className="py-4 px-4 whitespace-nowrap">
+                              {item.is_public ? (
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--success)]">
+                                  <Eye className="w-3.5 h-3.5" />
+                                  Publik
+                                </span>
+                              ) : (
+                              <span className="text-xs text-[var(--text-faint)]">Internal</span>
+                              )}
+                            </td>
+                            <td className="py-4 px-4 text-xs text-[var(--text-muted)] whitespace-nowrap">
+                              {formatDateTime(item.created_at)}
+                            </td>
+                            <td className="py-4 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                              <div className="flex items-center justify-end gap-1.5">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleOpenDetail(item)}
+                                  className="text-[var(--text-muted)] hover:text-[var(--accent)] min-h-[40px] px-2.5"
+                                  title="Buka rincian & moderasi"
+                                >
+                                  <Eye className="w-4 h-4 mr-1" />
+                                  Detail
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    setDeletingId(item.id)
+                                    setIsDeleteOpen(true)
+                                  }}
+                                  className="text-[var(--danger)] hover:text-[var(--danger-text)] hover:bg-[var(--danger-surface)] min-h-[40px] px-2"
+                                  title="Hapus aspirasi"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
                 </table>
               </div>
             </div>
 
             {/* Kontrol Paginasi */}
             {lastPage > 1 && (
-              <div className="flex items-center justify-between p-3 bg-[var(--bg-surface)] border border-slate-800/80 rounded-xl text-xs text-[var(--text-muted)]">
-                <span>
-                  Menampilkan halaman {currentPage} dari {lastPage} (Total {totalItems} aspirasi)
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={currentPage <= 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="min-h-[40px]"
-                  >
-                    Sebelumnya
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={currentPage >= lastPage}
-                    onClick={() => setCurrentPage((p) => Math.min(lastPage, p + 1))}
-                    className="min-h-[40px]"
-                  >
-                    Selanjutnya
-                  </Button>
+                <div className="flex items-center justify-between p-3 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl text-xs text-[var(--text-muted)]">
+                  <span>
+                    Menampilkan halaman {currentPage} dari {lastPage} (Total {totalItems} aspirasi)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={currentPage <= 1}
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      className="min-h-[40px]"
+                    >
+                      Sebelumnya
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={currentPage >= lastPage}
+                      onClick={() => setCurrentPage((p) => Math.min(lastPage, p + 1))}
+                      className="min-h-[40px]"
+                    >
+                      Selanjutnya
+                    </Button>
+                  </div>
                 </div>
+            )}
               </div>
             )}
-          </div>
-      )}
 
-          {/* Modal Detail & Moderasi */}
-          <Modal
-            isOpen={isDetailOpen}
-            onClose={() => setIsDetailOpen(false)}
-            title="Moderasi & Rincian Aspirasi Warga"
-            size="lg"
-          >
-            {detailLoading || !selectedAspiration ? (
-              <div className="p-12 flex flex-col items-center justify-center gap-3">
-                <Spinner />
-                <p className="text-sm text-[var(--text-muted)]">Memuat detail aspirasi...</p>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {/* Header Rincian */}
-                <div className="p-4 bg-[var(--bg-base)] border border-slate-800 rounded-xl space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-[var(--text-muted)]">Kode Pelacakan:</span>
-                      <span className="font-mono text-sm font-bold text-[var(--accent)] bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/60">
-                        {selectedAspiration.tracking_code}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyCode(selectedAspiration.tracking_code)}
-                        className="text-[var(--text-muted)] hover:text-white p-1 rounded transition-colors"
-                        title="Salin kode pelacakan"
-                      >
-                        {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                      </button>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={STATUS_CONFIG[selectedAspiration.status]?.variant || 'draft'}>
-                        {STATUS_CONFIG[selectedAspiration.status]?.label || selectedAspiration.status}
-                      </Badge>
-                      {selectedAspiration.is_public && (
-                        <Badge variant="published">Tampil di Publik</Badge>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Data Pengirim */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-xs">
-                    <div>
-                      <span className="text-[var(--text-muted)] block">Pengirim:</span>
-                      <span className="text-[var(--text-main)] font-medium">
-                        {selectedAspiration.name || 'Anonim (Warga)'}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-[var(--text-muted)] block">Kontak:</span>
-                      <span className="text-[var(--text-main)] font-medium">
-                        {selectedAspiration.contact || 'Tidak dicantumkan'}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-[var(--text-muted)] block">Waktu Pengiriman:</span>
-                      <span className="text-[var(--text-main)]">
-                        {formatDateTime(selectedAspiration.created_at)}
-                      </span>
-                    </div>
-                  </div>
+            {/* Modal Detail & Moderasi */}
+            <Modal
+              isOpen={isDetailOpen}
+              onClose={() => setIsDetailOpen(false)}
+              title="Moderasi & Rincian Aspirasi Warga"
+              size="lg"
+            >
+              {detailLoading || !selectedAspiration ? (
+                <div className="p-12 flex flex-col items-center justify-center gap-3">
+                  <Spinner />
+                  <p className="text-sm text-[var(--text-muted)]">Memuat detail aspirasi...</p>
                 </div>
-
-                {/* Isi Pesan Warga */}
-                <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
-                    Subjek & Isi Pesan Warga:
-                  </span>
-                  <div className="p-4 bg-[var(--bg-base)] border border-slate-800/80 rounded-xl space-y-2">
-                    <h3 className="text-base font-bold text-[var(--text-main)]">
-                      {selectedAspiration.subject}
-                    </h3>
-                    <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap break-words">
-                      {selectedAspiration.message}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Form Moderasi Admin */}
-                <div className="p-4 bg-slate-900/30 border border-slate-800/80 rounded-xl space-y-4">
-                  <h4 className="text-xs font-bold text-[var(--accent)] uppercase tracking-wider">
-                    Panel Tindakan Moderasi
-                  </h4>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Ubah Status */}
-                    <FormField htmlFor="moderation-status" label="Ubah Status Penanganan" required>
-                      <Select
-                        value={formStatus}
-                        onChange={(e) => {
-                          const newStat = e.target.value as AspirationStatus
-                          setFormStatus(newStat)
-                          if (formIsPublic && (newStat === 'spam' || newStat === 'rejected')) {
-                            setFormIsPublic(false)
-                          }
-                        }}
-                        options={[
-                          { value: 'new', label: 'Baru' },
-                          { value: 'read', label: 'Dibaca' },
-                          { value: 'in_progress', label: 'Sedang Diproses' },
-                          { value: 'done', label: 'Selesai / Terlaksana' },
-                          { value: 'rejected', label: 'Ditolak' },
-                          { value: 'spam', label: 'Spam' },
-                        ]}
-                      />
-                    </FormField>
-
-                    {/* Toggle Publikasi */}
-                    <div className="flex flex-col justify-end pb-1.5">
-                      <label className="flex items-center gap-3 p-3 bg-[var(--bg-base)] border border-slate-800 rounded-xl cursor-pointer hover:border-slate-700 transition-colors">
-                        <input
-                          type="checkbox"
-                          checked={formIsPublic}
-                          onChange={(e) => {
-                            if (e.target.checked && (formStatus === 'spam' || formStatus === 'rejected')) {
-                              showToast('Aspirasi spam atau ditolak tidak boleh dipublikasikan.', 'error')
-                              return
-                            }
-                            setFormIsPublic(e.target.checked)
-                          }}
-                          disabled={formStatus === 'spam' || formStatus === 'rejected'}
-                          className="w-4 h-4 rounded text-[var(--primary)] focus:ring-0 bg-slate-800 border-slate-700"
-                        />
-                        <div>
-                          <span className="text-sm font-semibold text-[var(--text-main)] block">
-                            Tampilkan di Publik
-                          </span>
-                          <span className="text-[11px] text-[var(--text-muted)] block">
-                            Nama warga disamarkan menjadi &quot;Warga&quot; di halaman publik.
-                          </span>
+              ) : (
+                <div className="space-y-6">
+                  {/* Header Rincian */}
+                    <div className="p-4 bg-[var(--bg-base)] border border-[var(--border-hairline)] rounded-xl space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-[var(--text-muted)]">Kode Pelacakan:</span>
+                            <span className="font-mono text-sm font-bold text-[var(--accent)] bg-[var(--warning-surface)] px-2 py-0.5 rounded border border-[var(--warning-border)]">
+                              {selectedAspiration.tracking_code}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyCode(selectedAspiration.tracking_code)}
+                              className="text-[var(--text-muted)] hover:text-[var(--text-main)] p-1 rounded transition-colors"
+                              title="Salin kode pelacakan"
+                            >
+                              {copiedCode ? <Check className="w-3.5 h-3.5 text-[var(--success)]" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
                         </div>
-                      </label>
-                    </div>
-                  </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant={STATUS_CONFIG[selectedAspiration.status]?.variant || 'draft'}>
+                            {STATUS_CONFIG[selectedAspiration.status]?.label || selectedAspiration.status}
+                          </Badge>
+                          {selectedAspiration.is_public && (
+                            <Badge variant="published">Tampil di Publik</Badge>
+                          )}
+                        </div>
+                      </div>
 
-                  {/* Balasan Publik */}
-                  <FormField
-                    htmlFor="moderation-reply"
-                    label="Balasan Resmi Pengurus (Tampil jika dipublikasikan)"
-                    helperText="Maksimal 1000 karakter. Ditampilkan saat warga melacak atau melihat di halaman publik."
-                  >
-                    <Textarea
-                      value={formPublicReply}
-                      onChange={(e) => setFormPublicReply(e.target.value)}
-                      placeholder="Tuliskan tanggapan atau solusi dari pengurus RT / Karang Taruna..."
-                      rows={3}
-                      maxLength={1000}
-                    />
-                  </FormField>
+                      {/* Data Pengirim */}
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[var(--border-hairline)] text-xs">
+                          <div>
+                            <span className="text-[var(--text-muted)] block">Pengirim:</span>
+                            <span className="text-[var(--text-main)] font-medium">
+                              {selectedAspiration.name || 'Anonim (Warga)'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-[var(--text-muted)] block">Kontak:</span>
+                            <span className="text-[var(--text-main)] font-medium">
+                              {selectedAspiration.contact || 'Tidak dicantumkan'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-[var(--text-muted)] block">Waktu Pengiriman:</span>
+                            <span className="text-[var(--text-main)]">
+                              {formatDateTime(selectedAspiration.created_at)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
 
-                  {/* Catatan Internal */}
-                  <FormField
-                    htmlFor="moderation-internal-note"
-                    label="Catatan Internal Pengurus (Hanya Admin)"
-                    helperText="Maksimal 1000 karakter. Rahasia, tidak pernah terlihat oleh publik atau pelacak warga."
-                  >
-                    <Textarea
-                      value={formInternalNote}
-                      onChange={(e) => setFormInternalNote(e.target.value)}
-                      placeholder="Catatan diskusi pengurus, tindak lanjut, nomor RT/RW terkait..."
-                      rows={2}
-                      maxLength={1000}
-                    />
-                  </FormField>
+                      {/* Isi Pesan Warga */}
+                      <div className="space-y-1.5">
+                        <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
+                          Subjek & Isi Pesan Warga:
+                        </span>
+                          <div className="p-4 bg-[var(--bg-base)] border border-[var(--border-hairline)] rounded-xl space-y-2">
+                            <h3 className="text-base font-bold text-[var(--text-main)]">
+                              {selectedAspiration.subject}
+                            </h3>
+                              <p className="text-sm text-[var(--text-main)] leading-relaxed whitespace-pre-wrap break-words">
+                                {selectedAspiration.message}
+                              </p>
+                          </div>
+                        </div>
 
-                  {/* Riwayat Penanganan Terakhir */}
-                  {selectedAspiration.handler && (
-                    <p className="text-[11px] text-slate-500 italic">
-                      Terakhir ditangani oleh: {selectedAspiration.handler.name} ({selectedAspiration.handler.username})
-                    </p>
+                        {/* Form Moderasi Admin */}
+                          <div className="p-4 bg-[var(--bg-elevated)]/40 border border-[var(--border-hairline)] rounded-xl space-y-4">
+                            <h4 className="text-xs font-bold text-[var(--accent)] uppercase tracking-wider">
+                              Panel Tindakan Moderasi
+                            </h4>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              {/* Ubah Status */}
+                              <FormField htmlFor="moderation-status" label="Ubah Status Penanganan" required>
+                                <Select
+                                  value={formStatus}
+                                  onChange={(e) => {
+                                    const newStat = e.target.value as AspirationStatus
+                                    setFormStatus(newStat)
+                                    if (formIsPublic && (newStat === 'spam' || newStat === 'rejected')) {
+                                      setFormIsPublic(false)
+                                    }
+                                  }}
+                                  options={[
+                                    { value: 'new', label: 'Baru' },
+                                    { value: 'read', label: 'Dibaca' },
+                                    { value: 'in_progress', label: 'Sedang Diproses' },
+                                    { value: 'done', label: 'Selesai / Terlaksana' },
+                                    { value: 'rejected', label: 'Ditolak' },
+                                    { value: 'spam', label: 'Spam' },
+                                  ]}
+                                />
+                              </FormField>
+
+                              {/* Toggle Publikasi */}
+                              <div className="flex flex-col justify-end pb-1.5">
+                                  <label className="flex items-center gap-3 p-3 bg-[var(--bg-base)] border border-[var(--border-hairline)] rounded-xl cursor-pointer hover:border-[var(--border-strong)] transition-colors">
+                                    <input
+                                      type="checkbox"
+                                      checked={formIsPublic}
+                                      onChange={(e) => {
+                                        if (e.target.checked && (formStatus === 'spam' || formStatus === 'rejected')) {
+                                          showToast('Aspirasi spam atau ditolak tidak boleh dipublikasikan.', 'error')
+                                          return
+                                        }
+                                        setFormIsPublic(e.target.checked)
+                                      }}
+                                      disabled={formStatus === 'spam' || formStatus === 'rejected'}
+                                      className="w-4 h-4 rounded text-[var(--primary)] focus:ring-0 bg-[var(--bg-elevated)] border-[var(--border-strong)]"
+                                    />
+                                    <div>
+                                      <span className="text-sm font-semibold text-[var(--text-main)] block">
+                                        Tampilkan di Publik
+                                      </span>
+                                      <span className="text-[11px] text-[var(--text-muted)] block">
+                                        Nama warga disamarkan menjadi &quot;Warga&quot; di halaman publik.
+                                      </span>
+                                    </div>
+                                  </label>
+                              </div>
+                            </div>
+
+                            {/* Balasan Publik */}
+                            <FormField
+                              htmlFor="moderation-reply"
+                              label="Balasan Resmi Pengurus (Tampil jika dipublikasikan)"
+                              helperText="Maksimal 1000 karakter. Ditampilkan saat warga melacak atau melihat di halaman publik."
+                            >
+                              <Textarea
+                                value={formPublicReply}
+                                onChange={(e) => setFormPublicReply(e.target.value)}
+                                placeholder="Tuliskan tanggapan atau solusi dari pengurus RT / Karang Taruna..."
+                                rows={3}
+                                maxLength={1000}
+                              />
+                            </FormField>
+
+                            {/* Catatan Internal */}
+                            <FormField
+                              htmlFor="moderation-internal-note"
+                              label="Catatan Internal Pengurus (Hanya Admin)"
+                              helperText="Maksimal 1000 karakter. Rahasia, tidak pernah terlihat oleh publik atau pelacak warga."
+                            >
+                              <Textarea
+                                value={formInternalNote}
+                                onChange={(e) => setFormInternalNote(e.target.value)}
+                                placeholder="Catatan diskusi pengurus, tindak lanjut, nomor RT/RW terkait..."
+                                rows={2}
+                                maxLength={1000}
+                              />
+                            </FormField>
+
+                            {/* Riwayat Penanganan Terakhir */}
+                            {selectedAspiration.handler && (
+                                <p className="text-[11px] text-[var(--text-faint)] italic">
+                                  Terakhir ditangani oleh: {selectedAspiration.handler.name} ({selectedAspiration.handler.username})
+                                </p>
                   )}
-                </div>
+                              </div>
 
                 {/* Tombol Aksi Modal */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleMarkSpam}
-                      disabled={submitting || formStatus === 'spam'}
-                      className="text-amber-400 hover:text-amber-300 hover:bg-amber-950/30 min-h-[44px]"
-                    >
-                      <ShieldAlert className="w-4 h-4 mr-1.5" />
-                      Tandai Spam
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setDeletingId(selectedAspiration.id)
-                        setIsDeleteOpen(true)
-                      }}
-                      disabled={submitting}
-                      className="text-red-400 hover:text-red-300 hover:bg-red-950/30 min-h-[44px]"
-                    >
-                      <Trash2 className="w-4 h-4 mr-1.5" />
-                      Hapus
-                    </Button>
-                  </div>
+                              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--border-hairline)]">
+                                <div className="flex items-center gap-2">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={handleMarkSpam}
+                                    disabled={submitting || formStatus === 'spam'}
+                                    className="text-[var(--warning)] hover:text-[var(--warning-text)] hover:bg-[var(--warning-surface)] min-h-[44px]"
+                                  >
+                                    <ShieldAlert className="w-4 h-4 mr-1.5" />
+                                    Tandai Spam
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                      setDeletingId(selectedAspiration.id)
+                                      setIsDeleteOpen(true)
+                                    }}
+                                    disabled={submitting}
+                                    className="text-[var(--danger)] hover:text-[var(--danger-text)] hover:bg-[var(--danger-surface)] min-h-[44px]"
+                                  >
+                                    <Trash2 className="w-4 h-4 mr-1.5" />
+                                    Hapus
+                                  </Button>
+                                </div>
 
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => setIsDetailOpen(false)}
-                      disabled={submitting}
-                      className="min-h-[44px]"
-                    >
-                      Tutup
-                    </Button>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={handleSaveDetail}
-                      disabled={submitting}
-                      className="min-h-[44px]"
-                    >
-                      {submitting ? 'Menyimpan...' : 'Simpan Perubahan'}
-                    </Button>
-                  </div>
-                </div>
-              </div>
+                                <div className="flex items-center gap-2">
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => setIsDetailOpen(false)}
+                                    disabled={submitting}
+                                    className="min-h-[44px]"
+                                  >
+                                    Tutup
+                                  </Button>
+                                  <Button
+                                    variant="primary"
+                                    size="sm"
+                                    onClick={handleSaveDetail}
+                                    disabled={submitting}
+                                    className="min-h-[44px]"
+                                  >
+                                    {submitting ? 'Menyimpan...' : 'Simpan Perubahan'}
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
             )}
-          </Modal>
+                          </Modal>
 
-          {/* Dialog Konfirmasi Hapus */}
-          <ConfirmDialog
-            isOpen={isDeleteOpen}
-            onClose={() => setIsDeleteOpen(false)}
-            onConfirm={handleDelete}
-            title="Hapus Aspirasi Warga"
-            description="Apakah Anda yakin ingin menghapus aspirasi ini? Data yang dihapus akan dipindahkan ke arsip sementara (soft-delete)."
-            confirmLabel={deleteSubmitting ? 'Menghapus...' : 'Ya, Hapus'}
-            variant="danger"
-          />
-        </div>
-      )
+                          {/* Dialog Konfirmasi Hapus */}
+                          <ConfirmDialog
+                            isOpen={isDeleteOpen}
+                            onClose={() => setIsDeleteOpen(false)}
+                            onConfirm={handleDelete}
+                            title="Hapus Aspirasi Warga"
+                            description="Apakah Anda yakin ingin menghapus aspirasi ini? Data yang dihapus akan dipindahkan ke arsip sementara (soft-delete)."
+                            confirmLabel={deleteSubmitting ? 'Menghapus...' : 'Ya, Hapus'}
+                            variant="danger"
+                          />
+                        </div>
+                        )
       }

@@ -226,11 +226,11 @@ export default function OrganizationProfileTab({
       {/* Indikator Perubahan Belum Disimpan */}
       {isDirty && (
         <div
-          className="p-3.5 rounded-xl bg-amber-950/50 border border-amber-800/80 text-amber-200 text-xs sm:text-sm flex items-center justify-between gap-3"
+          className="p-3.5 rounded-xl bg-[var(--warning-surface)] border border-[var(--warning-border)] text-[var(--warning-text)] text-xs sm:text-sm flex items-center justify-between gap-3"
           role="status"
         >
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+            <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0" aria-hidden="true" />
             <span>Anda memiliki perubahan yang belum disimpan.</span>
           </div>
           <Badge variant="warning">Belum Disimpan</Badge>
@@ -239,10 +239,10 @@ export default function OrganizationProfileTab({
 
       {serverError && (
         <div
-          className="p-4 rounded-xl bg-red-950/50 border border-red-800/80 text-red-200 text-sm flex items-start gap-2.5"
+          className="p-4 rounded-xl bg-[var(--danger-surface)] border border-[var(--danger-border)] text-[var(--danger-text)] text-sm flex items-start gap-2.5"
           role="alert"
         >
-          <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+          <AlertTriangle className="w-5 h-5 text-[var(--danger)] shrink-0 mt-0.5" aria-hidden="true" />
           <span>{serverError}</span>
         </div>
       )}
@@ -372,7 +372,7 @@ export default function OrganizationProfileTab({
             </div>
 
             {fieldErrors.missions?.[0] && (
-              <p className="text-xs text-red-400" role="alert">
+              <p className="text-xs text-[var(--danger)]" role="alert">
                 {fieldErrors.missions[0]}
               </p>
             )}
@@ -422,7 +422,7 @@ export default function OrganizationProfileTab({
                       size="sm"
                       disabled={form.missions.length <= 1}
                       onClick={() => handleRemoveArrayItem('missions', idx)}
-                      className="min-w-[44px] min-h-[44px] px-0 text-[#F87171] hover:bg-red-950/30"
+                      className="min-w-[44px] min-h-[44px] px-0 text-[var(--danger)] hover:bg-[var(--danger-surface)]"
                       aria-label={`Hapus misi ${idx + 1}`}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -434,56 +434,56 @@ export default function OrganizationProfileTab({
           </div>
 
           {/* Daftar Nilai Utama */}
-          <div className="space-y-3 pt-4 border-t border-slate-800/70">
-            <div className="flex items-center justify-between gap-2">
-              <label className="text-sm font-medium text-[var(--text-main)]">
-                Nilai Utama Organisasi
-              </label>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => handleAddArrayItem('values')}
-                className="min-h-[44px]"
-              >
-                <Plus className="w-4 h-4 mr-1.5" />
-                Tambah Nilai
-              </Button>
-            </div>
+            <div className="space-y-3 pt-4 border-t border-[var(--border-hairline)]">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-sm font-medium text-[var(--text-main)]">
+                  Nilai Utama Organisasi
+                </label>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleAddArrayItem('values')}
+                  className="min-h-[44px]"
+                >
+                  <Plus className="w-4 h-4 mr-1.5" />
+                  Tambah Nilai
+                </Button>
+              </div>
 
-            {(!form.values || form.values.length === 0) && (
-              <p className="text-xs text-[var(--text-muted)]">
-                Belum ada nilai utama ditambahkan (opsional).
-              </p>
-            )}
+              {(!form.values || form.values.length === 0) && (
+                <p className="text-xs text-[var(--text-muted)]">
+                  Belum ada nilai utama ditambahkan (opsional).
+                </p>
+              )}
 
-            <div className="space-y-2.5">
-              {(form.values || []).map((val, idx) => (
-                <div key={idx} className="flex items-start gap-2">
-                  <div className="flex-1">
-                    <Input
-                      aria-label={`Nilai utama nomor ${idx + 1}`}
-                      value={val}
-                      onChange={(e) => handleArrayChange('values', idx, e.target.value)}
-                      errorMessage={fieldErrors[`values.${idx}`]?.[0]}
-                      maxLength={150}
-                      placeholder="Contoh: Transparansi & Gotong Royong"
-                    />
+              <div className="space-y-2.5">
+                {(form.values || []).map((val, idx) => (
+                  <div key={idx} className="flex items-start gap-2">
+                    <div className="flex-1">
+                      <Input
+                        aria-label={`Nilai utama nomor ${idx + 1}`}
+                        value={val}
+                        onChange={(e) => handleArrayChange('values', idx, e.target.value)}
+                        errorMessage={fieldErrors[`values.${idx}`]?.[0]}
+                        maxLength={150}
+                        placeholder="Contoh: Transparansi & Gotong Royong"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleRemoveArrayItem('values', idx)}
+                      className="min-w-[44px] min-h-[44px] px-0 text-[var(--danger)] hover:bg-[var(--danger-surface)]"
+                      aria-label={`Hapus nilai ${idx + 1}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleRemoveArrayItem('values', idx)}
-                    className="min-w-[44px] min-h-[44px] px-0 text-[#F87171] hover:bg-red-950/30"
-                    aria-label={`Hapus nilai ${idx + 1}`}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
         </CardContent>
       </Card>
 

@@ -38,7 +38,7 @@ export default function AdminProfilePage() {
       <div
         role="tablist"
         aria-label="Bagian Profil dan Struktur"
-        className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-[var(--bg-surface)] border border-slate-800/80 w-fit"
+        className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] w-fit"
       >
         <button
           type="button"
@@ -48,42 +48,44 @@ export default function AdminProfilePage() {
           className={cn(
             'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]',
             activeTab === 'profile'
-              ? 'bg-[#2F6BFF] text-white shadow-md shadow-blue-950/50'
-              : 'text-[var(--text-muted)] hover:text-white hover:bg-slate-800/40',
+              ? 'bg-[var(--primary)] text-[var(--primary-text)] shadow-sm'
+            : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]',
           )}
         >
-          <Building2 className="w-4 h-4" aria-hidden="true" />
-          Profil Organisasi
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'members'}
-          onClick={() => setActiveTab('members')}
-          className={cn(
-            'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]',
-            activeTab === 'members'
-              ? 'bg-[#2F6BFF] text-white shadow-md shadow-blue-950/50'
-              : 'text-[var(--text-muted)] hover:text-white hover:bg-slate-800/40',
+        <Building2 className="w-4 h-4" aria-hidden="true" />
+        Profil Organisasi
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'members'}
+        onClick={() => setActiveTab('members')}
+        className={cn(
+          'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]',
+          activeTab === 'members'
+              ? 'bg-[var(--primary)] text-[var(--primary-text)] shadow-sm'
+          : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]',
           )}
         >
-          <Users className="w-4 h-4" aria-hidden="true" />
-          Struktur Pengurus
-        </button>
-      </div>
+      <Users className="w-4 h-4" aria-hidden="true" />
+      Struktur Pengurus
+    </button>
+      </div >
 
-      {/* Konten Tab */}
-      {activeTab === 'profile' ? (
-        <OrganizationProfileTab
-          onSuccess={(msg) => showToast(msg, 'success')}
-          onError={(msg) => showToast(msg, 'error')}
-        />
-      ) : (
-        <OrganizationMembersTab
-          onSuccess={(msg) => showToast(msg, 'success')}
-          onError={(msg) => showToast(msg, 'error')}
-        />
-      )}
-    </div>
+    {/* Konten Tab */ }
+  {
+    activeTab === 'profile' ? (
+      <OrganizationProfileTab
+        onSuccess={(msg) => showToast(msg, 'success')}
+        onError={(msg) => showToast(msg, 'error')}
+      />
+    ) : (
+    <OrganizationMembersTab
+      onSuccess={(msg) => showToast(msg, 'success')}
+      onError={(msg) => showToast(msg, 'error')}
+    />
+  )
+  }
+    </div >
   )
 }

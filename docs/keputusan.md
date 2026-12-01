@@ -6,7 +6,7 @@ Perbarui file ini setiap ada keputusan baru. Agen tidak boleh mengubah keputusan
 | Topik | Keputusan |
 |---|---|
 | Frontend | React + Vite |
-| Visual | Elegant Futuristic, dark navy, aksen electric blue/cyan, dashboard admin sebagai acuan |
+| Visual | Elegant Futuristic, palet mengikuti logo Karang Taruna (hitam hangat `#0B0B0D`, aksen emas `#EDB717`), menggantikan navy |
 | Akses admin | URL login khusus (mis. /loginadminkatar), tanpa tautan di halaman publik. Bukan pengaman utama. |
 | Akun warga | Tidak ada. Informasi publik tanpa login |
 | Role | Satu role admin di versi awal |
@@ -50,3 +50,4 @@ mode terang/kontras tinggi, Informasi Layanan Warga, Direktori UMKM.
 
 ## Riwayat perubahan
 - 2026-11-22: dokumen dibuat.
+- 2026-12-01: Warna situs mengikuti logo (hitam/emas), disepakati dengan pengurus, menggantikan navy.

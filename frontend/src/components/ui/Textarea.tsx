@@ -43,7 +43,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             'w-full px-3.5 py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-main)] border text-base sm:text-sm transition-colors duration-150',
             'placeholder:text-[var(--text-faint)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent min-h-[44px]',
             hasError
-              ? 'border-red-500 focus:ring-red-400'
+              ? 'border-[var(--danger)] focus:ring-[var(--danger)]'
               : 'border-[var(--border-strong)] hover:border-[var(--text-muted)]',
         className,
           )}
@@ -55,7 +55,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             </p>
         )}
             {hasError && (
-              <p id={errorId} className="text-xs text-red-400 font-medium">
+              <p id={errorId} className="text-xs text-[var(--danger)] font-medium">
                 {errorMessage}
               </p>
             )}

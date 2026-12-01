@@ -20,6 +20,7 @@ import {
   type AlbumData,
 } from '@/lib/api'
 import { formatDate, formatRupiah } from '@/lib/format'
+import { getActiveLogoUrl, DEFAULT_LOGO_ALT } from '@/lib/branding'
 import type { PublicOutletContext } from '@/app/layouts/PublicLayout'
 
 const MONTH_NAMES = [
@@ -135,9 +136,7 @@ export default function HomePage() {
 
   const orgName = profile?.name || 'Karang Taruna RT 001 RW 004'
   const regionText =
-    profile?.region_label
-      ? `${profile.region_label} • Kel. Jatibening Baru, Kec. Pondok Gede, Bekasi`
-      : 'RT 001 RW 004 • Kel. Jatibening Baru, Kec. Pondok Gede, Bekasi'
+    profile?.region_label ?? 'RT 001 RW 004, Kel. Jatibening Baru, Kec. Pondok Gede, Bekasi'
 
   const currentMonthSummary = finance?.monthly?.find((m) => m.month === currentMonth)
 
@@ -146,27 +145,41 @@ export default function HomePage() {
       {/* 1. HERO (Bobot visual tertinggi, tanpa gambar stok, tanpa glow/gradasi mencolok) */}
       <section className="bg-subtle-grid border-b border-[var(--border-hairline)] py-14 sm:py-20">
         <Container>
-          <div className="max-w-3xl space-y-6">
-            <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[var(--accent)]">
-              {regionText}
-            </p>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 md:gap-12">
+            <div className="max-w-3xl space-y-6 order-2 md:order-1">
+              <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-[var(--accent)]">
+                {regionText}
+              </p>
 
-            <h1 className="text-3xl sm:text-5xl font-extrabold text-[var(--text-main)] tracking-tight leading-[1.15]">
-              {orgName}
-            </h1>
+              <h1 className="text-3xl sm:text-5xl font-extrabold text-[var(--text-main)] tracking-tight leading-[1.15]">
+                {orgName}
+              </h1>
 
-            <p className="text-[17px] sm:text-lg text-[var(--text-muted)] leading-[1.65] max-w-[65ch]">
-              Pusat informasi resmi agenda kegiatan, laporan kas terbuka, dan saluran aspirasi warga tanpa perlu masuk akun.
-            </p>
+              <p className="text-[17px] sm:text-lg text-[var(--text-muted)] leading-[1.65] max-w-[65ch]">
+                Pusat informasi resmi agenda kegiatan, laporan kas terbuka, dan saluran aspirasi warga tanpa perlu masuk akun.
+              </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Button size="lg" variant="primary" to="/agenda">
-                Lihat Agenda
-                <ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" />
-              </Button>
-              <Button size="lg" variant="secondary" to="/aspirasi">
-                Kirim Aspirasi
-              </Button>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Button size="lg" variant="primary" to="/agenda">
+                  Lihat Agenda
+                  <ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" />
+                </Button>
+                <Button size="lg" variant="secondary" to="/aspirasi">
+                  Kirim Aspirasi
+                </Button>
+              </div>
+            </div>
+
+            <div className="order-1 md:order-2 shrink-0">
+              <div className="w-[96px] h-[96px] md:w-[144px] md:h-[144px] rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-base)] flex items-center justify-center">
+                <img
+                  src={getActiveLogoUrl(profile?.logo_url)}
+                  alt={DEFAULT_LOGO_ALT}
+                  width={144}
+                  height={144}
+                  className="w-full h-full object-cover scale-125 rounded-full"
+                />
+              </div>
             </div>
           </div>
         </Container>

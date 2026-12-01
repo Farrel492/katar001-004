@@ -56,8 +56,8 @@ export function StatCard({
                 className={cn(
                   'text-xs font-semibold px-2 py-0.5 rounded-md inline-flex items-center',
                   trend.isPositive
-                    ? 'bg-emerald-950/60 text-emerald-300'
-                    : 'bg-rose-950/60 text-rose-300',
+                    ? 'bg-[var(--success-surface)] text-[var(--success-text)]'
+                    : 'bg-[var(--danger-surface)] text-[var(--danger-text)]',
                 )}
               >
                 {trend.label}

@@ -498,784 +498,784 @@ export default function AdminFinancePage() {
       {/* Kartu Ringkasan Keuangan */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Saldo Awal */}
-        <Card className="bg-[var(--bg-surface)] border-slate-800/80">
-          <CardContent className="p-4 sm:p-5">
-            <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
-              Saldo Awal Kas
-            </span>
-            <span className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)] mt-1 block">
-              {formatRupiah(settings?.opening_balance ?? 0)}
-            </span>
-            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
-              Per {settings?.opening_date ? formatDate(settings.opening_date) : '-'}
-            </span>
-          </CardContent>
-        </Card>
-
-        {/* Pemasukan Terbit */}
-        <Card className="bg-[var(--bg-surface)] border-slate-800/80">
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                Total Pemasukan (Terbit)
+          <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
+            <CardContent className="p-4 sm:p-5">
+              <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
+                Saldo Awal Kas
               </span>
-              <ArrowUpRight className="w-4 h-4 text-emerald-400" />
-            </div>
-            <span className="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1 block">
-              {formatRupiah(totalIncome)}
-            </span>
-            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
-              Daftar tersaring saat ini
-            </span>
-          </CardContent>
-        </Card>
-
-        {/* Pengeluaran Terbit */}
-        <Card className="bg-[var(--bg-surface)] border-slate-800/80">
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                Total Pengeluaran (Terbit)
+              <span className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)] mt-1 block">
+                {formatRupiah(settings?.opening_balance ?? 0)}
               </span>
-              <ArrowDownRight className="w-4 h-4 text-rose-400" />
-            </div>
-            <span className="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1 block">
-              {formatRupiah(totalExpense)}
-            </span>
-            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
-              Daftar tersaring saat ini
-            </span>
-          </CardContent>
-        </Card>
-
-        {/* Saldo Kas Berjalan */}
-        <Card className="bg-[var(--bg-surface)] border-[var(--primary)]/40 shadow-lg shadow-blue-950/20">
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--accent)] uppercase tracking-wider">
-                Saldo Kas Berjalan
+              <span className="text-[11px] text-[var(--text-muted)] block mt-1">
+                Per {settings?.opening_date ? formatDate(settings.opening_date) : '-'}
               </span>
-              <Wallet className="w-4 h-4 text-[var(--accent)]" />
-            </div>
-            <span className="text-xl sm:text-2xl font-black text-[var(--accent)] mt-1 block">
-              {formatRupiah((settings?.opening_balance ?? 0) + totalIncome - totalExpense)}
-            </span>
-            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
-              Akumulasi tersaring
-            </span>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
 
-      {/* Filter dan Pencarian */}
-      <Card className="bg-[var(--bg-surface)] border-slate-800/80">
-        <CardContent className="p-4 sm:p-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {/* Cari */}
-            <div className="relative">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                placeholder="Cari transaksi / pihak..."
-                className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-base)] border border-slate-700/80 rounded-xl text-sm text-[var(--text-main)] placeholder-[#9AA8C4]/60 focus:outline-none focus:border-[var(--primary)] min-h-[44px]"
-              />
-            </div>
-
-            {/* Bulan */}
-            <div>
-              <Input
-                type="month"
-                value={filterMonth}
-                onChange={(e) => { setFilterMonth(e.target.value); setCurrentPage(1); }}
-                className="min-h-[44px]"
-              />
-            </div>
-
-            {/* Jenis */}
-            <div>
-              <Select
-                value={filterType}
-                onChange={(e) => { setFilterType(e.target.value); setCurrentPage(1); }}
-                options={[
-                  { value: '', label: 'Semua Jenis' },
-                  { value: 'income', label: 'Pemasukan' },
-                  { value: 'expense', label: 'Pengeluaran' },
-                ]}
-              />
-            </div>
-
-            {/* Kategori */}
-            <div>
-              <Select
-                value={filterCategory}
-                onChange={(e) => { setFilterCategory(e.target.value); setCurrentPage(1); }}
-                options={[
-                  { value: '', label: 'Semua Kategori' },
-                  ...categories.map((c) => ({
-                    value: String(c.id),
-                    label: `${c.name} (${c.type === 'income' ? 'Masuk' : 'Keluar'})`,
-                  })),
-                ]}
-              />
-            </div>
-
-            {/* Status */}
-            <div>
-              <Select
-                value={filterStatus}
-                onChange={(e) => { setFilterStatus(e.target.value); setCurrentPage(1); }}
-                options={[
-                  { value: '', label: 'Semua Status' },
-                  { value: 'draft', label: 'Draft' },
-                  { value: 'published', label: 'Terbit' },
-                ]}
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Tabel Transaksi */}
-      {loading ? (
-        <div className="p-16 flex flex-col items-center justify-center gap-3">
-          <Spinner />
-          <p className="text-sm text-[var(--text-muted)]">Memuat transaksi kas...</p>
-        </div>
-      ) : transactions.length === 0 ? (
-        <EmptyState
-          icon={<Wallet className="w-8 h-8 text-[var(--accent)]" />}
-          title="Tidak ada transaksi ditemukan"
-          description="Belum ada transaksi yang sesuai dengan filter atau kata kunci saat ini."
-          action={
-            <Button variant="primary" size="sm" onClick={handleOpenAddTx} className="min-h-[44px]">
-              <Plus className="w-4 h-4 mr-1.5" />
-              Catat Transaksi Pertama
-            </Button>
-          }
-        />
-      ) : (
-        <div className="space-y-4">
-            <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-lg)] overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-800/80 bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                      <th className="py-3.5 px-4">Tanggal</th>
-                      <th className="py-3.5 px-4">Jenis & Kategori</th>
-                      <th className="py-3.5 px-4">Keterangan & Pihak</th>
-                      <th className="py-3.5 px-4 text-right">Nominal (Rp)</th>
-                      <th className="py-3.5 px-4 text-center">Nota</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-4 text-right">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-sm">
-                    {transactions.map((tx) => {
-                      const isIncome = tx.type === 'income'
-                      const isCorrection = tx.corrects_id !== null
-                      return (
-                        <tr key={tx.id} className="hover:bg-slate-800/20 transition-colors">
-                          <td className="py-4 px-4 whitespace-nowrap text-xs text-[var(--text-muted)] font-medium">
-                            {formatDate(tx.transaction_date)}
-                          </td>
-                          <td className="py-4 px-4 whitespace-nowrap">
-                            <div className="flex items-center gap-2">
-                              <span
-                                className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${isIncome
-                                  ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/60'
-                                  : 'bg-rose-950/60 text-rose-400 border border-rose-800/60'
-                                  }`}
-                              >
-                                {isIncome ? 'Masuk' : 'Keluar'}
-                              </span>
-                              <span className="text-xs text-[var(--text-main)] font-medium">
-                                {tx.category ? tx.category.name : '-'}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="py-4 px-4 max-w-xs">
-                            <p className="font-semibold text-[var(--text-main)] truncate">{tx.description}</p>
-                            {tx.counterparty && (
-                              <p className="text-[11px] text-[var(--text-muted)] truncate">
-                                Pihak: {tx.counterparty}{' '}
-                                {tx.counterparty_public ? (
-                                  <span className="text-cyan-400 font-medium">(Tampil di publik)</span>
-                                ) : (
-                                  <span className="text-slate-500">(Internal)</span>
-                                )}
-                              </p>
-                            )}
-                            {isCorrection && tx.correction_reason && (
-                              <p className="text-[11px] text-amber-400/90 italic truncate">
-                                Koreksi: {tx.correction_reason}
-                              </p>
-                            )}
-                          </td>
-                          <td className="py-4 px-4 text-right whitespace-nowrap font-mono font-bold">
-                            <span className={isIncome ? 'text-emerald-400' : 'text-rose-400'}>
-                              {isIncome ? '+' : '-'} {formatRupiah(tx.amount)}
-                            </span>
-                          </td>
-                          <td className="py-4 px-4 text-center whitespace-nowrap">
-                            {tx.proof_path ? (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveProofTx(tx)
-                                  setIsProofModalOpen(true)
-                                }}
-                                className="inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:underline cursor-pointer"
-                                title="Lihat bukti nota privat"
-                              >
-                                <Receipt className="w-4 h-4" />
-                                Ada Nota
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveProofTx(tx)
-                                  setIsProofModalOpen(true)
-                                }}
-                                className="text-xs text-slate-500 hover:text-[var(--accent)] cursor-pointer"
-                                title="Unggah bukti nota"
-                              >
-                                + Nota
-                              </button>
-                            )}
-                          </td>
-                          <td className="py-4 px-4 whitespace-nowrap">
-                            {isCorrection ? (
-                              <Badge variant="warning">Koreksi</Badge>
-                            ) : tx.status === 'published' ? (
-                              <Badge variant="published">Terbit</Badge>
-                            ) : (
-                              <Badge variant="draft">Draft</Badge>
-                            )}
-                          </td>
-                          <td className="py-4 px-4 text-right whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-1.5">
-                              {/* Tombol Ubah: langsung edit data transaksi ini */}
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleOpenEditTx(tx)}
-                                className="text-[var(--text-muted)] hover:text-[var(--accent)] min-h-[44px] min-w-[44px] px-2"
-                                title="Ubah transaksi ini"
-                                aria-label="Ubah transaksi ini"
-                              >
-                                <Edit2 className="w-4 h-4" />
-                              </Button>
-
-                              {/* Tombol Publikasi / Tarik Kembali ke Draf */}
-                              {tx.status === 'draft' ? (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => setConfirmPublishId(tx.id)}
-                                  className="text-emerald-400 hover:text-emerald-300 hover:bg-emerald-950/30 min-h-[44px] min-w-[44px] px-2"
-                                  title="Terbitkan transaksi"
-                                  aria-label="Terbitkan transaksi"
-                                >
-                                  <CheckCircle2 className="w-4 h-4" />
-                                </Button>
-                              ) : (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => setConfirmUnpublishId(tx.id)}
-                                  className="text-amber-400 hover:text-amber-300 hover:bg-amber-950/30 min-h-[44px] min-w-[44px] px-2"
-                                  title="Tarik kembali ke draf"
-                                  aria-label="Tarik kembali ke draf"
-                                >
-                                  <RotateCcw className="w-4 h-4" />
-                                </Button>
-                              )}
-
-                              {/* Tombol Hapus: tersedia untuk semua transaksi */}
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setConfirmDeleteId(tx.id)}
-                                className="text-red-400 hover:text-red-300 hover:bg-red-950/30 min-h-[44px] min-w-[44px] px-2"
-                                title="Hapus transaksi"
-                                aria-label="Hapus transaksi"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Paginasi */}
-            {lastPage > 1 && (
-              <div className="flex items-center justify-between p-3 bg-[var(--bg-surface)] border border-slate-800/80 rounded-xl text-xs text-[var(--text-muted)]">
-                <span>
-                  Menampilkan halaman {currentPage} dari {lastPage} (Total {totalItems} transaksi)
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={currentPage <= 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="min-h-[40px]"
-                  >
-                    Sebelumnya
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={currentPage >= lastPage}
-                    onClick={() => setCurrentPage((p) => Math.min(lastPage, p + 1))}
-                    className="min-h-[40px]"
-                  >
-                    Selanjutnya
-                  </Button>
+          {/* Pemasukan Terbit */}
+            <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                    Total Pemasukan (Terbit)
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-[var(--success)]" />
                 </div>
+                <span className="text-xl sm:text-2xl font-extrabold text-[var(--success)] tabular-nums mt-1 block">
+                  {formatRupiah(totalIncome)}
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)] block mt-1">
+                  Daftar tersaring saat ini
+                </span>
+              </CardContent>
+            </Card>
+
+            {/* Pengeluaran Terbit */}
+              <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
+                <CardContent className="p-4 sm:p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                      Total Pengeluaran (Terbit)
+                    </span>
+                    <ArrowDownRight className="w-4 h-4 text-[var(--danger)]" />
+                  </div>
+                  <span className="text-xl sm:text-2xl font-extrabold text-[var(--danger)] tabular-nums mt-1 block">
+                    {formatRupiah(totalExpense)}
+                  </span>
+                  <span className="text-[11px] text-[var(--text-muted)] block mt-1">
+                    Daftar tersaring saat ini
+                  </span>
+                </CardContent>
+              </Card>
+
+              {/* Saldo Kas Berjalan */}
+                <Card className="bg-[var(--bg-surface)] border-[var(--primary)]/40">
+                  <CardContent className="p-4 sm:p-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[var(--accent)] uppercase tracking-wider">
+                        Saldo Kas Berjalan
+                      </span>
+                      <Wallet className="w-4 h-4 text-[var(--accent)]" />
+                    </div>
+                    <span className="text-xl sm:text-2xl font-black text-[var(--accent)] mt-1 block">
+                      {formatRupiah((settings?.opening_balance ?? 0) + totalIncome - totalExpense)}
+                    </span>
+                    <span className="text-[11px] text-[var(--text-muted)] block mt-1">
+                      Akumulasi tersaring
+                    </span>
+                  </CardContent>
+                </Card>
               </div>
+
+              {/* Filter dan Pencarian */}
+                <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
+                  <CardContent className="p-4 sm:p-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                      {/* Cari */}
+                      <div className="relative">
+                        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                        <input
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+                          placeholder="Cari transaksi / pihak..."
+                          className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-base)] border border-[var(--border-strong)] rounded-xl text-sm text-[var(--text-main)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--primary)] min-h-[44px]"
+                        />
+                      </div>
+
+                      {/* Bulan */}
+                      <div>
+                        <Input
+                          type="month"
+                          value={filterMonth}
+                          onChange={(e) => { setFilterMonth(e.target.value); setCurrentPage(1); }}
+                          className="min-h-[44px]"
+                        />
+                      </div>
+
+                      {/* Jenis */}
+                      <div>
+                        <Select
+                          value={filterType}
+                          onChange={(e) => { setFilterType(e.target.value); setCurrentPage(1); }}
+                          options={[
+                            { value: '', label: 'Semua Jenis' },
+                            { value: 'income', label: 'Pemasukan' },
+                            { value: 'expense', label: 'Pengeluaran' },
+                          ]}
+                        />
+                      </div>
+
+                      {/* Kategori */}
+                      <div>
+                        <Select
+                          value={filterCategory}
+                          onChange={(e) => { setFilterCategory(e.target.value); setCurrentPage(1); }}
+                          options={[
+                            { value: '', label: 'Semua Kategori' },
+                            ...categories.map((c) => ({
+                              value: String(c.id),
+                              label: `${c.name} (${c.type === 'income' ? 'Masuk' : 'Keluar'})`,
+                            })),
+                          ]}
+                        />
+                      </div>
+
+                      {/* Status */}
+                      <div>
+                        <Select
+                          value={filterStatus}
+                          onChange={(e) => { setFilterStatus(e.target.value); setCurrentPage(1); }}
+                          options={[
+                            { value: '', label: 'Semua Status' },
+                            { value: 'draft', label: 'Draft' },
+                            { value: 'published', label: 'Terbit' },
+                          ]}
+                        />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Tabel Transaksi */}
+                {loading ? (
+                  <div className="p-16 flex flex-col items-center justify-center gap-3">
+                    <Spinner />
+                    <p className="text-sm text-[var(--text-muted)]">Memuat transaksi kas...</p>
+                  </div>
+                ) : transactions.length === 0 ? (
+                  <EmptyState
+                    icon={<Wallet className="w-8 h-8 text-[var(--accent)]" />}
+                    title="Tidak ada transaksi ditemukan"
+                    description="Belum ada transaksi yang sesuai dengan filter atau kata kunci saat ini."
+                    action={
+                      <Button variant="primary" size="sm" onClick={handleOpenAddTx} className="min-h-[44px]">
+                        <Plus className="w-4 h-4 mr-1.5" />
+                        Catat Transaksi Pertama
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <div className="space-y-4">
+                    <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-lg)] overflow-hidden">
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                              <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                                <th className="py-3.5 px-4">Tanggal</th>
+                                <th className="py-3.5 px-4">Jenis & Kategori</th>
+                                <th className="py-3.5 px-4">Keterangan & Pihak</th>
+                                <th className="py-3.5 px-4 text-right">Nominal (Rp)</th>
+                                <th className="py-3.5 px-4 text-center">Nota</th>
+                                <th className="py-3.5 px-4">Status</th>
+                                <th className="py-3.5 px-4 text-right">Aksi</th>
+                              </tr>
+                          </thead>
+                            <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
+                              {transactions.map((tx) => {
+                                const isIncome = tx.type === 'income'
+                                const isCorrection = tx.corrects_id !== null
+                                return (
+                                    <tr key={tx.id} className="hover:bg-[var(--bg-elevated)]/50 transition-colors">
+                                      <td className="py-4 px-4 whitespace-nowrap text-xs text-[var(--text-muted)] font-medium">
+                                        {formatDate(tx.transaction_date)}
+                                      </td>
+                                      <td className="py-4 px-4 whitespace-nowrap">
+                                        <div className="flex items-center gap-2">
+                                          <span
+                                            className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${isIncome
+                                              ? 'bg-[var(--success-surface)] text-[var(--success)] border border-[var(--success-border)]'
+                                              : 'bg-[var(--danger-surface)] text-[var(--danger)] border border-[var(--danger-border)]'
+                                              }`}
+                                          >
+                                            {isIncome ? 'Masuk' : 'Keluar'}
+                                          </span>
+                                          <span className="text-xs text-[var(--text-main)] font-medium">
+                                            {tx.category ? tx.category.name : '-'}
+                                          </span>
+                                        </div>
+                                      </td>
+                                      <td className="py-4 px-4 max-w-xs">
+                                        <p className="font-semibold text-[var(--text-main)] truncate">{tx.description}</p>
+                                        {tx.counterparty && (
+                                          <p className="text-[11px] text-[var(--text-muted)] truncate">
+                                            Pihak: {tx.counterparty}{' '}
+                                            {tx.counterparty_public ? (
+                                  <span className="text-[var(--accent)] font-medium">(Tampil di publik)</span>
+                                            ) : (
+                                  <span className="text-[var(--text-faint)]">(Internal)</span>
+                                            )}
+                                          </p>
+                                        )}
+                                        {isCorrection && tx.correction_reason && (
+                                          <p className="text-[11px] text-[var(--warning-text)] italic truncate">
+                                            Koreksi: {tx.correction_reason}
+                                          </p>
+                                        )}
+                                      </td>
+                                      <td className="py-4 px-4 text-right whitespace-nowrap font-sans tabular-nums font-bold">
+                                        <span className={isIncome ? 'text-[var(--success)]' : 'text-[var(--danger)]'}>
+                                          {isIncome ? '+' : '-'} {formatRupiah(tx.amount)}
+                                        </span>
+                                      </td>
+                                      <td className="py-4 px-4 text-center whitespace-nowrap">
+                                        {tx.proof_path ? (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setActiveProofTx(tx)
+                                              setIsProofModalOpen(true)
+                                            }}
+                                            className="inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:underline cursor-pointer"
+                                            title="Lihat bukti nota privat"
+                                          >
+                                            <Receipt className="w-4 h-4" />
+                                            Ada Nota
+                                          </button>
+                                        ) : (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setActiveProofTx(tx)
+                                              setIsProofModalOpen(true)
+                                            }}
+                                            className="text-xs text-[var(--text-faint)] hover:text-[var(--accent)] cursor-pointer"
+                                            title="Unggah bukti nota"
+                                          >
+                                            + Nota
+                                          </button>
+                                        )}
+                                      </td>
+                                      <td className="py-4 px-4 whitespace-nowrap">
+                                        {isCorrection ? (
+                                          <Badge variant="warning">Koreksi</Badge>
+                                        ) : tx.status === 'published' ? (
+                                          <Badge variant="published">Terbit</Badge>
+                                        ) : (
+                                          <Badge variant="draft">Draft</Badge>
+                                        )}
+                                      </td>
+                                      <td className="py-4 px-4 text-right whitespace-nowrap">
+                                        <div className="flex items-center justify-end gap-1.5">
+                                          {/* Tombol Ubah: langsung edit data transaksi ini */}
+                                          <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => handleOpenEditTx(tx)}
+                                            className="text-[var(--text-muted)] hover:text-[var(--accent)] min-h-[44px] min-w-[44px] px-2"
+                                            title="Ubah transaksi ini"
+                                            aria-label="Ubah transaksi ini"
+                                          >
+                                            <Edit2 className="w-4 h-4" />
+                                          </Button>
+
+                                          {/* Tombol Publikasi / Tarik Kembali ke Draf */}
+                                          {tx.status === 'draft' ? (
+                                            <Button
+                                              variant="ghost"
+                                              size="sm"
+                                              onClick={() => setConfirmPublishId(tx.id)}
+                                              className="text-[var(--success)] hover:text-[var(--success-text)] hover:bg-[var(--success-surface)] min-h-[44px] min-w-[44px] px-2"
+                                              title="Terbitkan transaksi"
+                                              aria-label="Terbitkan transaksi"
+                                            >
+                                              <CheckCircle2 className="w-4 h-4" />
+                                            </Button>
+                                          ) : (
+                                            <Button
+                                              variant="ghost"
+                                              size="sm"
+                                              onClick={() => setConfirmUnpublishId(tx.id)}
+                                              className="text-[var(--warning)] hover:text-[var(--warning-text)] hover:bg-[var(--warning-surface)] min-h-[44px] min-w-[44px] px-2"
+                                              title="Tarik kembali ke draf"
+                                              aria-label="Tarik kembali ke draf"
+                                            >
+                                              <RotateCcw className="w-4 h-4" />
+                                            </Button>
+                                          )}
+
+                                          {/* Tombol Hapus: tersedia untuk semua transaksi */}
+                                          <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setConfirmDeleteId(tx.id)}
+                                            className="text-[var(--danger)] hover:text-[var(--danger-text)] hover:bg-[var(--danger-surface)] min-h-[44px] min-w-[44px] px-2"
+                                            title="Hapus transaksi"
+                                            aria-label="Hapus transaksi"
+                                          >
+                                            <Trash2 className="w-4 h-4" />
+                                          </Button>
+                                        </div>
+                                      </td>
+                                    </tr>
+                                    )
+                    })}
+                                  </tbody>
+                </table>
+                          </div>
+                      </div>
+
+                      {/* Paginasi */}
+                      {lastPage > 1 && (
+                          <div className="flex items-center justify-between p-3 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl text-xs text-[var(--text-muted)]">
+                            <span>
+                              Menampilkan halaman {currentPage} dari {lastPage} (Total {totalItems} transaksi)
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={currentPage <= 1}
+                                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                                className="min-h-[40px]"
+                              >
+                                Sebelumnya
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={currentPage >= lastPage}
+                                onClick={() => setCurrentPage((p) => Math.min(lastPage, p + 1))}
+                                className="min-h-[40px]"
+                              >
+                                Selanjutnya
+                              </Button>
+                            </div>
+                          </div>
             )}
-          </div>
-          )
-      }
+                        </div>
+                      )
+                      }
 
-          {/* Modal 1: Tambah / Ubah Transaksi */}
-          <Modal
-            isOpen={isTxModalOpen}
-            onClose={() => setIsTxModalOpen(false)}
-            title={editingTx ? 'Ubah Transaksi' : 'Catat Transaksi Kas Baru'}
-            size="lg"
-          >
-            <div className="space-y-4">
-              {/* Radio Jenis Transaksi */}
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTxType('income')
-                    const first = categories.find((c) => c.type === 'income' && c.is_active)
-                    if (first) setTxCategoryId(String(first.id))
-                  }}
-                  className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-sm font-bold transition-all ${txType === 'income'
-                    ? 'bg-emerald-950/40 border-emerald-500 text-emerald-300'
-                    : 'bg-[var(--bg-base)] border-slate-800 text-slate-400 hover:text-white'
+                      {/* Modal 1: Tambah / Ubah Transaksi */}
+                      <Modal
+                        isOpen={isTxModalOpen}
+                        onClose={() => setIsTxModalOpen(false)}
+                        title={editingTx ? 'Ubah Transaksi' : 'Catat Transaksi Kas Baru'}
+                        size="lg"
+                      >
+                        <div className="space-y-4">
+                          {/* Radio Jenis Transaksi */}
+                          <div className="grid grid-cols-2 gap-3">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTxType('income')
+                                const first = categories.find((c) => c.type === 'income' && c.is_active)
+                                if (first) setTxCategoryId(String(first.id))
+                              }}
+                              className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-sm font-bold transition-all ${txType === 'income'
+                                ? 'bg-[var(--success-surface)] border-[var(--success-border)] text-[var(--success-text)]'
+                    : 'bg-[var(--bg-base)] border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
                     }`}
                 >
-                  <ArrowUpRight className="w-4 h-4 text-emerald-400" />
-                  Pemasukan (Kas Masuk)
-                </button>
+                            <ArrowUpRight className="w-4 h-4 text-[var(--success)]" />
+                            Pemasukan (Kas Masuk)
+                          </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTxType('expense')
-                    const first = categories.find((c) => c.type === 'expense' && c.is_active)
-                    if (first) setTxCategoryId(String(first.id))
-                  }}
-                  className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-sm font-bold transition-all ${txType === 'expense'
-                    ? 'bg-rose-950/40 border-rose-500 text-rose-300'
-                    : 'bg-[var(--bg-base)] border-slate-800 text-slate-400 hover:text-white'
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTxType('expense')
+                              const first = categories.find((c) => c.type === 'expense' && c.is_active)
+                              if (first) setTxCategoryId(String(first.id))
+                            }}
+                            className={`p-3 rounded-xl border flex items-center justify-center gap-2 text-sm font-bold transition-all ${txType === 'expense'
+                              ? 'bg-[var(--danger-surface)] border-[var(--danger-border)] text-[var(--danger-text)]'
+                    : 'bg-[var(--bg-base)] border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
                     }`}
                 >
-                  <ArrowDownRight className="w-4 h-4 text-rose-400" />
-                  Pengeluaran (Kas Keluar)
-                </button>
-              </div>
+                          <ArrowDownRight className="w-4 h-4 text-[var(--danger)]" />
+                          Pengeluaran (Kas Keluar)
+                        </button>
+                    </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Kategori */}
-                <FormField htmlFor="tx-category" label="Kategori Transaksi" required>
-                  <Select
-                    value={txCategoryId}
-                    onChange={(e) => setTxCategoryId(e.target.value)}
-                    options={categories
-                      .filter((c) => c.type === txType && c.is_active)
-                      .map((c) => ({ value: String(c.id), label: c.name }))}
-                  />
-                </FormField>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Kategori */}
+                      <FormField htmlFor="tx-category" label="Kategori Transaksi" required>
+                        <Select
+                          value={txCategoryId}
+                          onChange={(e) => setTxCategoryId(e.target.value)}
+                          options={categories
+                            .filter((c) => c.type === txType && c.is_active)
+                            .map((c) => ({ value: String(c.id), label: c.name }))}
+                        />
+                      </FormField>
 
-                {/* Nominal (Rupiah integer) */}
-                <FormField htmlFor="tx-amount" label="Nominal (Rupiah)" required helperText="Bilangan bulat tanpa desimal">
-                  <Input
-                    id="tx-amount"
-                    type="text"
-                    value={txAmount ? formatRupiah(txAmount).replace('Rp ', '') : ''}
-                    onChange={(e) => {
-                      const raw = e.target.value.replace(/[^\d]/g, '')
-                      setTxAmount(raw)
-                    }}
-                    placeholder="Contoh: 150.000"
-                    required
-                  />
-                </FormField>
-              </div>
+                      {/* Nominal (Rupiah integer) */}
+                      <FormField htmlFor="tx-amount" label="Nominal (Rupiah)" required helperText="Bilangan bulat tanpa desimal">
+                        <Input
+                          id="tx-amount"
+                          type="text"
+                          value={txAmount ? formatRupiah(txAmount).replace('Rp ', '') : ''}
+                          onChange={(e) => {
+                            const raw = e.target.value.replace(/[^\d]/g, '')
+                            setTxAmount(raw)
+                          }}
+                          placeholder="Contoh: 150.000"
+                          required
+                        />
+                      </FormField>
+                    </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Tanggal */}
-                <FormField htmlFor="tx-date" label="Tanggal Transaksi" required>
-                  <Input
-                    id="tx-date"
-                    type="date"
-                    value={txDate}
-                    onChange={(e) => setTxDate(e.target.value)}
-                    required
-                  />
-                </FormField>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Tanggal */}
+                      <FormField htmlFor="tx-date" label="Tanggal Transaksi" required>
+                        <Input
+                          id="tx-date"
+                          type="date"
+                          value={txDate}
+                          onChange={(e) => setTxDate(e.target.value)}
+                          required
+                        />
+                      </FormField>
 
-                {/* Pihak Terkait */}
-                <FormField htmlFor="tx-counterparty" label="Pihak Terkait (Warga / Toko / Rekanan)">
-                  <Input
-                    id="tx-counterparty"
-                    type="text"
-                    value={txCounterparty}
-                    onChange={(e) => setTxCounterparty(e.target.value)}
-                    placeholder="Contoh: Toko Bangunan Berkah / Bpk. Joko"
-                    maxLength={80}
-                  />
-                </FormField>
-              </div>
+                      {/* Pihak Terkait */}
+                      <FormField htmlFor="tx-counterparty" label="Pihak Terkait (Warga / Toko / Rekanan)">
+                        <Input
+                          id="tx-counterparty"
+                          type="text"
+                          value={txCounterparty}
+                          onChange={(e) => setTxCounterparty(e.target.value)}
+                          placeholder="Contoh: Toko Bangunan Berkah / Bpk. Joko"
+                          maxLength={80}
+                        />
+                      </FormField>
+                    </div>
 
-              {/* Checkbox Publikasi Pihak */}
-              {txCounterparty && (
-                <label className="flex items-center gap-2.5 p-3 bg-[var(--bg-base)] border border-slate-800 rounded-xl cursor-pointer text-xs text-[var(--text-muted)]">
-                  <input
-                    type="checkbox"
-                    checked={txCounterpartyPublic}
-                    onChange={(e) => setTxCounterpartyPublic(e.target.checked)}
-                    className="w-4 h-4 rounded text-[var(--primary)] bg-slate-800 border-slate-700"
-                  />
-                  <span>Tampilkan nama pihak &quot;{txCounterparty}&quot; pada laporan transparansi warga.</span>
-                </label>
+                    {/* Checkbox Publikasi Pihak */}
+                    {txCounterparty && (
+                        <label className="flex items-center gap-2.5 p-3 bg-[var(--bg-base)] border border-[var(--border-hairline)] rounded-xl cursor-pointer text-xs text-[var(--text-muted)]">
+                          <input
+                            type="checkbox"
+                            checked={txCounterpartyPublic}
+                            onChange={(e) => setTxCounterpartyPublic(e.target.checked)}
+                            className="w-4 h-4 rounded text-[var(--primary)] bg-[var(--bg-elevated)] border-[var(--border-strong)]"
+                          />
+                          <span>Tampilkan nama pihak &quot;{txCounterparty}&quot; pada laporan transparansi warga.</span>
+                        </label>
               )}
 
-              {/* Keterangan */}
-              <FormField htmlFor="tx-desc" label="Keterangan Rinci Transaksi" required helperText="Maksimal 200 karakter">
-                <Input
-                  id="tx-desc"
-                  type="text"
-                  value={txDescription}
-                  onChange={(e) => setTxDescription(e.target.value)}
-                  placeholder="Contoh: Pembelian 3 roll kabel & stopkontak untuk perbaikan pos RT"
-                  maxLength={200}
-                  required
-                />
-              </FormField>
+                        {/* Keterangan */}
+                        <FormField htmlFor="tx-desc" label="Keterangan Rinci Transaksi" required helperText="Maksimal 200 karakter">
+                          <Input
+                            id="tx-desc"
+                            type="text"
+                            value={txDescription}
+                            onChange={(e) => setTxDescription(e.target.value)}
+                            placeholder="Contoh: Pembelian 3 roll kabel & stopkontak untuk perbaikan pos RT"
+                            maxLength={200}
+                            required
+                          />
+                        </FormField>
 
-              {/* Tombol Simpan */}
-              <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-800">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setIsTxModalOpen(false)}
-                  disabled={txSubmitting}
-                  className="min-h-[44px]"
-                >
-                  Batal
-                </Button>
+                        {/* Tombol Simpan */}
+                          <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-[var(--border-hairline)]">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => setIsTxModalOpen(false)}
+                              disabled={txSubmitting}
+                              className="min-h-[44px]"
+                            >
+                              Batal
+                            </Button>
 
-                {!editingTx && (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => handleSaveTx(true)}
-                    disabled={txSubmitting}
-                    className="min-h-[44px] bg-emerald-600 hover:bg-emerald-500"
-                  >
-                    {txSubmitting ? 'Memproses...' : 'Simpan & Terbitkan Langsung'}
-                  </Button>
-                )}
+                            {!editingTx && (
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => handleSaveTx(true)}
+                                disabled={txSubmitting}
+                                className="min-h-[44px]"
+                              >
+                                {txSubmitting ? 'Memproses...' : 'Simpan & Terbitkan Langsung'}
+                              </Button>
+                            )}
 
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => handleSaveTx(false)}
-                  disabled={txSubmitting}
-                  className="min-h-[44px]"
-                >
-                  {txSubmitting ? 'Menyimpan...' : editingTx ? 'Simpan Perubahan' : 'Simpan sebagai Draft'}
-                </Button>
-              </div>
-            </div>
-          </Modal>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => handleSaveTx(false)}
+                              disabled={txSubmitting}
+                              className="min-h-[44px]"
+                            >
+                              {txSubmitting ? 'Menyimpan...' : editingTx ? 'Simpan Perubahan' : 'Simpan sebagai Draft'}
+                            </Button>
+                          </div>
+                        </div>
+                      </Modal>
 
           {/* Modal 2: Kelola Kategori */}
-          <Modal
-            isOpen={isCategoryModalOpen}
-            onClose={() => setIsCategoryModalOpen(false)}
-            title="Kelola Kategori Keuangan"
-            size="md"
-          >
-            <div className="space-y-6">
-              {/* Form Tambah Kategori */}
-              <div className="p-4 bg-[var(--bg-base)] border border-slate-800 rounded-xl space-y-3">
-                <span className="text-xs font-bold text-[var(--text-main)] uppercase tracking-wider block">
-                  Tambah Kategori Baru
-                </span>
-                <div className="flex gap-2">
-                  <div className="w-1/3">
-                    <Select
-                      value={newCatType}
-                      onChange={(e) => setNewCatType(e.target.value as FinanceType)}
-                      options={[
-                        { value: 'income', label: 'Pemasukan' },
-                        { value: 'expense', label: 'Pengeluaran' },
-                      ]}
-                    />
-                  </div>
-                  <div className="flex-1">
-                    <Input
-                      type="text"
-                      value={newCatName}
-                      onChange={(e) => setNewCatName(e.target.value)}
-                      placeholder="Nama kategori..."
-                      maxLength={80}
-                    />
-                  </div>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={handleAddCategory}
-                    disabled={catSubmitting}
-                    className="min-h-[44px] shrink-0"
-                  >
-                    {catSubmitting ? <Spinner className="w-4 h-4" /> : 'Tambah'}
-                  </Button>
-                </div>
-              </div>
+                    <Modal
+                      isOpen={isCategoryModalOpen}
+                      onClose={() => setIsCategoryModalOpen(false)}
+                      title="Kelola Kategori Keuangan"
+                      size="md"
+                    >
+                      <div className="space-y-6">
+                        {/* Form Tambah Kategori */}
+                          <div className="p-4 bg-[var(--bg-base)] border border-[var(--border-hairline)] rounded-xl space-y-3">
+                            <span className="text-xs font-bold text-[var(--text-main)] uppercase tracking-wider block">
+                              Tambah Kategori Baru
+                            </span>
+                            <div className="flex gap-2">
+                              <div className="w-1/3">
+                                <Select
+                                  value={newCatType}
+                                  onChange={(e) => setNewCatType(e.target.value as FinanceType)}
+                                  options={[
+                                    { value: 'income', label: 'Pemasukan' },
+                                    { value: 'expense', label: 'Pengeluaran' },
+                                  ]}
+                                />
+                              </div>
+                              <div className="flex-1">
+                                <Input
+                                  type="text"
+                                  value={newCatName}
+                                  onChange={(e) => setNewCatName(e.target.value)}
+                                  placeholder="Nama kategori..."
+                                  maxLength={80}
+                                />
+                              </div>
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={handleAddCategory}
+                                disabled={catSubmitting}
+                                className="min-h-[44px] shrink-0"
+                              >
+                                {catSubmitting ? <Spinner className="w-4 h-4" /> : 'Tambah'}
+                              </Button>
+                            </div>
+                          </div>
 
-              {/* Daftar Kategori */}
-              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
-                  Daftar Kategori Tersedia:
-                </span>
-                {categories.map((cat) => (
-                  <div
-                    key={cat.id}
-                    className="flex items-center justify-between p-3 bg-[var(--bg-base)] border border-slate-800/80 rounded-xl text-xs"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`font-semibold px-2 py-0.5 rounded text-[10px] uppercase ${cat.type === 'income' ? 'bg-emerald-950 text-emerald-400' : 'bg-rose-950 text-rose-400'
+                          {/* Daftar Kategori */}
+                          <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                            <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
+                              Daftar Kategori Tersedia:
+                            </span>
+                            {categories.map((cat) => (
+                              <div
+                                key={cat.id}
+                                className="flex items-center justify-between p-3 bg-[var(--bg-base)] border border-[var(--border-hairline)] rounded-xl text-xs"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className={`font-semibold px-2 py-0.5 rounded text-[10px] uppercase ${cat.type === 'income' ? 'bg-[var(--success-surface)] text-[var(--success)]' : 'bg-[var(--danger-surface)] text-[var(--danger)]'
+                                      }`}
+                                  >
+                                    {cat.type === 'income' ? 'Masuk' : 'Keluar'}
+                                  </span>
+                                    <span className={`font-medium ${cat.is_active ? 'text-[var(--text-main)]' : 'text-[var(--text-faint)] line-through'}`}>
+                                      {cat.name}
+                                    </span>
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleCategoryActive(cat)}
+                                    className={`text-xs px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${cat.is_active
+                                        ? 'border-[var(--border-strong)] text-[var(--text-main)] hover:bg-[var(--bg-elevated)]'
+                                        : 'border-[var(--success-border)] text-[var(--success)] hover:bg-[var(--success-surface)]'
                           }`}
-                      >
-                        {cat.type === 'income' ? 'Masuk' : 'Keluar'}
-                      </span>
-                      <span className={`font-medium ${cat.is_active ? 'text-[var(--text-main)]' : 'text-slate-500 line-through'}`}>
-                        {cat.name}
-                      </span>
-                    </div>
+                                  >
+                                    {cat.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteCat(cat)}
+                                    className="p-1.5 text-[var(--danger)] hover:text-[var(--danger-text)] hover:bg-[var(--danger-surface)] rounded-lg transition-colors cursor-pointer border border-transparent hover:border-[var(--danger-border)]"
+                                    title={`Hapus kategori ${cat.name}`}
+                                    aria-label={`Hapus kategori ${cat.name}`}
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                    </Modal>
 
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleCategoryActive(cat)}
-                        className={`text-xs px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${cat.is_active
-                          ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
-                          : 'border-emerald-800 text-emerald-400 hover:bg-emerald-950/40'
-                          }`}
-                      >
-                        {cat.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteCat(cat)}
-                        className="p-1.5 text-rose-400 hover:text-rose-300 hover:bg-rose-950/50 rounded-lg transition-colors cursor-pointer border border-transparent hover:border-rose-900/50"
-                        title={`Hapus kategori ${cat.name}`}
-                        aria-label={`Hapus kategori ${cat.name}`}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Modal>
+                    {/* Modal 4: Pengaturan Saldo Awal */}
+                    <Modal
+                      isOpen={isSettingsModalOpen}
+                      onClose={() => setIsSettingsModalOpen(false)}
+                      title="Pengaturan Saldo Awal Kas"
+                      size="md"
+                    >
+                      <div className="space-y-4">
+                        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                          Saldo awal adalah angka saldo pembuka buku kas sebelum transaksi dicatat. Seluruh admin dan superadmin memiliki akses penuh untuk memperbarui nilai ini.
+                        </p>
 
-          {/* Modal 4: Pengaturan Saldo Awal */}
-          <Modal
-            isOpen={isSettingsModalOpen}
-            onClose={() => setIsSettingsModalOpen(false)}
-            title="Pengaturan Saldo Awal Kas"
-            size="md"
-          >
-            <div className="space-y-4">
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Saldo awal adalah angka saldo pembuka buku kas sebelum transaksi dicatat. Seluruh admin dan superadmin memiliki akses penuh untuk memperbarui nilai ini.
-              </p>
+                        <FormField htmlFor="opening-balance" label="Nominal Saldo Awal (Rupiah)" required>
+                          <Input
+                            id="opening-balance"
+                            type="text"
+                            value={formatRupiah(openingBalanceInput).replace('Rp ', '')}
+                            onChange={(e) => setOpeningBalanceInput(e.target.value.replace(/[^\d-]/g, ''))}
+                            placeholder="Contoh: 5.000.000"
+                            required
+                          />
+                        </FormField>
 
-              <FormField htmlFor="opening-balance" label="Nominal Saldo Awal (Rupiah)" required>
-                <Input
-                  id="opening-balance"
-                  type="text"
-                  value={formatRupiah(openingBalanceInput).replace('Rp ', '')}
-                  onChange={(e) => setOpeningBalanceInput(e.target.value.replace(/[^\d-]/g, ''))}
-                  placeholder="Contoh: 5.000.000"
-                  required
-                />
-              </FormField>
+                        <FormField htmlFor="opening-date" label="Tanggal Pembukuan Saldo Awal" required>
+                          <Input
+                            id="opening-date"
+                            type="date"
+                            value={openingDateInput}
+                            onChange={(e) => setOpeningDateInput(e.target.value)}
+                            required
+                          />
+                        </FormField>
 
-              <FormField htmlFor="opening-date" label="Tanggal Pembukuan Saldo Awal" required>
-                <Input
-                  id="opening-date"
-                  type="date"
-                  value={openingDateInput}
-                  onChange={(e) => setOpeningDateInput(e.target.value)}
-                  required
-                />
-              </FormField>
+                          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border-hairline)]">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => setIsSettingsModalOpen(false)}
+                              disabled={settingsSubmitting}
+                              className="min-h-[44px]"
+                            >
+                              Batal
+                            </Button>
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={handleSaveSettings}
+                              disabled={settingsSubmitting}
+                              className="min-h-[44px]"
+                            >
+                              {settingsSubmitting ? 'Menyimpan...' : 'Simpan Saldo Awal'}
+                            </Button>
+                          </div>
+                        </div>
+                    </Modal>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setIsSettingsModalOpen(false)}
-                  disabled={settingsSubmitting}
-                  className="min-h-[44px]"
-                >
-                  Batal
-                </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={handleSaveSettings}
-                  disabled={settingsSubmitting}
-                  className="min-h-[44px]"
-                >
-                  {settingsSubmitting ? 'Menyimpan...' : 'Simpan Saldo Awal'}
-                </Button>
-              </div>
-            </div>
-          </Modal>
+                    {/* Modal 5: Pratinjau / Upload Bukti Nota */}
+                    <Modal
+                      isOpen={isProofModalOpen}
+                      onClose={() => {
+                        setIsProofModalOpen(false)
+                        setActiveProofTx(null)
+                        setProofFile(null)
+                      }}
+                      title="Bukti Nota / Kwitansi Transaksi"
+                      size="md"
+                    >
+                      {activeProofTx && (
+                        <div className="space-y-4">
+                          <div className="text-xs text-[var(--text-muted)]">
+                            Transaksi: <strong>{activeProofTx.description}</strong> ({formatRupiah(activeProofTx.amount)})
+                          </div>
 
-          {/* Modal 5: Pratinjau / Upload Bukti Nota */}
-          <Modal
-            isOpen={isProofModalOpen}
-            onClose={() => {
-              setIsProofModalOpen(false)
-              setActiveProofTx(null)
-              setProofFile(null)
-            }}
-            title="Bukti Nota / Kwitansi Transaksi"
-            size="md"
-          >
-            {activeProofTx && (
-              <div className="space-y-4">
-                <div className="text-xs text-[var(--text-muted)]">
-                  Transaksi: <strong>{activeProofTx.description}</strong> ({formatRupiah(activeProofTx.amount)})
-                </div>
-
-                {/* Jika Bukti Nota Sudah Ada */}
-                {activeProofTx.proof_path ? (
-                  <div className="space-y-3">
-                    <div className="p-2 bg-[var(--bg-base)] border border-slate-800 rounded-xl overflow-hidden flex items-center justify-center max-h-80">
-                      <img
-                        src={getAdminFinanceProofUrl(activeProofTx.id)}
-                        alt="Bukti Nota Kas"
-                        className="max-h-72 object-contain rounded-lg"
-                      />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <a
-                        href={getAdminFinanceProofUrl(activeProofTx.id)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:underline"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        Buka Ukuran Penuh
-                      </a>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDeleteProof(activeProofTx.id)}
-                        disabled={proofSubmitting}
-                        className="text-red-400 hover:text-red-300 min-h-[40px]"
-                      >
-                        Hapus Bukti
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  /* Unggah Bukti Baru */
-                  <div className="space-y-3">
-                    <FormField htmlFor="proof-upload" label="Pilih Berkas Bukti (JPG, PNG, atau WebP, maks 2MB)">
-                      <Input
-                        id="proof-upload"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={(e) => {
-                          if (e.target.files?.[0]) setProofFile(e.target.files[0])
-                        }}
-                      />
-                    </FormField>
-                    <div className="flex justify-end pt-2">
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={handleUploadProof}
-                        disabled={!proofFile || proofSubmitting}
-                        className="min-h-[44px]"
-                      >
-                        {proofSubmitting ? 'Mengunggah...' : 'Unggah Bukti Nota'}
-                      </Button>
-                    </div>
-                  </div>
+                          {/* Jika Bukti Nota Sudah Ada */}
+                          {activeProofTx.proof_path ? (
+                            <div className="space-y-3">
+                                <div className="p-2 bg-[var(--bg-base)] border border-[var(--border-hairline)] rounded-xl overflow-hidden flex items-center justify-center max-h-80">
+                                  <img
+                                    src={getAdminFinanceProofUrl(activeProofTx.id)}
+                                    alt="Bukti Nota Kas"
+                                    className="max-h-72 object-contain rounded-lg"
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between">
+                                  <a
+                                    href={getAdminFinanceProofUrl(activeProofTx.id)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:underline"
+                                  >
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                    Buka Ukuran Penuh
+                                  </a>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleDeleteProof(activeProofTx.id)}
+                                    disabled={proofSubmitting}
+                                    className="text-[var(--danger)] hover:text-[var(--danger-text)] min-h-[40px]"
+                                  >
+                                    Hapus Bukti
+                                  </Button>
+                                </div>
+                              </div>
+                              ) : (
+                              /* Unggah Bukti Baru */
+                              <div className="space-y-3">
+                                <FormField htmlFor="proof-upload" label="Pilih Berkas Bukti (JPG, PNG, atau WebP, maks 2MB)">
+                                  <Input
+                                    id="proof-upload"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    onChange={(e) => {
+                                      if (e.target.files?.[0]) setProofFile(e.target.files[0])
+                                    }}
+                                  />
+                                </FormField>
+                                <div className="flex justify-end pt-2">
+                                  <Button
+                                    variant="primary"
+                                    size="sm"
+                                    onClick={handleUploadProof}
+                                    disabled={!proofFile || proofSubmitting}
+                                    className="min-h-[44px]"
+                                  >
+                                    {proofSubmitting ? 'Mengunggah...' : 'Unggah Bukti Nota'}
+                                  </Button>
+                                </div>
+                              </div>
                 )}
-              </div>
-            )}
-          </Modal>
+                            </div>
+                          )}
+                        </Modal>
           {/* Dialog Konfirmasi Terbitkan Transaksi */}
-          <ConfirmDialog
-            isOpen={confirmPublishId !== null}
-            onClose={() => setConfirmPublishId(null)}
-            onConfirm={handleConfirmPublish}
-            title="Terbitkan Transaksi Kas"
-            description="Apakah Anda yakin ingin menerbitkan transaksi ini? Transaksi yang terbit akan tampil di buku kas transparansi warga dan mempengaruhi saldo publik."
-            confirmLabel={actionLoading ? 'Menerbitkan...' : 'Ya, Terbitkan'}
-            variant="primary"
-          />
+                      <ConfirmDialog
+                        isOpen={confirmPublishId !== null}
+                        onClose={() => setConfirmPublishId(null)}
+                        onConfirm={handleConfirmPublish}
+                        title="Terbitkan Transaksi Kas"
+                        description="Apakah Anda yakin ingin menerbitkan transaksi ini? Transaksi yang terbit akan tampil di buku kas transparansi warga dan mempengaruhi saldo publik."
+                        confirmLabel={actionLoading ? 'Menerbitkan...' : 'Ya, Terbitkan'}
+                        variant="primary"
+                      />
 
-          {/* Dialog Konfirmasi Tarik Kembali ke Draf */}
-          <ConfirmDialog
-            isOpen={confirmUnpublishId !== null}
-            onClose={() => setConfirmUnpublishId(null)}
-            onConfirm={handleConfirmUnpublish}
-            title="Tarik Kembali ke Draf"
-            description="Apakah Anda yakin ingin menarik kembali transaksi ini ke status draf? Transaksi berstatus draf tidak akan tampil di buku kas publik maupun mempengaruhi saldo publik warga."
-            confirmLabel={actionLoading ? 'Menarik...' : 'Ya, Tarik ke Draf'}
-            variant="primary"
-          />
+                      {/* Dialog Konfirmasi Tarik Kembali ke Draf */}
+                      <ConfirmDialog
+                        isOpen={confirmUnpublishId !== null}
+                        onClose={() => setConfirmUnpublishId(null)}
+                        onConfirm={handleConfirmUnpublish}
+                        title="Tarik Kembali ke Draf"
+                        description="Apakah Anda yakin ingin menarik kembali transaksi ini ke status draf? Transaksi berstatus draf tidak akan tampil di buku kas publik maupun mempengaruhi saldo publik warga."
+                        confirmLabel={actionLoading ? 'Menarik...' : 'Ya, Tarik ke Draf'}
+                        variant="primary"
+                      />
 
-          {/* Dialog Konfirmasi Hapus Transaksi */}
-          <ConfirmDialog
-            isOpen={confirmDeleteId !== null}
-            onClose={() => setConfirmDeleteId(null)}
-            onConfirm={handleConfirmDelete}
-            title="Hapus Transaksi Kas"
-            description="Apakah Anda yakin ingin menghapus transaksi ini? Data akan dipindahkan ke arsip sementara (soft-delete)."
-            confirmLabel={actionLoading ? 'Menghapus...' : 'Ya, Hapus'}
-            variant="danger"
-          />
+                      {/* Dialog Konfirmasi Hapus Transaksi */}
+                      <ConfirmDialog
+                        isOpen={confirmDeleteId !== null}
+                        onClose={() => setConfirmDeleteId(null)}
+                        onConfirm={handleConfirmDelete}
+                        title="Hapus Transaksi Kas"
+                        description="Apakah Anda yakin ingin menghapus transaksi ini? Data akan dipindahkan ke arsip sementara (soft-delete)."
+                        confirmLabel={actionLoading ? 'Menghapus...' : 'Ya, Hapus'}
+                        variant="danger"
+                      />
 
-          {/* Dialog Konfirmasi Hapus Kategori */}
-          <ConfirmDialog
-            isOpen={confirmDeleteCat !== null}
-            onClose={() => setConfirmDeleteCat(null)}
-            onConfirm={handleDeleteCategory}
-            title="Hapus Kategori Keuangan"
-            description={`Apakah Anda yakin ingin menghapus kategori "${confirmDeleteCat?.name}"? Tindakan ini tidak dapat dibatalkan. Kategori hanya dapat dihapus jika belum pernah digunakan pada transaksi kas.`}
-            confirmLabel={deleteCatLoading ? 'Menghapus...' : 'Ya, Hapus Kategori'}
-            variant="danger"
-          />
-        </div>
-      )
-      }
+                      {/* Dialog Konfirmasi Hapus Kategori */}
+                      <ConfirmDialog
+                        isOpen={confirmDeleteCat !== null}
+                        onClose={() => setConfirmDeleteCat(null)}
+                        onConfirm={handleDeleteCategory}
+                        title="Hapus Kategori Keuangan"
+                        description={`Apakah Anda yakin ingin menghapus kategori "${confirmDeleteCat?.name}"? Tindakan ini tidak dapat dibatalkan. Kategori hanya dapat dihapus jika belum pernah digunakan pada transaksi kas.`}
+                        confirmLabel={deleteCatLoading ? 'Menghapus...' : 'Ya, Hapus Kategori'}
+                        variant="danger"
+                      />
+                  </div>
+                )
+                }

@@ -46,7 +46,7 @@ export const Button = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, Bu
       ghost:
       'bg-transparent hover:bg-white/5 text-[var(--text-muted)] hover:text-[var(--text-main)] border border-transparent',
       danger:
-      'bg-[var(--danger)] hover:bg-red-700 text-white border border-transparent active:scale-[0.99]',
+      'bg-[var(--danger)] hover:bg-[var(--danger-hover)] text-[var(--primary-text)] font-bold border border-transparent active:scale-[0.99]',
     }
 
     const combinedClassName = cn(

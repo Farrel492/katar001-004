@@ -27,14 +27,14 @@ export function FormField({
         className="block text-sm font-medium text-[var(--text-main)] select-none"
       >
         {label}
-        {required && <span className="text-red-400 ml-1" aria-hidden="true">*</span>}
+        {required && <span className="text-[var(--danger)] ml-1" aria-hidden="true">*</span>}
       </label>
       {children}
       {helperText && !errorMessage && (
         <p className="text-xs text-[var(--text-muted)]">{helperText}</p>
       )}
       {errorMessage && (
-        <p className="text-xs text-red-400 font-medium" role="alert">
+        <p className="text-xs text-[var(--danger)] font-medium" role="alert">
           {errorMessage}
         </p>
       )}

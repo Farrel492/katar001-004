@@ -144,7 +144,7 @@ export function ImageUploadField({
                       size="md"
                       disabled={isBusy}
                       onClick={handleDelete}
-                      className="text-[var(--danger-text)] hover:text-red-300 hover:bg-red-950/30 min-h-[44px]"
+                      className="text-[var(--danger)] hover:text-[var(--danger-text)] hover:bg-[var(--danger-surface)] min-h-[44px]"
                     >
                       {isDeleting ? (
                         <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
@@ -161,7 +161,7 @@ export function ImageUploadField({
             </div>
 
             {localError && (
-              <div className="flex items-start gap-2 text-xs text-red-400 font-medium" role="alert">
+              <div className="flex items-start gap-2 text-xs text-[var(--danger)] font-medium" role="alert">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{localError}</span>
               </div>

@@ -151,7 +151,7 @@ export default function AdminDashboardPage() {
               <CardContent className="p-5 sm:p-6 space-y-4">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block">
-                    Saldo Kas Berjalan
+                    Saldo Saat Ini
                   </span>
                   <span className="text-2xl sm:text-3xl font-extrabold text-[var(--accent)] tabular-nums block mt-1">
                     {formatRupiah(data.finance.balance)}

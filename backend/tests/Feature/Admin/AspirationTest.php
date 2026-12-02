@@ -486,4 +486,77 @@ class AspirationTest extends TestCase
         $this->assertNotNull($delLog);
         $this->assertStringNotContainsString('Pesan rahasia', $delLog->metadata);
     }
+
+    /** 16. Track mengembalikan status_label & is_public tanpa kebocoran data sensitif, dan kode salah 404 generik. */
+    public function test_track_returns_status_label_and_is_public_without_sensitive_leakage(): void
+    {
+        $cases = [
+            ['code' => 'ASP-LBL1-NEWW', 'status' => 'new', 'expected_label' => 'Menunggu', 'is_public' => false, 'expected_pub' => 'Tidak'],
+            ['code' => 'ASP-LBL2-READ', 'status' => 'read', 'expected_label' => 'Dibaca', 'is_public' => false, 'expected_pub' => 'Tidak'],
+            ['code' => 'ASP-LBL3-PROC', 'status' => 'in_progress', 'expected_label' => 'Diproses', 'is_public' => true, 'expected_pub' => 'Ya'],
+            ['code' => 'ASP-LBL4-DONE', 'status' => 'done', 'expected_label' => 'Selesai', 'is_public' => true, 'expected_pub' => 'Ya'],
+            ['code' => 'ASP-LBL5-REJC', 'status' => 'rejected', 'expected_label' => 'Ditolak', 'is_public' => false, 'expected_pub' => 'Tidak'],
+        ];
+
+        foreach ($cases as $c) {
+            Aspiration::create([
+                'tracking_code' => $c['code'],
+                'name' => 'Warga Privat',
+                'contact' => '081299998888',
+                'category' => 'saran',
+                'subject' => 'Subjek ' . $c['code'],
+                'message' => 'Isi pesan aspirasi untuk pengujian pelacakan status.',
+                'status' => $c['status'],
+                'internal_note' => 'Catatan internal sensitif pengurus',
+                'is_public' => $c['is_public'],
+                'ip_hash' => 'secret_ip_hash',
+            ]);
+
+            $res = $this->getJson('/api/public/aspirations/track/' . $c['code']);
+            $res->assertStatus(200)
+                ->assertJson([
+                    'tracking_code' => $c['code'],
+                    'status' => $c['status'],
+                    'status_label' => $c['expected_label'],
+                    'is_public' => $c['is_public'],
+                    'is_public_label' => $c['expected_pub'],
+                ])
+                ->assertJsonMissing(['name', 'contact', 'message', 'internal_note', 'ip_hash']);
+        }
+
+        // Kode salah mengembalikan 404 generik
+        $this->getJson('/api/public/aspirations/track/ASP-SALAH-0000')
+            ->assertStatus(404)
+            ->assertJson(['message' => 'Kode pelacakan aspirasi tidak ditemukan.']);
+    }
+
+    /** 17. Daftar publik aspirasi menampilkan status berlabel pada tiap item tanpa data sensitif. */
+    public function test_public_index_includes_status_label_on_each_item(): void
+    {
+        Aspiration::create([
+            'tracking_code' => 'ASP-IDX1-PROC',
+            'name' => 'Pengirim Rahasia',
+            'contact' => 'rahasia@example.com',
+            'category' => 'usulan_kegiatan',
+            'subject' => 'Kerja Bakti Minggu Ini',
+            'message' => 'Mengusulkan kerja bakti pembersihan saluran air di gang 2.',
+            'status' => 'in_progress',
+            'internal_note' => 'Jangan sampai bocor',
+            'public_reply' => 'Sedang dijadwalkan bersama Pak RT.',
+            'is_public' => true,
+            'ip_hash' => 'hash_rahasia',
+        ]);
+
+        $response = $this->getJson('/api/public/aspirations');
+        $response->assertStatus(200);
+
+        $item = $response->json('data.0');
+        $this->assertEquals('in_progress', $item['status']);
+        $this->assertEquals('Diproses', $item['status_label']);
+        $this->assertEquals('Warga', $item['author_name']);
+        $this->assertArrayNotHasKey('name', $item);
+        $this->assertArrayNotHasKey('contact', $item);
+        $this->assertArrayNotHasKey('internal_note', $item);
+        $this->assertArrayNotHasKey('ip_hash', $item);
+    }
 }

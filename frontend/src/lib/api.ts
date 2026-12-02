@@ -157,7 +157,14 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
 
   export interface ResetPasswordResponse {
     data: ManagedUser;
-    temporary_password: string;
+    temporary_password?: string;
+    message?: string;
+  }
+
+  export interface ChangePasswordPayload {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
   }
 
   /**
@@ -179,6 +186,18 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
    */
   export async function getAdminMe(): Promise<AdminUser> {
     return await apiClient<AdminUser>('/api/admin/me');
+  }
+
+  /**
+   * Mengubah kata sandi akun admin yang sedang login
+   */
+  export async function changeAdminPassword(
+    payload: ChangePasswordPayload,
+  ): Promise<{ message: string }> {
+    return await apiClient<{ message: string }>('/api/admin/me/password', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
   }
 
   /**
@@ -220,9 +239,13 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
   /**
    * Reset kata sandi pengguna lain (Hanya Superadmin)
    */
-  export async function resetUserPassword(id: number): Promise<ResetPasswordResponse> {
+  export async function resetUserPassword(
+    id: number,
+    payload?: { password?: string },
+  ): Promise<ResetPasswordResponse> {
     return await apiClient<ResetPasswordResponse>(`/api/admin/users/${id}/reset-password`, {
       method: 'POST',
+      ...(payload?.password ? { body: JSON.stringify({ password: payload.password }) } : {}),
     });
   }
 
@@ -260,10 +283,24 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     updated_at?: string | null;
   }
 
+  export type MemberTier = 'pelindung' | 'ketua' | 'pembina' | 'wakil' | 'inti' | 'anggota';
+
+  export type DivisionIconKey = 'humas' | 'acara' | 'kesenian' | 'usaha' | 'logistik' | 'lainnya';
+
+  export interface OrganizationDivisionData {
+    id: number;
+    name: string;
+    icon_key: DivisionIconKey | null;
+    sort_order: number;
+    members_count?: number;
+  }
+
   export interface OrganizationMemberData {
     id?: number;
     name: string;
     position: string;
+    tier?: MemberTier;
+    division_id?: number | null;
     division: string | null;
     period: string | null;
     bio: string | null;
@@ -274,12 +311,27 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     updated_at?: string | null;
   }
 
+  export interface PublicGroupedMembersResponse {
+    pelindung: OrganizationMemberData[];
+    ketua: OrganizationMemberData[];
+    pembina: OrganizationMemberData[];
+    wakil: OrganizationMemberData[];
+    inti: OrganizationMemberData[];
+    divisions: Array<{
+      id: number;
+      name: string;
+      icon_key: DivisionIconKey | null;
+      members: OrganizationMemberData[];
+    }>;
+  }
+
   export type UpdateProfilePayload = Omit<OrganizationProfileData, 'id' | 'logo_url' | 'updated_at'>;
 
   export interface MemberPayload {
     name: string;
     position: string;
-    division: string | null;
+    tier: MemberTier;
+    division_id: number | null;
     period: string | null;
     bio: string | null;
     is_visible: boolean;
@@ -291,8 +343,8 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     return await apiClient<{ data: OrganizationProfileData | null }>('/api/public/profile');
   }
 
-  export async function getPublicMembers(): Promise<{ data: OrganizationMemberData[] }> {
-    return await apiClient<{ data: OrganizationMemberData[] }>('/api/public/members');
+  export async function getPublicMembers(): Promise<PublicGroupedMembersResponse> {
+    return await apiClient<PublicGroupedMembersResponse>('/api/public/members');
   }
 
   // --- Admin ---
@@ -387,6 +439,54 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
   ): Promise<{ data: OrganizationMemberData[]; message: string }> {
     return await apiClient<{ data: OrganizationMemberData[]; message: string }>(
       '/api/admin/members/reorder',
+      {
+        method: 'POST',
+        body: JSON.stringify({ ids }),
+      },
+    );
+  }
+
+  // --- Admin Divisi ---
+
+  export async function getAdminDivisions(): Promise<{ data: OrganizationDivisionData[] }> {
+    return await apiClient<{ data: OrganizationDivisionData[] }>('/api/admin/divisions');
+  }
+
+  export async function createAdminDivision(payload: {
+    name: string;
+    icon_key?: DivisionIconKey | null;
+  }): Promise<{ data: OrganizationDivisionData; message: string }> {
+    return await apiClient<{ data: OrganizationDivisionData; message: string }>('/api/admin/divisions', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  export async function updateAdminDivision(
+    id: number,
+    payload: { name?: string; icon_key?: DivisionIconKey | null },
+  ): Promise<{ data: OrganizationDivisionData; message: string }> {
+    return await apiClient<{ data: OrganizationDivisionData; message: string }>(`/api/admin/divisions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  export async function deleteAdminDivision(
+    id: number,
+    moveToDivisionId?: number | null,
+  ): Promise<{ message: string }> {
+    return await apiClient<{ message: string }>(`/api/admin/divisions/${id}`, {
+      method: 'DELETE',
+      ...(moveToDivisionId ? { body: JSON.stringify({ move_to_division_id: moveToDivisionId }) } : {}),
+    });
+  }
+
+  export async function reorderAdminDivisions(
+    ids: number[],
+  ): Promise<{ data: OrganizationDivisionData[]; message: string }> {
+    return await apiClient<{ data: OrganizationDivisionData[]; message: string }>(
+      '/api/admin/divisions/reorder',
       {
         method: 'POST',
         body: JSON.stringify({ ids }),
@@ -684,6 +784,8 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     id: number;
     author_name: string;
     category: AspirationCategory;
+    status?: AspirationStatus;
+    status_label?: string;
     subject: string;
     message: string;
     public_reply?: string | null;
@@ -693,6 +795,9 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
   export interface AspirationTrackingData {
     tracking_code: string;
     status: AspirationStatus;
+    status_label?: string;
+    is_public?: boolean;
+    is_public_label?: string;
     category: AspirationCategory;
     subject: string;
     public_reply?: string | null;
@@ -784,6 +889,12 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
 
   export type FinanceType = 'income' | 'expense';
   export type FinanceStatus = 'draft' | 'published';
+  export type FinancePublicMode = 'open' | 'code' | 'hidden';
+
+  export interface FinancePublicStatusData {
+    mode: FinancePublicMode;
+    unlocked: boolean;
+  }
 
   export interface FinanceCategoryData {
     id: number;
@@ -798,6 +909,10 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     id: number;
     opening_balance: number;
     opening_date: string;
+    public_mode: FinancePublicMode;
+    access_code?: string;
+    access_version?: number;
+    access_code_created_at?: string | null;
     updated_by?: number | null;
     updater?: {
       id: number;
@@ -867,6 +982,7 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     balance: number;
     last_published_at: string | null;
     year: number;
+    available_years?: number[];
     total_income_year: number;
     total_expense_year: number;
     net_year: number;
@@ -907,6 +1023,28 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
   }
 
   // 1. Publik Keuangan
+  export async function getPublicFinanceStatus(): Promise<FinancePublicStatusData> {
+    return await apiClient<FinancePublicStatusData>('/api/public/finance/status');
+  }
+
+  export async function unlockPublicFinance(
+    code: string,
+  ): Promise<{ mode: FinancePublicMode; unlocked: boolean; message: string }> {
+    return await apiClient<{ mode: FinancePublicMode; unlocked: boolean; message: string }>(
+      '/api/public/finance/unlock',
+      {
+        method: 'POST',
+        body: JSON.stringify({ code }),
+      },
+    );
+  }
+
+  export async function lockPublicFinance(): Promise<{ locked: boolean; message: string }> {
+    return await apiClient<{ locked: boolean; message: string }>('/api/public/finance/lock', {
+      method: 'POST',
+    });
+  }
+
   export async function getPublicFinanceSummary(year?: number): Promise<FinanceSummaryData> {
     const q = year ? `?year=${year}` : '';
     return await apiClient<FinanceSummaryData>(`/api/public/finance/summary${q}`);
@@ -975,13 +1113,23 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
   }
 
   export async function updateAdminFinanceSettings(data: {
-    opening_balance: number;
-    opening_date: string;
+    opening_balance?: number;
+    opening_date?: string;
+    public_mode?: FinancePublicMode;
   }): Promise<FinanceSettingData> {
     return await apiClient<FinanceSettingData>('/api/admin/finance/settings', {
       method: 'PUT',
       body: JSON.stringify(data),
     });
+  }
+
+  export async function regenerateAdminFinanceCode(): Promise<FinanceSettingData & { message?: string }> {
+    return await apiClient<FinanceSettingData & { message?: string }>(
+      '/api/admin/finance/settings/regenerate-code',
+      {
+        method: 'POST',
+      },
+    );
   }
 
   // 3. Admin Keuangan - Transaksi & Bukti

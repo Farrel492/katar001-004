@@ -164,6 +164,13 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      {
+        path: 'ganti-sandi',
+        lazy: () =>
+          import('@/features/admin/AdminChangePasswordPage').then((m) => ({
+            Component: m.default,
+          })),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

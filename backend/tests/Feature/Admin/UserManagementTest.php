@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -378,6 +379,113 @@ class UserManagementTest extends TestCase
             'action' => 'user_password_reset',
             'user_id' => $super->id,
         ]);
+    }
+
+    public function test_reset_password_custom_valid_omits_temp_password_revokes_sessions_and_audits(): void
+    {
+        $super = User::factory()->create([
+            'username' => 'supercustomreset',
+            'role' => UserRole::SUPERADMIN,
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+
+        $target = User::factory()->create([
+            'username' => 'targetcustom',
+            'role' => UserRole::ADMIN,
+            'password' => Hash::make('OldPassword1234'),
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->insert([
+                'id' => 'target-session-id-1',
+                'user_id' => $target->id,
+                'ip_address' => '127.0.0.1',
+                'user_agent' => 'PHPUnit',
+                'payload' => 'dGVzdA==',
+                'last_activity' => time(),
+            ]);
+        }
+
+        $this->authAs($super);
+
+        $customPass = 'SandiBaruAman2026!';
+        $response = $this->postJson("/api/admin/users/{$target->id}/reset-password", [
+            'password' => $customPass,
+        ], $this->headers);
+
+        $response->assertOk();
+        $response->assertHeader('Cache-Control');
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $response->assertJsonMissingPath('temporary_password');
+
+        $targetFresh = $target->fresh();
+        $this->assertTrue($targetFresh->must_change_password);
+        $this->assertTrue(Hash::check($customPass, $targetFresh->password));
+
+        if (Schema::hasTable('sessions')) {
+            $this->assertDatabaseMissing('sessions', ['user_id' => $target->id]);
+        }
+
+        $auditLog = DB::table('audit_logs')
+            ->where('action', 'user_password_reset')
+            ->where('user_id', $super->id)
+            ->latest('id')
+            ->first();
+        $this->assertNotNull($auditLog);
+        $this->assertStringNotContainsString($customPass, (string) $auditLog->metadata);
+    }
+
+    public function test_reset_password_custom_rejects_short_or_username_containing_password_and_regular_admin_403(): void
+    {
+        $super = User::factory()->create([
+            'username' => 'superpolicy',
+            'role' => UserRole::SUPERADMIN,
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+
+        $regularAdmin = User::factory()->create([
+            'username' => 'adminbiasa',
+            'role' => UserRole::ADMIN,
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+
+        $target = User::factory()->create([
+            'username' => 'budi.katar',
+            'role' => UserRole::ADMIN,
+            'password' => Hash::make('OldValidPass123'),
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+
+        $this->authAs($super);
+
+        // Terlalu pendek (< 12 karakter)
+        $this->postJson("/api/admin/users/{$target->id}/reset-password", [
+            'password' => 'pendek123',
+        ], $this->headers)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['password']);
+
+        // Mengandung username target (case-insensitive)
+        $this->postJson("/api/admin/users/{$target->id}/reset-password", [
+            'password' => 'SandiBudi.Katar99',
+        ], $this->headers)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['password']);
+
+        // Admin biasa ditolak 403
+        $this->authAs($regularAdmin);
+        $this->postJson("/api/admin/users/{$target->id}/reset-password", [
+            'password' => 'SandiBaruValid2026!',
+        ], $this->headers)->assertStatus(403);
+
+        // Sandi target tidak berubah
+        $this->assertTrue(Hash::check('OldValidPass123', $target->fresh()->password));
     }
 
     public function test_soft_delete_cannot_delete_self_and_deleted_user_returns_404_on_patch(): void

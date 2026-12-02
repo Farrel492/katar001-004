@@ -6,6 +6,8 @@ import {
   RotateCcw,
   Table as TableIcon,
   BarChart3,
+  Lock,
+  EyeOff,
 } from 'lucide-react'
 import {
   Button,
@@ -14,18 +16,25 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
+  Input,
   Select,
   Spinner,
   EmptyState,
+  ErrorState,
 } from '@/components/ui'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
+  getPublicFinanceStatus,
+  unlockPublicFinance,
+  lockPublicFinance,
   getPublicFinanceSummary,
   getPublicFinanceTransactions,
   getPublicFinanceCategories,
+  type FinancePublicStatusData,
   type FinanceSummaryData,
   type PublicFinanceTransactionData,
   type FinanceCategoryData,
+  ApiError,
 } from '@/lib/api'
 import { formatRupiah, formatDate } from '@/lib/format'
 
@@ -59,11 +68,24 @@ export default function FinancePage() {
   useDocumentTitle('Transparansi Keuangan')
 
   const initialPeriod = getCurrentJakartaMonthYear()
-  const availableYears = Array.from(new Set([initialPeriod.yearNum, 2026, 2025])).sort((a, b) => b - a)
+
+  // Mode & Status Akses Publik
+  const [accessStatus, setAccessStatus] = useState<FinancePublicStatusData | null>(null)
+  const [statusLoading, setStatusLoading] = useState(true)
+  const [statusError, setStatusError] = useState<string | null>(null)
+  const [codeInput, setCodeInput] = useState('')
+  const [unlockSubmitting, setUnlockSubmitting] = useState(false)
+  const [unlockError, setUnlockError] = useState<string | null>(null)
+  const [lockSubmitting, setLockSubmitting] = useState(false)
 
   const [selectedYear, setSelectedYear] = useState<number>(initialPeriod.yearNum)
   const [summary, setSummary] = useState<FinanceSummaryData | null>(null)
   const [summaryLoading, setSummaryLoading] = useState(true)
+
+  const availableYears =
+    summary?.available_years && summary.available_years.length > 0
+      ? summary.available_years
+      : [initialPeriod.yearNum]
 
   // Transaksi List State
   const [transactions, setTransactions] = useState<PublicFinanceTransactionData[]>([])
@@ -88,21 +110,59 @@ export default function FinancePage() {
   // Toggle Tampilan Tabel vs Grafik
   const [showAccessibleTable, setShowAccessibleTable] = useState(false)
 
+  const canViewFinance = Boolean(
+    accessStatus && (accessStatus.mode === 'open' || accessStatus.unlocked),
+  )
+
+  const clearFinanceData = useCallback(() => {
+    setSummary(null)
+    setTransactions([])
+    setCategories([])
+    setTotalItems(0)
+    setLastPage(1)
+    setCurrentPage(1)
+  }, [])
+
+  const loadAccessStatus = useCallback(async () => {
+    try {
+      setStatusLoading(true)
+      setStatusError(null)
+      const st = await getPublicFinanceStatus()
+      setAccessStatus(st)
+      if (st.mode !== 'open' && !st.unlocked) {
+        clearFinanceData()
+      }
+    } catch {
+      setStatusError('Gagal memeriksa status akses keuangan.')
+    } finally {
+      setStatusLoading(false)
+    }
+  }, [clearFinanceData])
+
+  useEffect(() => {
+    void loadAccessStatus()
+  }, [loadAccessStatus])
+
   // Load Summary
   const loadSummary = useCallback(async (year: number) => {
+    if (!canViewFinance) return
     try {
       setSummaryLoading(true)
       const data = await getPublicFinanceSummary(year)
       setSummary(data)
-    } catch {
-      // Abaikan error awal
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 403) {
+        clearFinanceData()
+        void loadAccessStatus()
+      }
     } finally {
       setSummaryLoading(false)
     }
-  }, [])
+  }, [canViewFinance, clearFinanceData, loadAccessStatus])
 
   // Load Transactions
   const loadTransactions = useCallback(async (page: number) => {
+    if (!canViewFinance) return
     try {
       setTxLoading(true)
       const [txRes, catRes] = await Promise.all([
@@ -120,20 +180,67 @@ export default function FinancePage() {
       setLastPage(txRes.last_page)
       setTotalItems(txRes.total)
       if (catRes.length > 0) setCategories(catRes)
-    } catch {
-      // Abaikan error
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 403) {
+        clearFinanceData()
+        void loadAccessStatus()
+      }
     } finally {
       setTxLoading(false)
     }
-  }, [filterMonth, filterType, filterCategory, categories])
+  }, [canViewFinance, filterMonth, filterType, filterCategory, categories, clearFinanceData, loadAccessStatus])
 
   useEffect(() => {
-    loadSummary(selectedYear)
-  }, [loadSummary, selectedYear])
+    if (canViewFinance) {
+      void loadSummary(selectedYear)
+    }
+  }, [canViewFinance, loadSummary, selectedYear])
 
   useEffect(() => {
-    loadTransactions(currentPage)
-  }, [loadTransactions, currentPage])
+    if (canViewFinance) {
+      void loadTransactions(currentPage)
+    }
+  }, [canViewFinance, loadTransactions, currentPage])
+
+  const handleUnlockSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const trimmed = codeInput.trim()
+    if (!trimmed) {
+      setUnlockError('Kode akses wajib diisi.')
+      return
+    }
+
+    try {
+      setUnlockSubmitting(true)
+      setUnlockError(null)
+      const res = await unlockPublicFinance(trimmed)
+      setCodeInput('')
+      setAccessStatus({ mode: res.mode, unlocked: res.unlocked })
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setUnlockError(err.message)
+      } else {
+        setUnlockError('Gagal membuka akses keuangan. Silakan coba lagi.')
+      }
+    } finally {
+      setUnlockSubmitting(false)
+    }
+  }
+
+  const handleLockDevice = async () => {
+    try {
+      setLockSubmitting(true)
+      await lockPublicFinance()
+    } catch {
+      // Tetap kunci state lokal bila cookie sudah tidak berlaku
+    } finally {
+      clearFinanceData()
+      setCodeInput('')
+      setUnlockError(null)
+      setAccessStatus({ mode: 'code', unlocked: false })
+      setLockSubmitting(false)
+    }
+  }
 
   // Hitung Nilai Maksimum untuk Grafik SVG
   const monthlyData = summary?.monthly || []
@@ -145,95 +252,194 @@ export default function FinancePage() {
   return (
     <div className="py-8 sm:py-12 space-y-12 max-w-6xl mx-auto px-4 sm:px-6">
       {/* Header Halaman */}
-      <div className="space-y-2 max-w-[70ch]">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[var(--text-main)] tracking-tight">
-          Transparansi Keuangan Warga
-        </h1>
-        <p className="text-base sm:text-[17px] text-[var(--text-muted)] leading-relaxed">
-          Laporan kas resmi RT 001 RW 004 yang telah diterbitkan.{' '}
-          <span className="text-[var(--accent)] font-medium">
-            {summary?.last_published_at
-              ? `Data per ${formatDate(summary.last_published_at)}.`
-              : 'Belum ada transaksi terbit.'}
-          </span>
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-2 max-w-[70ch]">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[var(--text-main)] tracking-tight">
+            Transparansi Keuangan Warga
+          </h1>
+          <p className="text-base sm:text-[17px] text-[var(--text-muted)] leading-relaxed">
+            Laporan kas resmi RT 001 RW 004 yang telah diterbitkan.{' '}
+            {canViewFinance && (
+              <span className="text-[var(--accent)] font-medium">
+                {summary?.last_published_at
+                  ? `Data per ${formatDate(summary.last_published_at)}.`
+                  : 'Belum ada transaksi terbit.'}
+              </span>
+            )}
+          </p>
+        </div>
+
+        {accessStatus?.mode === 'code' && accessStatus.unlocked && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => void handleLockDevice()}
+            disabled={lockSubmitting}
+            className="min-h-[44px] text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] self-start sm:self-auto shrink-0"
+          >
+            <Lock className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+            {lockSubmitting ? 'Mengunci...' : 'Kunci kembali di perangkat ini'}
+          </Button>
+        )}
       </div>
 
-      {/* Bagian 1: Kartu Ringkasan Keuangan (sinkron dengan admin) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Saldo Awal Kas */}
-        <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
-          <CardContent className="p-4 sm:p-5">
-            <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
-              Saldo Awal Kas
-            </span>
-            <span className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)] tabular-nums mt-1 block">
-              {summaryLoading ? (
-                <span className="inline-block h-7 w-36 bg-[var(--bg-elevated)] rounded animate-pulse" />
-              ) : (
-                formatRupiah(summary?.opening_balance ?? 0)
+      {statusLoading ? (
+        <div className="p-16 flex flex-col items-center justify-center gap-3">
+          <Spinner />
+          <p className="text-sm text-[var(--text-muted)]">Memeriksa akses laporan keuangan...</p>
+        </div>
+      ) : statusError ? (
+        <ErrorState message={statusError} onRetry={() => void loadAccessStatus()} />
+      ) : accessStatus?.mode === 'hidden' ? (
+        <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)] max-w-2xl">
+          <CardContent className="p-6 sm:p-8 flex items-start gap-4">
+            <div className="w-11 h-11 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-muted)] shrink-0">
+              <EyeOff className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-lg font-bold text-[var(--text-main)]">
+                Laporan Keuangan Ditutup Sementara
+              </h2>
+              <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
+                Laporan keuangan tidak ditampilkan untuk umum. Hubungi pengurus untuk informasi.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      ) : accessStatus?.mode === 'code' && !accessStatus.unlocked ? (
+        <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)] max-w-xl">
+          <CardHeader className="p-6 pb-3">
+            <CardTitle className="text-lg flex items-center gap-2.5">
+              <Lock className="w-5 h-5 text-[var(--accent)]" aria-hidden="true" />
+              Laporan Keuangan Memerlukan Kode Warga
+            </CardTitle>
+            <CardDescription className="text-sm text-[var(--text-muted)] leading-relaxed">
+              Masukkan kode akses dari pengurus untuk melihat ringkasan saldo dan daftar transaksi kas RT 001 RW 004.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-6 pt-2">
+            <form onSubmit={handleUnlockSubmit} className="space-y-4">
+              {unlockError && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-[var(--radius-sm)] bg-[var(--danger-surface)] border border-[var(--danger-border)] text-xs text-[var(--danger-text)]"
+                >
+                  {unlockError}
+                </div>
               )}
-            </span>
-            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
-              Per {summary?.opening_date ? formatDate(summary.opening_date) : '-'}
-            </span>
-          </CardContent>
-        </Card>
 
-        {/* Total Pemasukan (semua waktu, published) */}
-        <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                Total Pemasukan (Terbit)
-              </span>
-              <ArrowUpRight className="w-4 h-4 text-[var(--success)]" />
-            </div>
-            <span className="text-xl sm:text-2xl font-extrabold text-[var(--success)] tabular-nums mt-1 block">
-              {summaryLoading ? '...' : formatRupiah(summary?.total_income ?? 0)}
-            </span>
-            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
-              Daftar tersaring saat ini
-            </span>
-          </CardContent>
-        </Card>
+              <div>
+                <label
+                  htmlFor="finance-access-code"
+                  className="block text-sm font-medium text-[var(--text-main)] mb-1.5"
+                >
+                  Kode Akses Warga
+                </label>
+                <Input
+                  id="finance-access-code"
+                  type="text"
+                  value={codeInput}
+                  onChange={(e) => {
+                    setCodeInput(e.target.value.toUpperCase())
+                    if (unlockError) setUnlockError(null)
+                  }}
+                  placeholder="Contoh: A7K9M2P4"
+                  maxLength={32}
+                  autoComplete="off"
+                  className="font-mono tracking-widest uppercase min-h-[44px]"
+                  required
+                />
+              </div>
 
-        {/* Total Pengeluaran (semua waktu, published) */}
-        <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                Total Pengeluaran (Terbit)
-              </span>
-              <ArrowDownRight className="w-4 h-4 text-[var(--danger)]" />
-            </div>
-            <span className="text-xl sm:text-2xl font-extrabold text-[var(--danger)] tabular-nums mt-1 block">
-              {summaryLoading ? '...' : formatRupiah(summary?.total_expense ?? 0)}
-            </span>
-            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
-              Daftar tersaring saat ini
-            </span>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={unlockSubmitting}
+                className="min-h-[44px]"
+              >
+                {unlockSubmitting ? 'Memeriksa Kode...' : 'Buka Laporan Keuangan'}
+              </Button>
+            </form>
           </CardContent>
         </Card>
+      ) : (
+        <>
+          {/* Bagian 1: Kartu Ringkasan Keuangan (sinkron dengan admin) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Saldo Awal */}
+            <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
+              <CardContent className="p-4 sm:p-5">
+                <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
+                  Saldo Awal Kas
+                </span>
+                <span className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)] tabular-nums mt-1 block">
+                  {summaryLoading ? (
+                    <span className="inline-block h-7 w-36 bg-[var(--bg-elevated)] rounded animate-pulse" />
+                  ) : (
+                    formatRupiah(summary?.opening_balance ?? 0)
+                  )}
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)] block mt-1.5 leading-relaxed">
+                  Uang kas pada awal pencatatan di situs ini ({summary?.opening_date ? formatDate(summary.opening_date) : '-'}).
+                </span>
+              </CardContent>
+            </Card>
 
-        {/* Saldo Kas Berjalan */}
-        <Card className="bg-[var(--bg-surface)] border-[var(--primary)]/50 shadow-md">
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--primary)] uppercase tracking-wider">
-                Saldo Kas Berjalan
-              </span>
-              <Wallet className="w-4 h-4 text-[var(--primary)]" />
-            </div>
-            <span className="text-xl sm:text-2xl font-black text-[var(--primary)] tabular-nums mt-1 block">
-              {summaryLoading ? '...' : formatRupiah(summary?.balance ?? 0)}
-            </span>
-            <span className="text-[11px] text-[var(--text-muted)] block mt-1">
-              Akumulasi tersaring
-            </span>
-          </CardContent>
-        </Card>
-      </div>
+            {/* Total Pemasukan (semua waktu, published) */}
+            <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                    Total Pemasukan (Terbit)
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-[var(--success)]" />
+                </div>
+                <span className="text-xl sm:text-2xl font-extrabold text-[var(--success)] tabular-nums mt-1 block">
+                  {summaryLoading ? '...' : formatRupiah(summary?.total_income ?? 0)}
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)] block mt-1">
+                  Akumulasi seluruh pemasukan terbit
+                </span>
+              </CardContent>
+            </Card>
+
+            {/* Total Pengeluaran (semua waktu, published) */}
+            <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                    Total Pengeluaran (Terbit)
+                  </span>
+                  <ArrowDownRight className="w-4 h-4 text-[var(--danger)]" />
+                </div>
+                <span className="text-xl sm:text-2xl font-extrabold text-[var(--danger)] tabular-nums mt-1 block">
+                  {summaryLoading ? '...' : formatRupiah(summary?.total_expense ?? 0)}
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)] block mt-1">
+                  Akumulasi seluruh pengeluaran terbit
+                </span>
+              </CardContent>
+            </Card>
+
+            {/* Saldo Saat Ini */}
+            <Card className="bg-[var(--bg-surface)] border-[var(--primary)]/50 shadow-md">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[var(--primary)] uppercase tracking-wider">
+                    Saldo Saat Ini
+                  </span>
+                  <Wallet className="w-4 h-4 text-[var(--primary)]" />
+                </div>
+                <span className="text-xl sm:text-2xl font-black text-[var(--primary)] tabular-nums mt-1 block">
+                  {summaryLoading ? '...' : formatRupiah(summary?.balance ?? 0)}
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)] block mt-1.5 leading-relaxed">
+                  Saldo awal ditambah semua pemasukan dikurangi semua pengeluaran yang sudah diterbitkan.
+                </span>
+              </CardContent>
+            </Card>
+          </div>
 
       {/* Bagian 2: Grafik Batang Arus Kas Bulanan (SVG Murni) & Tabel Aksesibilitas */}
       <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)] shadow-xl overflow-hidden">
@@ -646,6 +852,8 @@ export default function FinancePage() {
               </div>
             )}
           </div>
-        </div>
-        )
+        </>
+      )}
+    </div>
+  )
 }

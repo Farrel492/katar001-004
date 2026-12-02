@@ -10,6 +10,7 @@ export interface ModalProps {
   size?: 'sm' | 'md' | 'lg' | 'xl'
   children: React.ReactNode
   closeOnOverlayClick?: boolean
+  initialFocusRef?: React.RefObject<HTMLElement | null>
 }
 
 export function Modal({
@@ -20,6 +21,7 @@ export function Modal({
   size = 'md',
   children,
   closeOnOverlayClick = true,
+  initialFocusRef,
 }: ModalProps) {
   const titleId = useId()
   const descId = useId()
@@ -28,6 +30,8 @@ export function Modal({
   // Simpan referensi onClose terbaru tanpa menjadikannya dependency effect
   const onCloseRef = useRef(onClose)
   useEffect(() => { onCloseRef.current = onClose })
+  const initialFocusRefHolder = useRef(initialFocusRef)
+  useEffect(() => { initialFocusRefHolder.current = initialFocusRef })
 
   // Handler keyboard stabil — tidak berganti referensi saat parent re-render
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
@@ -68,6 +72,11 @@ export function Modal({
 
     // Fokus hanya dipindah SEKALI saat modal pertama kali terbuka
     const timer = window.setTimeout(() => {
+      const target = initialFocusRefHolder.current?.current
+      if (target && !target.hasAttribute('disabled')) {
+        target.focus()
+        return
+      }
       const container = dialogRef.current
       if (!container) return
       // Lewati tombol tutup (index 0) agar fokus langsung ke field pertama

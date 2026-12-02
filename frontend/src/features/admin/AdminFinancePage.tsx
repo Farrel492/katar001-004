@@ -14,11 +14,22 @@ import {
   RotateCcw,
   Receipt,
   ExternalLink,
+  Copy,
+  Check,
+  Lock,
+  Globe,
+  EyeOff,
+  RefreshCw,
+  Upload,
+  X,
 } from 'lucide-react'
 import {
   Button,
   Card,
   CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
   Input,
   Select,
   Badge,
@@ -39,6 +50,7 @@ import {
   deleteAdminFinanceCategory,
   getAdminFinanceSettings,
   updateAdminFinanceSettings,
+  regenerateAdminFinanceCode,
   createAdminFinanceTransaction,
   updateAdminFinanceTransaction,
   deleteAdminFinanceTransaction,
@@ -50,10 +62,34 @@ import {
   type FinanceTransactionData,
   type FinanceCategoryData,
   type FinanceSettingData,
+  type FinancePublicMode,
   type FinanceType,
   ApiError,
 } from '@/lib/api'
 import { formatRupiah, formatDate } from '@/lib/format'
+
+const MONTH_FULL_NAMES = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+]
+
+const PROOF_ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const PROOF_MAX_BYTES = 2 * 1024 * 1024
+
+function getAdminYearOptions(): number[] {
+  const now = new Date()
+  const parts = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  }).formatToParts(now)
+  const currentYear = Number(parts.find((p) => p.type === 'year')?.value || now.getFullYear())
+  const maxYear = currentYear + 10
+  const years: number[] = []
+  for (let y = maxYear; y >= 2020; y--) {
+    years.push(y)
+  }
+  return years
+}
 
 export default function AdminFinancePage() {
   useDocumentTitle('Kelola Keuangan', true)
@@ -66,8 +102,15 @@ export default function AdminFinancePage() {
   const [lastPage, setLastPage] = useState(1)
   const [totalItems, setTotalItems] = useState(0)
 
-  // Filter & Pencarian
-  const [filterMonth, setFilterMonth] = useState('')
+  // Filter & Pencarian (Tahun Dinamis: 2020..tahun berjalan + 10)
+  const adminYearOptions = getAdminYearOptions()
+  const [filterYearPart, setFilterYearPart] = useState('')
+  const [filterMonthPart, setFilterMonthPart] = useState('')
+  const filterMonth = filterYearPart
+    ? filterMonthPart
+      ? `${filterYearPart}-${filterMonthPart}`
+      : filterYearPart
+    : ''
   const [filterType, setFilterType] = useState('')
   const [filterCategory, setFilterCategory] = useState('')
   const [filterStatus, setFilterStatus] = useState('')
@@ -77,7 +120,7 @@ export default function AdminFinancePage() {
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null)
   const showToast = useCallback((message: string, type: ToastType = 'info') => {
     setToast({ message, type })
-    window.setTimeout(() => setToast(null), 4000)
+    window.setTimeout(() => setToast(null), 4500)
   }, [])
 
   // Modal State: Tambah/Ubah Transaksi
@@ -90,7 +133,11 @@ export default function AdminFinancePage() {
   const [txDescription, setTxDescription] = useState<string>('')
   const [txCounterparty, setTxCounterparty] = useState<string>('')
   const [txCounterpartyPublic, setTxCounterpartyPublic] = useState<boolean>(false)
+  const [pendingProofFile, setPendingProofFile] = useState<File | null>(null)
+  const [pendingProofPreview, setPendingProofPreview] = useState<string | null>(null)
+  const [pendingProofError, setPendingProofError] = useState<string | null>(null)
   const [txSubmitting, setTxSubmitting] = useState(false)
+  const [confirmInstantPublishTx, setConfirmInstantPublishTx] = useState(false)
 
   // Modal State: Kelola Kategori
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false)
@@ -100,11 +147,18 @@ export default function AdminFinancePage() {
   const [confirmDeleteCat, setConfirmDeleteCat] = useState<FinanceCategoryData | null>(null)
   const [deleteCatLoading, setDeleteCatLoading] = useState(false)
 
-  // Modal State: Pengaturan Saldo Awal
+  // Modal State: Pengaturan Saldo Awal & Mode Tampilan Publik
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false)
   const [openingBalanceInput, setOpeningBalanceInput] = useState<string>('0')
   const [openingDateInput, setOpeningDateInput] = useState<string>(new Date().toISOString().slice(0, 10))
   const [settingsSubmitting, setSettingsSubmitting] = useState(false)
+
+  const [selectedPublicMode, setSelectedPublicMode] = useState<FinancePublicMode>('code')
+  const [isConfirmPublicModeOpen, setIsConfirmPublicModeOpen] = useState(false)
+  const [publicModeSubmitting, setPublicModeSubmitting] = useState(false)
+  const [isConfirmRegenCodeOpen, setIsConfirmRegenCodeOpen] = useState(false)
+  const [regenCodeSubmitting, setRegenCodeSubmitting] = useState(false)
+  const [copiedAccessCode, setCopiedAccessCode] = useState(false)
 
   // Modal State: Pratinjau / Upload Bukti Nota
   const [isProofModalOpen, setIsProofModalOpen] = useState(false)
@@ -117,6 +171,23 @@ export default function AdminFinancePage() {
   const [confirmUnpublishId, setConfirmUnpublishId] = useState<number | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
   const [actionLoading, setActionLoading] = useState(false)
+
+  const clearPendingProof = useCallback(() => {
+    setPendingProofFile(null)
+    setPendingProofError(null)
+    setPendingProofPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev)
+      return null
+    })
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (pendingProofPreview) {
+        URL.revokeObjectURL(pendingProofPreview)
+      }
+    }
+  }, [pendingProofPreview])
 
   // Load Data
   const loadData = useCallback(async () => {
@@ -143,6 +214,7 @@ export default function AdminFinancePage() {
       setSettings(setRes)
       setOpeningBalanceInput(String(setRes.opening_balance))
       setOpeningDateInput(setRes.opening_date)
+      setSelectedPublicMode(setRes.public_mode)
     } catch (err: unknown) {
       const msg = err instanceof ApiError ? err.message : 'Gagal memuat data keuangan.'
       showToast(msg, 'error')
@@ -167,6 +239,7 @@ export default function AdminFinancePage() {
   // Handler Buka Modal Tambah Transaksi
   const handleOpenAddTx = () => {
     setEditingTx(null)
+    clearPendingProof()
     setTxType('income')
     const defaultCat = categories.find((c) => c.type === 'income' && c.is_active)
     setTxCategoryId(defaultCat ? String(defaultCat.id) : '')
@@ -181,6 +254,7 @@ export default function AdminFinancePage() {
   // Handler Buka Modal Ubah Transaksi
   const handleOpenEditTx = (tx: FinanceTransactionData) => {
     setEditingTx(tx)
+    clearPendingProof()
     setTxType(tx.type)
     setTxCategoryId(String(tx.category_id))
     setTxAmount(String(tx.amount))
@@ -191,25 +265,54 @@ export default function AdminFinancePage() {
     setIsTxModalOpen(true)
   }
 
+  const handleSelectPendingProof = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    setPendingProofError(null)
+    if (!PROOF_ALLOWED_TYPES.includes(file.type)) {
+      setPendingProofError('Format nota harus JPG, PNG, atau WebP.')
+      return
+    }
+    if (file.size > PROOF_MAX_BYTES) {
+      setPendingProofError('Ukuran berkas nota maksimal 2 MB.')
+      return
+    }
+
+    const objectUrl = URL.createObjectURL(file)
+    setPendingProofFile(file)
+    setPendingProofPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev)
+      return objectUrl
+    })
+  }
+
   // Simpan Transaksi Baru / Ubah
-  const handleSaveTx = async (publishImmediately = false) => {
+  const validateTxForm = (): number | null => {
     const rawAmount = Number(txAmount.replace(/[^\d]/g, ''))
     if (!rawAmount || rawAmount <= 0) {
       showToast('Nominal transaksi harus lebih dari Rp 0.', 'error')
-      return
+      return null
     }
     if (rawAmount > 1000000000) {
       showToast('Nominal transaksi maksimal Rp 1.000.000.000 (1 milyar).', 'error')
-      return
+      return null
     }
     if (!txCategoryId) {
       showToast('Kategori transaksi wajib dipilih.', 'error')
-      return
+      return null
     }
     if (!txDescription.trim()) {
       showToast('Keterangan transaksi wajib diisi.', 'error')
-      return
+      return null
     }
+    return rawAmount
+  }
+
+  const executeSaveTx = async (publishImmediately = false) => {
+    const rawAmount = validateTxForm()
+    if (rawAmount === null) return
 
     try {
       setTxSubmitting(true)
@@ -225,7 +328,8 @@ export default function AdminFinancePage() {
         })
         showToast('Transaksi berhasil diperbarui.', 'success')
       } else {
-        await createAdminFinanceTransaction({
+        // Selalu simpan sebagai draft lebih dulu agar aman bila unggah nota gagal
+        const created = await createAdminFinanceTransaction({
           type: txType,
           category_id: Number(txCategoryId),
           amount: rawAmount,
@@ -233,14 +337,35 @@ export default function AdminFinancePage() {
           description: txDescription.trim(),
           counterparty: txCounterparty.trim() || null,
           counterparty_public: txCounterpartyPublic,
-          status: publishImmediately ? 'published' : 'draft',
+          status: 'draft',
         })
-        showToast(
-          publishImmediately ? 'Transaksi berhasil diterbitkan.' : 'Transaksi draft berhasil disimpan.',
-          'success',
-        )
+
+        if (pendingProofFile) {
+          try {
+            await uploadAdminFinanceProof(created.id, pendingProofFile)
+          } catch {
+            clearPendingProof()
+            setConfirmInstantPublishTx(false)
+            setIsTxModalOpen(false)
+            loadData()
+            showToast(
+              'Transaksi berhasil disimpan sebagai draf, tetapi unggah bukti nota gagal. Silakan unggah ulang nota melalui kolom Nota pada tabel.',
+              'error',
+            )
+            return
+          }
+        }
+
+        if (publishImmediately) {
+          await publishAdminFinanceTransaction(created.id)
+          showToast('Transaksi berhasil diterbitkan.', 'success')
+        } else {
+          showToast('Transaksi draf berhasil disimpan.', 'success')
+        }
       }
 
+      clearPendingProof()
+      setConfirmInstantPublishTx(false)
       setIsTxModalOpen(false)
       loadData()
     } catch (err: unknown) {
@@ -249,6 +374,15 @@ export default function AdminFinancePage() {
     } finally {
       setTxSubmitting(false)
     }
+  }
+
+  const handleSaveTx = async (publishImmediately = false) => {
+    if (validateTxForm() === null) return
+    if (publishImmediately && !editingTx) {
+      setConfirmInstantPublishTx(true)
+      return
+    }
+    await executeSaveTx(publishImmediately)
   }
 
   // Publish Transaksi
@@ -390,6 +524,52 @@ export default function AdminFinancePage() {
     }
   }
 
+  // Simpan Mode Tampilan Publik
+  const handleConfirmSavePublicMode = async () => {
+    try {
+      setPublicModeSubmitting(true)
+      const res = await updateAdminFinanceSettings({
+        public_mode: selectedPublicMode,
+      })
+      setSettings(res)
+      setSelectedPublicMode(res.public_mode)
+      setIsConfirmPublicModeOpen(false)
+      showToast('Pengaturan tampilan keuangan untuk warga berhasil diperbarui.', 'success')
+    } catch (err: unknown) {
+      const msg = err instanceof ApiError ? err.message : 'Gagal mengubah mode tampilan publik.'
+      showToast(msg, 'error')
+    } finally {
+      setPublicModeSubmitting(false)
+    }
+  }
+
+  // Buat Kode Akses Warga Baru
+  const handleConfirmRegenerateCode = async () => {
+    try {
+      setRegenCodeSubmitting(true)
+      const res = await regenerateAdminFinanceCode()
+      setSettings(res)
+      setIsConfirmRegenCodeOpen(false)
+      showToast(res.message || 'Kode akses baru berhasil dibuat.', 'success')
+    } catch (err: unknown) {
+      const msg = err instanceof ApiError ? err.message : 'Gagal membuat kode akses baru.'
+      showToast(msg, 'error')
+    } finally {
+      setRegenCodeSubmitting(false)
+    }
+  }
+
+  const handleCopyAccessCode = async () => {
+    if (!settings?.access_code) return
+    try {
+      await navigator.clipboard.writeText(settings.access_code)
+      setCopiedAccessCode(true)
+      window.setTimeout(() => setCopiedAccessCode(false), 2000)
+    } catch {
+      showToast('Gagal menyalin otomatis. Catat kode akses secara manual.', 'info')
+    }
+  }
+
   // Bukti Nota: Upload
   const handleUploadProof = async () => {
     if (!activeProofTx || !proofFile) return
@@ -506,8 +686,8 @@ export default function AdminFinancePage() {
               <span className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)] mt-1 block">
                 {formatRupiah(settings?.opening_balance ?? 0)}
               </span>
-              <span className="text-[11px] text-[var(--text-muted)] block mt-1">
-                Per {settings?.opening_date ? formatDate(settings.opening_date) : '-'}
+              <span className="text-[11px] text-[var(--text-muted)] block mt-1.5 leading-relaxed">
+                Uang kas pada awal pencatatan di situs ini ({settings?.opening_date ? formatDate(settings.opening_date) : '-'}).
               </span>
             </CardContent>
           </Card>
@@ -548,31 +728,211 @@ export default function AdminFinancePage() {
                 </CardContent>
               </Card>
 
-              {/* Saldo Kas Berjalan */}
+              {/* Saldo Saat Ini */}
                 <Card className="bg-[var(--bg-surface)] border-[var(--primary)]/40">
                   <CardContent className="p-4 sm:p-5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-[var(--accent)] uppercase tracking-wider">
-                        Saldo Kas Berjalan
+                        Saldo Saat Ini
                       </span>
                       <Wallet className="w-4 h-4 text-[var(--accent)]" />
                     </div>
                     <span className="text-xl sm:text-2xl font-black text-[var(--accent)] mt-1 block">
                       {formatRupiah((settings?.opening_balance ?? 0) + totalIncome - totalExpense)}
                     </span>
-                    <span className="text-[11px] text-[var(--text-muted)] block mt-1">
-                      Akumulasi tersaring
+                    <span className="text-[11px] text-[var(--text-muted)] block mt-1.5 leading-relaxed">
+                      Saldo awal ditambah semua pemasukan dikurangi semua pengeluaran yang sudah diterbitkan.
                     </span>
                   </CardContent>
                 </Card>
               </div>
 
+              {/* Pengaturan: Satu Blok Mode Tampilan Keuangan untuk Warga */}
+              <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
+                <CardHeader className="p-4 sm:p-5 pb-3 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <CardTitle className="text-base font-bold text-[var(--text-main)]">
+                      Tampilan Keuangan untuk Warga
+                    </CardTitle>
+                    <CardDescription className="text-xs text-[var(--text-muted)] mt-0.5">
+                      Pilih satu mode tampilan yang berlaku untuk seluruh halaman Keuangan dan blok Kas Terbuka di Beranda.
+                    </CardDescription>
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    disabled={!settings || selectedPublicMode === settings.public_mode || publicModeSubmitting}
+                    onClick={() => setIsConfirmPublicModeOpen(true)}
+                    className="min-h-[44px] shrink-0"
+                  >
+                    Simpan Pengaturan Tampilan
+                  </Button>
+                </CardHeader>
+
+                <CardContent className="p-4 sm:p-5 space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3" role="radiogroup" aria-label="Tampilan Keuangan untuk Warga">
+                    {/* Pilihan 1: Terbuka */}
+                    <label
+                      className={`p-3.5 rounded-[var(--radius-sm)] border cursor-pointer transition-colors flex items-start gap-3 ${
+                        selectedPublicMode === 'open'
+                          ? 'bg-[var(--warning-surface)] border-[var(--accent)] text-[var(--text-main)]'
+                          : 'bg-[var(--bg-base)] border-[var(--border-hairline)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="finance-public-mode"
+                        value="open"
+                        checked={selectedPublicMode === 'open'}
+                        onChange={() => setSelectedPublicMode('open')}
+                        className="mt-1 w-4 h-4 text-[var(--primary)] focus:ring-[var(--accent)] shrink-0"
+                      />
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-main)]">
+                          <Globe className="w-4 h-4 text-[var(--accent)] shrink-0" aria-hidden="true" />
+                          <span>Terbuka untuk umum</span>
+                        </div>
+                        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                          Semua warga dapat melihat ringkasan dan buku kas tanpa memasukkan kode.
+                        </p>
+                      </div>
+                    </label>
+
+                    {/* Pilihan 2: Dengan kode warga */}
+                    <label
+                      className={`p-3.5 rounded-[var(--radius-sm)] border cursor-pointer transition-colors flex items-start gap-3 ${
+                        selectedPublicMode === 'code'
+                          ? 'bg-[var(--warning-surface)] border-[var(--accent)] text-[var(--text-main)]'
+                          : 'bg-[var(--bg-base)] border-[var(--border-hairline)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="finance-public-mode"
+                        value="code"
+                        checked={selectedPublicMode === 'code'}
+                        onChange={() => setSelectedPublicMode('code')}
+                        className="mt-1 w-4 h-4 text-[var(--primary)] focus:ring-[var(--accent)] shrink-0"
+                      />
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-main)]">
+                          <Lock className="w-4 h-4 text-[var(--accent)] shrink-0" aria-hidden="true" />
+                          <span>Dengan kode warga</span>
+                        </div>
+                        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                          Warga perlu memasukkan kode akses sebelum dapat melihat data keuangan.
+                        </p>
+                      </div>
+                    </label>
+
+                    {/* Pilihan 3: Disembunyikan */}
+                    <label
+                      className={`p-3.5 rounded-[var(--radius-sm)] border cursor-pointer transition-colors flex items-start gap-3 ${
+                        selectedPublicMode === 'hidden'
+                          ? 'bg-[var(--warning-surface)] border-[var(--accent)] text-[var(--text-main)]'
+                          : 'bg-[var(--bg-base)] border-[var(--border-hairline)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="finance-public-mode"
+                        value="hidden"
+                        checked={selectedPublicMode === 'hidden'}
+                        onChange={() => setSelectedPublicMode('hidden')}
+                        className="mt-1 w-4 h-4 text-[var(--primary)] focus:ring-[var(--accent)] shrink-0"
+                      />
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-main)]">
+                          <EyeOff className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
+                          <span>Disembunyikan</span>
+                        </div>
+                        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                          Seluruh data keuangan tidak ditampilkan untuk umum dan tidak bisa dibuka dari publik.
+                        </p>
+                      </div>
+                    </label>
+                  </div>
+
+                  {/* Detail Kode Akses Warga (tampil saat mode terpilih adalah "Dengan kode warga") */}
+                  {selectedPublicMode === 'code' && (
+                    <div className="space-y-2">
+                      <div className="p-3.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <span className="text-xs font-medium text-[var(--text-muted)] block">
+                            Kode Akses Warga Saat Ini
+                          </span>
+                          <span className="font-mono text-lg font-bold tracking-widest text-[var(--accent)] block">
+                            {settings?.access_code || '--------'}
+                          </span>
+                          {settings?.access_code_created_at && (() => {
+                            const createdMs = Date.parse(settings.access_code_created_at)
+                            const daysAgo = Number.isNaN(createdMs)
+                              ? 0
+                              : Math.max(0, Math.floor((Date.now() - createdMs) / 86400000))
+                            return (
+                              <span className="text-xs text-[var(--text-muted)] block">
+                                Kode dibuat {daysAgo} hari lalu.
+                                {daysAgo > 30 && (
+                                  <span className="text-[var(--warning-text)] ml-1">
+                                    Disarankan membuat kode baru secara berkala.
+                                  </span>
+                                )}
+                              </span>
+                            )
+                          })()}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => void handleCopyAccessCode()}
+                            disabled={!settings?.access_code}
+                            className="min-h-[44px]"
+                          >
+                            {copiedAccessCode ? (
+                              <>
+                                <Check className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                                Tersalin
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                                Salin
+                              </>
+                            )}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setIsConfirmRegenCodeOpen(true)}
+                            disabled={regenCodeSubmitting}
+                            className="min-h-[44px]"
+                          >
+                            <RefreshCw className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                            Buat kode baru
+                          </Button>
+                        </div>
+                      </div>
+
+                      <p className="text-xs text-[var(--text-muted)]">
+                        Membuat kode baru membuat seluruh perangkat lama terkunci kembali hingga memasukkan kode baru.
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
               {/* Filter dan Pencarian */}
                 <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
                   <CardContent className="p-4 sm:p-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                       {/* Cari */}
-                      <div className="relative">
+                      <div className="relative sm:col-span-2 lg:col-span-2">
                         <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
                         <input
                           type="text"
@@ -583,19 +943,48 @@ export default function AdminFinancePage() {
                         />
                       </div>
 
+                      {/* Tahun Dinamis (2020..tahun berjalan + 10) */}
+                      <div>
+                        <Select
+                          aria-label="Filter tahun transaksi"
+                          value={filterYearPart}
+                          onChange={(e) => {
+                            const nextYear = e.target.value
+                            setFilterYearPart(nextYear)
+                            if (!nextYear) setFilterMonthPart('')
+                            setCurrentPage(1)
+                          }}
+                          options={[
+                            { value: '', label: 'Semua Tahun' },
+                            ...adminYearOptions.map((y) => ({
+                              value: String(y),
+                              label: `Tahun ${y}`,
+                            })),
+                          ]}
+                        />
+                      </div>
+
                       {/* Bulan */}
                       <div>
-                        <Input
-                          type="month"
-                          value={filterMonth}
-                          onChange={(e) => { setFilterMonth(e.target.value); setCurrentPage(1); }}
-                          className="min-h-[44px]"
+                        <Select
+                          aria-label="Filter bulan transaksi"
+                          value={filterMonthPart}
+                          disabled={!filterYearPart}
+                          onChange={(e) => { setFilterMonthPart(e.target.value); setCurrentPage(1); }}
+                          options={[
+                            { value: '', label: 'Semua Bulan' },
+                            ...MONTH_FULL_NAMES.map((name, idx) => ({
+                              value: String(idx + 1).padStart(2, '0'),
+                              label: name,
+                            })),
+                          ]}
                         />
                       </div>
 
                       {/* Jenis */}
                       <div>
                         <Select
+                          aria-label="Filter jenis transaksi"
                           value={filterType}
                           onChange={(e) => { setFilterType(e.target.value); setCurrentPage(1); }}
                           options={[
@@ -609,6 +998,7 @@ export default function AdminFinancePage() {
                       {/* Kategori */}
                       <div>
                         <Select
+                          aria-label="Filter kategori transaksi"
                           value={filterCategory}
                           onChange={(e) => { setFilterCategory(e.target.value); setCurrentPage(1); }}
                           options={[
@@ -622,16 +1012,19 @@ export default function AdminFinancePage() {
                       </div>
 
                       {/* Status */}
-                      <div>
-                        <Select
-                          value={filterStatus}
-                          onChange={(e) => { setFilterStatus(e.target.value); setCurrentPage(1); }}
-                          options={[
-                            { value: '', label: 'Semua Status' },
-                            { value: 'draft', label: 'Draft' },
-                            { value: 'published', label: 'Terbit' },
-                          ]}
-                        />
+                      <div className="sm:col-span-2 lg:col-span-6">
+                        <div className="max-w-xs">
+                          <Select
+                            aria-label="Filter status transaksi"
+                            value={filterStatus}
+                            onChange={(e) => { setFilterStatus(e.target.value); setCurrentPage(1); }}
+                            options={[
+                              { value: '', label: 'Semua Status' },
+                              { value: 'draft', label: 'Draft' },
+                              { value: 'published', label: 'Terbit' },
+                            ]}
+                          />
+                        </div>
                       </div>
                     </div>
                   </CardContent>
@@ -850,7 +1243,10 @@ export default function AdminFinancePage() {
                       {/* Modal 1: Tambah / Ubah Transaksi */}
                       <Modal
                         isOpen={isTxModalOpen}
-                        onClose={() => setIsTxModalOpen(false)}
+                        onClose={() => {
+                          clearPendingProof()
+                          setIsTxModalOpen(false)
+                        }}
                         title={editingTx ? 'Ubah Transaksi' : 'Catat Transaksi Kas Baru'}
                         size="lg"
                       >
@@ -969,12 +1365,95 @@ export default function AdminFinancePage() {
                           />
                         </FormField>
 
+                        {/* Nota saat Tambah Transaksi (Opsional; disarankan untuk pengeluaran) */}
+                        {!editingTx && (
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <label htmlFor="tx-pending-proof" className="block text-sm font-medium text-[var(--text-main)]">
+                                Bukti Nota / Kwitansi (Opsional)
+                              </label>
+                              {txType === 'expense' && (
+                                <span className="text-xs font-medium text-[var(--warning-text)]">
+                                  Disarankan melampirkan nota untuk pengeluaran
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="p-3.5 rounded-xl bg-[var(--bg-base)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center gap-3">
+                              {pendingProofPreview && (
+                                <div className="w-16 h-16 rounded-lg overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-elevated)] shrink-0 flex items-center justify-center">
+                                  <img
+                                    src={pendingProofPreview}
+                                    alt="Pratinjau bukti nota"
+                                    className="w-full h-full object-cover"
+                                  />
+                                </div>
+                              )}
+
+                              <div className="flex-1 min-w-0 space-y-2">
+                                {pendingProofFile ? (
+                                  <div className="flex items-center justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-semibold text-[var(--text-main)] truncate">
+                                        {pendingProofFile.name}
+                                      </p>
+                                      <p className="text-[11px] text-[var(--text-muted)]">
+                                        {(pendingProofFile.size / 1024).toFixed(0)} KB
+                                      </p>
+                                    </div>
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={clearPendingProof}
+                                      className="text-[var(--danger-text)] min-h-[44px] shrink-0"
+                                      aria-label="Hapus berkas nota terpilih"
+                                    >
+                                      <X className="w-4 h-4 mr-1" aria-hidden="true" />
+                                      Hapus
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <div className="flex flex-wrap items-center gap-3">
+                                    <label
+                                      htmlFor="tx-pending-proof"
+                                      className="inline-flex items-center gap-2 px-3 py-2 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-main)] hover:border-[var(--accent)] cursor-pointer min-h-[44px]"
+                                    >
+                                      <Upload className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+                                      <span>Pilih Berkas Nota</span>
+                                    </label>
+                                    <input
+                                      id="tx-pending-proof"
+                                      type="file"
+                                      accept="image/jpeg,image/png,image/webp"
+                                      onChange={handleSelectPendingProof}
+                                      className="sr-only"
+                                    />
+                                    <span className="text-[11px] text-[var(--text-muted)]">
+                                      Format JPG, PNG, atau WebP (maks 2 MB).
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            {pendingProofError && (
+                              <p className="text-xs text-[var(--danger-text)]" role="alert">
+                                {pendingProofError}
+                              </p>
+                            )}
+                          </div>
+                        )}
+
                         {/* Tombol Simpan */}
                           <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-[var(--border-hairline)]">
                             <Button
                               variant="secondary"
                               size="sm"
-                              onClick={() => setIsTxModalOpen(false)}
+                              onClick={() => {
+                                clearPendingProof()
+                                setIsTxModalOpen(false)
+                              }}
                               disabled={txSubmitting}
                               className="min-h-[44px]"
                             >
@@ -1233,26 +1712,80 @@ export default function AdminFinancePage() {
                             </div>
                           )}
                         </Modal>
+          {/* Dialog Konfirmasi Simpan Mode Tampilan Publik */}
+                      <ConfirmDialog
+                        isOpen={isConfirmPublicModeOpen}
+                        onClose={() => {
+                          if (!publicModeSubmitting) setIsConfirmPublicModeOpen(false)
+                        }}
+                        onConfirm={() => void handleConfirmSavePublicMode()}
+                        title="Ubah Tampilan Keuangan untuk Warga?"
+                        description={
+                          selectedPublicMode === 'open'
+                            ? 'Seluruh ringkasan dan buku kas akan terlihat oleh semua warga tanpa memerlukan kode akses.'
+                            : selectedPublicMode === 'code'
+                              ? 'Laporan keuangan hanya dapat dibuka warga yang memasukkan kode akses warga.'
+                              : 'Seluruh laporan keuangan akan disembunyikan dari warga hingga mode diubah kembali.'
+                        }
+                        confirmLabel={publicModeSubmitting ? 'Menyimpan...' : 'Ya, Simpan Tampilan'}
+                        variant={selectedPublicMode === 'hidden' ? 'danger' : 'primary'}
+                        isLoading={publicModeSubmitting}
+                      />
+
+          {/* Dialog Konfirmasi Buat Kode Akses Baru */}
+                      <ConfirmDialog
+                        isOpen={isConfirmRegenCodeOpen}
+                        onClose={() => {
+                          if (!regenCodeSubmitting) setIsConfirmRegenCodeOpen(false)
+                        }}
+                        onConfirm={() => void handleConfirmRegenerateCode()}
+                        title="Buat Kode Akses Warga Baru?"
+                        description="Warga harus memasukkan kode baru untuk dapat melihat laporan keuangan kembali. Semua perangkat dengan kode lama akan langsung terkunci."
+                        confirmLabel={regenCodeSubmitting ? 'Membuat Kode...' : 'Ya, Buat Kode Baru'}
+                        variant="danger"
+                        isLoading={regenCodeSubmitting}
+                      />
+
+          {/* Dialog Konfirmasi Terbitkan Langsung Saat Tambah Transaksi */}
+                      <ConfirmDialog
+                        isOpen={confirmInstantPublishTx}
+                        onClose={() => {
+                          if (!txSubmitting) setConfirmInstantPublishTx(false)
+                        }}
+                        onConfirm={() => void executeSaveTx(true)}
+                        title="Terbitkan Transaksi Kas Sekarang?"
+                        description={`Transaksi "${txDescription.trim() || 'baru'}" akan langsung diterbitkan, akan terlihat oleh semua warga di buku kas publik, dan mempengaruhi saldo publik.`}
+                        confirmLabel={txSubmitting ? 'Menerbitkan...' : 'Ya, Terbitkan'}
+                        variant="primary"
+                        isLoading={txSubmitting}
+                      />
+
           {/* Dialog Konfirmasi Terbitkan Transaksi */}
                       <ConfirmDialog
                         isOpen={confirmPublishId !== null}
-                        onClose={() => setConfirmPublishId(null)}
+                        onClose={() => {
+                          if (!actionLoading) setConfirmPublishId(null)
+                        }}
                         onConfirm={handleConfirmPublish}
                         title="Terbitkan Transaksi Kas"
-                        description="Apakah Anda yakin ingin menerbitkan transaksi ini? Transaksi yang terbit akan tampil di buku kas transparansi warga dan mempengaruhi saldo publik."
+                        description="Apakah Anda yakin ingin menerbitkan transaksi ini? Transaksi yang terbit akan terlihat oleh semua warga di buku kas publik dan mempengaruhi saldo publik."
                         confirmLabel={actionLoading ? 'Menerbitkan...' : 'Ya, Terbitkan'}
                         variant="primary"
+                        isLoading={actionLoading}
                       />
 
                       {/* Dialog Konfirmasi Tarik Kembali ke Draf */}
                       <ConfirmDialog
                         isOpen={confirmUnpublishId !== null}
-                        onClose={() => setConfirmUnpublishId(null)}
+                        onClose={() => {
+                          if (!actionLoading) setConfirmUnpublishId(null)
+                        }}
                         onConfirm={handleConfirmUnpublish}
                         title="Tarik Kembali ke Draf"
-                        description="Apakah Anda yakin ingin menarik kembali transaksi ini ke status draf? Transaksi berstatus draf tidak akan tampil di buku kas publik maupun mempengaruhi saldo publik warga."
+                        description="Apakah Anda yakin ingin menarik kembali transaksi ini ke status draf? Transaksi ini akan disembunyikan dari warga dan tidak lagi mempengaruhi saldo publik."
                         confirmLabel={actionLoading ? 'Menarik...' : 'Ya, Tarik ke Draf'}
-                        variant="primary"
+                        variant="danger"
+                        isLoading={actionLoading}
                       />
 
                       {/* Dialog Konfirmasi Hapus Transaksi */}

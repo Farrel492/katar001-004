@@ -25,9 +25,16 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $tooMany = function (Request $request, array $headers) {
-            return response()->json([
+            $response = response()->json([
                 'message' => 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.',
             ], 429, $headers);
+
+            if ($request->is('api/public/finance*')) {
+                $response->headers->set('Cache-Control', 'private, no-store', true);
+                $response->headers->set('Vary', 'Cookie', true);
+            }
+
+            return $response;
         };
 
         // Login: 5/menit per username+IP, dan 20/menit per IP.
@@ -65,6 +72,13 @@ class AppServiceProvider extends ServiceProvider
         // Pelacakan aspirasi publik: 20/menit per IP
         RateLimiter::for('public-aspiration-track', function (Request $request) use ($tooMany) {
             return Limit::perMinute(20)
+                ->by($request->ip())
+                ->response($tooMany);
+        });
+
+        // Pembukaan kunci laporan keuangan publik: 5/menit per IP
+        RateLimiter::for('public-finance-unlock', function (Request $request) use ($tooMany) {
+            return Limit::perMinute(5)
                 ->by($request->ip())
                 ->response($tooMany);
         });

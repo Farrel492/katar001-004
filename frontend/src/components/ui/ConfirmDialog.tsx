@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef } from 'react'
 import { AlertTriangle, Info } from 'lucide-react'
 import { Modal } from './Modal'
 import { Button } from './Button'
@@ -28,8 +28,17 @@ export function ConfirmDialog({
   isLoading = false,
   errorMessage = null,
 }: ConfirmDialogProps) {
+  const cancelButtonRef = useRef<HTMLButtonElement>(null)
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm" closeOnOverlayClick={!isLoading}>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={title}
+      size="sm"
+      closeOnOverlayClick={!isLoading}
+      initialFocusRef={cancelButtonRef}
+    >
       <div className="space-y-4">
         <div className="flex items-start gap-3">
           <div
@@ -58,20 +67,26 @@ export function ConfirmDialog({
           </div>
         )}
 
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-[var(--border-hairline)]">
-            <Button type="button" variant="ghost" onClick={onClose} disabled={isLoading}>
-              {cancelLabel}
-            </Button>
-            <Button
-              type="button"
-              variant={variant === 'danger' ? 'danger' : 'primary'}
-              onClick={onConfirm}
-              isLoading={isLoading}
-            >
-              {confirmLabel}
-            </Button>
-          </div>
+        <div className="flex items-center justify-end gap-3 pt-2 border-t border-[var(--border-hairline)]">
+          <Button
+            ref={cancelButtonRef}
+            type="button"
+            variant="ghost"
+            onClick={onClose}
+            disabled={isLoading}
+          >
+            {cancelLabel}
+          </Button>
+          <Button
+            type="button"
+            variant={variant === 'danger' ? 'danger' : 'primary'}
+            onClick={onConfirm}
+            isLoading={isLoading}
+          >
+            {confirmLabel}
+          </Button>
         </div>
+      </div>
     </Modal >
   )
 }

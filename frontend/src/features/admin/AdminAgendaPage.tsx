@@ -74,6 +74,8 @@ export default function AdminAgendaPage() {
     location: '',
     status: 'draft' as 'draft' | 'published',
   })
+  const [pendingCoverFile, setPendingCoverFile] = useState<File | null>(null)
+  const [pendingCoverPreview, setPendingCoverPreview] = useState<string | null>(null)
   const [isSavingEvent, setIsSavingEvent] = useState(false)
   const [eventFormErrors, setEventFormErrors] = useState<Record<string, string>>({})
   const [isEventDirty, setIsEventDirty] = useState(false)
@@ -81,6 +83,25 @@ export default function AdminAgendaPage() {
 
   // Dialog Konfirmasi Event
   const [confirmDeleteEvent, setConfirmDeleteEvent] = useState<EventData | null>(null)
+  const [confirmPublishEvent, setConfirmPublishEvent] = useState<EventData | null>(null)
+  const [isConfirmModalPublishOpen, setIsConfirmModalPublishOpen] = useState(false)
+  const [isTogglingPublish, setIsTogglingPublish] = useState(false)
+
+  const clearPendingCover = useCallback(() => {
+    setPendingCoverFile(null)
+    setPendingCoverPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev)
+      return null
+    })
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (pendingCoverPreview) {
+        URL.revokeObjectURL(pendingCoverPreview)
+      }
+    }
+  }, [pendingCoverPreview])
 
   const fetchEvents = useCallback(async () => {
     setIsLoadingEvents(true)
@@ -105,6 +126,7 @@ export default function AdminAgendaPage() {
 
   const openCreateEventModal = () => {
     setEditingEvent(null)
+    clearPendingCover()
     setEventFormData({
       title: '',
       summary: '',
@@ -122,6 +144,7 @@ export default function AdminAgendaPage() {
 
   const openEditEventModal = (event: EventData) => {
     setEditingEvent(event)
+    clearPendingCover()
     const formatForInput = (iso: string | null) => {
       if (!iso) return ''
       const d = new Date(iso)
@@ -145,6 +168,67 @@ export default function AdminAgendaPage() {
     setIsEventModalOpen(true)
   }
 
+  const executeSaveEvent = async () => {
+    setIsSavingEvent(true)
+    try {
+      const basePayload = {
+        title: eventFormData.title.trim(),
+        summary: eventFormData.summary.trim(),
+        description: eventFormData.description.trim(),
+        category: eventFormData.category,
+        starts_at: new Date(eventFormData.starts_at).toISOString(),
+        ends_at: eventFormData.ends_at ? new Date(eventFormData.ends_at).toISOString() : null,
+        location: eventFormData.location.trim() || null,
+      }
+
+      if (editingEvent) {
+        await updateAdminEvent(editingEvent.id, {
+          ...basePayload,
+          status: eventFormData.status,
+        })
+        showToast('Agenda berhasil diperbarui.', 'success')
+      } else {
+        // Selalu simpan sebagai draft lebih dulu agar aman bila unggah sampul gagal
+        const created = await createAdminEvent({
+          ...basePayload,
+          status: 'draft',
+        })
+
+        if (pendingCoverFile) {
+          try {
+            await uploadEventCover(created.data.id, pendingCoverFile)
+          } catch {
+            clearPendingCover()
+            setIsEventDirty(false)
+            setIsEventModalOpen(false)
+            setIsConfirmModalPublishOpen(false)
+            fetchEvents()
+            showToast('Agenda tersimpan, sampul gagal diunggah, coba lagi dari Ubah', 'error')
+            return
+          }
+        }
+
+        if (eventFormData.status === 'published') {
+          await publishAdminEvent(created.data.id)
+          showToast('Agenda berhasil dibuat dan diterbitkan.', 'success')
+        } else {
+          showToast('Agenda berhasil dibuat sebagai draf.', 'success')
+        }
+      }
+
+      clearPendingCover()
+      setIsEventDirty(false)
+      setIsEventModalOpen(false)
+      setIsConfirmModalPublishOpen(false)
+      fetchEvents()
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Gagal menyimpan agenda.'
+      showToast(msg, 'error')
+    } finally {
+      setIsSavingEvent(false)
+    }
+  }
+
   const handleSaveEvent = async (e: React.FormEvent) => {
     e.preventDefault()
     setEventFormErrors({})
@@ -158,36 +242,16 @@ export default function AdminAgendaPage() {
       return
     }
 
-    setIsSavingEvent(true)
-    try {
-      const payload = {
-        title: eventFormData.title.trim(),
-        summary: eventFormData.summary.trim(),
-        description: eventFormData.description.trim(),
-        category: eventFormData.category,
-        starts_at: new Date(eventFormData.starts_at).toISOString(),
-        ends_at: eventFormData.ends_at ? new Date(eventFormData.ends_at).toISOString() : null,
-        location: eventFormData.location.trim() || null,
-        status: eventFormData.status,
-      }
+    const needsPublishConfirm =
+      (!editingEvent && eventFormData.status === 'published') ||
+      (editingEvent && editingEvent.status !== eventFormData.status)
 
-      if (editingEvent) {
-        await updateAdminEvent(editingEvent.id, payload)
-        showToast('Agenda berhasil diperbarui.', 'success')
-      } else {
-        await createAdminEvent(payload)
-        showToast('Agenda berhasil dibuat.', 'success')
-      }
-
-      setIsEventDirty(false)
-      setIsEventModalOpen(false)
-      fetchEvents()
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Gagal menyimpan agenda.'
-      showToast(msg, 'error')
-    } finally {
-      setIsSavingEvent(false)
+    if (needsPublishConfirm) {
+      setIsConfirmModalPublishOpen(true)
+      return
     }
+
+    await executeSaveEvent()
   }
 
   const handleDeleteEvent = async () => {
@@ -202,18 +266,23 @@ export default function AdminAgendaPage() {
     }
   }
 
-  const handleTogglePublishEvent = async (event: EventData) => {
+  const handleConfirmTogglePublishEvent = async () => {
+    if (!confirmPublishEvent) return
+    setIsTogglingPublish(true)
     try {
-      if (event.status === 'published') {
-        await unpublishAdminEvent(event.id)
-        showToast(`Publikasi "${event.title}" dibatalkan.`, 'info')
+      if (confirmPublishEvent.status === 'published') {
+        await unpublishAdminEvent(confirmPublishEvent.id)
+        showToast(`Publikasi "${confirmPublishEvent.title}" dibatalkan.`, 'info')
       } else {
-        await publishAdminEvent(event.id)
-        showToast(`Agenda "${event.title}" berhasil diterbitkan.`, 'success')
+        await publishAdminEvent(confirmPublishEvent.id)
+        showToast(`Agenda "${confirmPublishEvent.title}" berhasil diterbitkan.`, 'success')
       }
+      setConfirmPublishEvent(null)
       fetchEvents()
     } catch {
       showToast('Gagal mengubah status publikasi agenda.', 'error')
+    } finally {
+      setIsTogglingPublish(false)
     }
   }
 
@@ -348,7 +417,7 @@ export default function AdminAgendaPage() {
                               <Button
                                 variant={event.status === 'published' ? 'secondary' : 'primary'}
                                 size="sm"
-                                onClick={() => handleTogglePublishEvent(event)}
+                                onClick={() => setConfirmPublishEvent(event)}
                                 className="text-xs"
                               >
                                 {event.status === 'published' ? 'Batal Terbit' : 'Terbitkan'}
@@ -407,7 +476,10 @@ export default function AdminAgendaPage() {
                         {/* Modal Form Tambah / Ubah Event */}
                         <Modal
                           isOpen={isEventModalOpen}
-                          onClose={() => setIsEventModalOpen(false)}
+                          onClose={() => {
+                            clearPendingCover()
+                            setIsEventModalOpen(false)
+                          }}
                           title={editingEvent ? 'Ubah Agenda Kegiatan' : 'Tambah Agenda Kegiatan Baru'}
                           size="lg"
                         >
@@ -518,11 +590,11 @@ export default function AdminAgendaPage() {
                               />
                             </FormField>
 
-                            {editingEvent && (
+                            {editingEvent ? (
                               <ImageUploadField
                                 label="Foto Sampul Acara (JPG/PNG/WebP, maks 2 MB)"
                                 currentUrl={editingEvent.cover_url}
-                                aspect="wide"
+                                aspect="16:9"
                                 onUpload={async (file) => {
                                   await uploadEventCover(editingEvent.id, file)
                                   showToast('Foto sampul berhasil diperbarui.', 'success')
@@ -534,10 +606,40 @@ export default function AdminAgendaPage() {
                                   fetchEvents()
                                 }}
                               />
+                            ) : (
+                              <ImageUploadField
+                                label="Foto Sampul Acara (JPG/PNG/WebP, maks 2 MB)"
+                                currentUrl={pendingCoverPreview}
+                                aspect="16:9"
+                                helperText="Opsional. Sampul diunggah setelah agenda tersimpan."
+                                onUpload={async (file) => {
+                                  const objectUrl = URL.createObjectURL(file)
+                                  setPendingCoverFile(file)
+                                  setPendingCoverPreview((prev) => {
+                                    if (prev) URL.revokeObjectURL(prev)
+                                    return objectUrl
+                                  })
+                                  setIsEventDirty(true)
+                                }}
+                                onDelete={
+                                  pendingCoverPreview
+                                    ? async () => {
+                                        clearPendingCover()
+                                      }
+                                    : undefined
+                                }
+                              />
                             )}
 
                               <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border-hairline)]">
-                                <Button type="button" variant="secondary" onClick={() => setIsEventModalOpen(false)}>
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  onClick={() => {
+                                    clearPendingCover()
+                                    setIsEventModalOpen(false)
+                                  }}
+                                >
                                   Batal
                                 </Button>
                                 <Button type="submit" disabled={isSavingEvent}>
@@ -557,6 +659,42 @@ export default function AdminAgendaPage() {
                           variant="danger"
                           onConfirm={handleDeleteEvent}
                           onClose={() => setConfirmDeleteEvent(null)}
+                        />
+
+                        {/* Dialog Konfirmasi Terbitkan / Batal Terbit Event */}
+                        <ConfirmDialog
+                          isOpen={!!confirmPublishEvent}
+                          title={confirmPublishEvent?.status === 'published' ? 'Batalkan Publikasi Agenda?' : 'Terbitkan Agenda Kegiatan?'}
+                          description={
+                            confirmPublishEvent?.status === 'published'
+                              ? `Agenda "${confirmPublishEvent?.title}" akan disembunyikan dari warga dan kembali berstatus draf.`
+                              : `Agenda "${confirmPublishEvent?.title}" akan terlihat oleh semua warga di halaman publik.`
+                          }
+                          confirmLabel={confirmPublishEvent?.status === 'published' ? 'Ya, Batal Terbit' : 'Ya, Terbitkan'}
+                          variant={confirmPublishEvent?.status === 'published' ? 'danger' : 'primary'}
+                          isLoading={isTogglingPublish}
+                          onConfirm={handleConfirmTogglePublishEvent}
+                          onClose={() => {
+                            if (!isTogglingPublish) setConfirmPublishEvent(null)
+                          }}
+                        />
+
+                        {/* Dialog Konfirmasi Perubahan Status Publikasi dari Form */}
+                        <ConfirmDialog
+                          isOpen={isConfirmModalPublishOpen}
+                          title={eventFormData.status === 'published' ? 'Terbitkan Agenda Kegiatan?' : 'Simpan sebagai Draf (Sembunyikan)?'}
+                          description={
+                            eventFormData.status === 'published'
+                              ? `Agenda "${eventFormData.title.trim() || 'ini'}" akan terlihat oleh semua warga di halaman publik.`
+                              : `Agenda "${eventFormData.title.trim() || 'ini'}" akan disembunyikan dari warga.`
+                          }
+                          confirmLabel={eventFormData.status === 'published' ? 'Ya, Terbitkan' : 'Ya, Sembunyikan'}
+                          variant={eventFormData.status === 'published' ? 'primary' : 'danger'}
+                          isLoading={isSavingEvent}
+                          onConfirm={executeSaveEvent}
+                          onClose={() => {
+                            if (!isSavingEvent) setIsConfirmModalPublishOpen(false)
+                          }}
                         />
                       </div >
                       )

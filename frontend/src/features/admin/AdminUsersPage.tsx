@@ -11,6 +11,10 @@ import {
   Loader2,
   ShieldCheck,
   Shield,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import {
   Button,
@@ -89,10 +93,14 @@ export default function AdminUsersPage() {
   const [editValidationErrors, setEditValidationErrors] = useState<Record<string, string[]>>({});
   const [isSubmittingEdit, setIsSubmittingEdit] = useState(false);
 
-  // Dialog Konfirmasi Reset Sandi
+  // Modal Reset Sandi (Otomatis / Kustom)
   const [resetTargetUser, setResetTargetUser] = useState<ManagedUser | null>(null);
+  const [resetMode, setResetMode] = useState<'auto' | 'custom'>('auto');
+  const [resetCustomPassword, setResetCustomPassword] = useState('');
+  const [showResetPassword, setShowResetPassword] = useState(false);
   const [isSubmittingReset, setIsSubmittingReset] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+  const [resetValidationErrors, setResetValidationErrors] = useState<Record<string, string[]>>({});
 
   // Dialog Konfirmasi Hapus
   const [deleteTargetUser, setDeleteTargetUser] = useState<ManagedUser | null>(null);
@@ -250,29 +258,73 @@ export default function AdminUsersPage() {
   // Handler Reset Sandi
   const handleOpenReset = (user: ManagedUser) => {
     setResetTargetUser(user);
+    setResetMode('auto');
+    setResetCustomPassword('');
+    setShowResetPassword(false);
     setResetError(null);
+    setResetValidationErrors({});
   };
 
   const handleCloseReset = () => {
     if (isSubmittingReset) return;
     setResetTargetUser(null);
+    setResetCustomPassword('');
+    setShowResetPassword(false);
+    setResetError(null);
+    setResetValidationErrors({});
   };
 
-  const handleConfirmReset = async () => {
+  const handleConfirmReset = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (!resetTargetUser) return;
+
+    if (resetMode === 'custom') {
+      const errs: string[] = [];
+      if (resetCustomPassword.length < 12) {
+        errs.push('Kata sandi minimal 12 karakter.');
+      }
+      if (
+        resetTargetUser.username &&
+        resetCustomPassword.toLowerCase().includes(resetTargetUser.username.toLowerCase())
+      ) {
+        errs.push('Kata sandi tidak boleh mengandung username pengguna.');
+      }
+      if (errs.length > 0) {
+        setResetValidationErrors({ password: errs });
+        return;
+      }
+    }
+
     setIsSubmittingReset(true);
     setResetError(null);
+    setResetValidationErrors({});
 
     try {
-      const res = await resetUserPassword(resetTargetUser.id);
+      const res = await resetUserPassword(
+        resetTargetUser.id,
+        resetMode === 'custom' ? { password: resetCustomPassword } : undefined,
+      );
+      const targetName = resetTargetUser.name;
       setResetTargetUser(null);
-      setTempPassword(res.temporary_password);
-      setTempPasswordOwner(resetTargetUser.name);
-      setIsCopied(false);
-      showToast(`Kata sandi untuk ${resetTargetUser.name} berhasil diatur ulang.`);
+      setResetCustomPassword('');
+      setShowResetPassword(false);
+
+      if (res.temporary_password) {
+        setTempPassword(res.temporary_password);
+        setTempPasswordOwner(targetName);
+        setIsCopied(false);
+      }
+
+      showToast(res.message || `Kata sandi untuk ${targetName} berhasil diatur ulang.`);
       await loadData();
     } catch (err: unknown) {
-      if (err instanceof ApiError) {
+      if (err instanceof ApiError && err.status === 422) {
+        const payload = err.data as { message?: string; errors?: Record<string, string[]> } | null;
+        if (payload?.errors) {
+          setResetValidationErrors(payload.errors);
+        }
+        setResetError(payload?.message || 'Validasi kata sandi gagal.');
+      } else if (err instanceof ApiError) {
         setResetError(err.message);
       } else {
         setResetError('Gagal mereset kata sandi akun.');
@@ -882,28 +934,199 @@ export default function AdminUsersPage() {
       </Modal>
 
       {/* ======================================================== */}
-      {/* 4. Dialog Konfirmasi Reset Sandi                         */}
+      {/* 4. Modal Reset Sandi (Otomatis / Tentukan Sendiri)        */}
       {/* ======================================================== */}
-      <ConfirmDialog
+      <Modal
         isOpen={Boolean(resetTargetUser)}
         onClose={handleCloseReset}
-        onConfirm={handleConfirmReset}
-        title="Reset Kata Sandi Pengurus?"
-        variant="primary"
-        confirmLabel="Ya, Reset Kata Sandi"
-        cancelLabel="Batal"
-        isLoading={isSubmittingReset}
-        errorMessage={resetError}
-        description={
-          resetTargetUser ? (
-            <span>
-              Kata sandi baru sementara akan dibuat untuk akun{' '}
-              <strong className="text-[var(--text-main)]">@{resetTargetUser.username}</strong> ({resetTargetUser.name}).
-              Semua sesi aktif akun tersebut akan segera dikeluarkan demi keamanan.
-            </span>
-          ) : null
-        }
-      />
+        title="Reset Kata Sandi Pengurus"
+        size="md"
+        closeOnOverlayClick={!isSubmittingReset}
+      >
+        {resetTargetUser && (
+          <form onSubmit={handleConfirmReset} className="space-y-4">
+            <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+              Pilih cara pengaturan ulang kata sandi untuk{' '}
+              <strong className="text-[var(--text-main)]">@{resetTargetUser.username}</strong>{' '}
+              ({resetTargetUser.name}). Semua sesi aktif akun ini akan dicabut dan pengguna wajib
+              mengganti kata sandinya saat login berikutnya.
+            </p>
+
+            {resetError && (
+              <div
+                className="p-3.5 rounded-xl bg-[var(--danger-surface)] border border-[var(--danger-border)] text-[var(--danger-text)] text-xs flex items-start gap-2.5"
+                role="alert"
+              >
+                <AlertTriangle className="w-4 h-4 text-[var(--danger)] shrink-0 mt-0.5" aria-hidden="true" />
+                <div>{resetError}</div>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <span className="block text-sm font-medium text-[var(--text-main)]">
+                Metode Reset Sandi
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label
+                  className={cn(
+                    'flex items-start gap-2.5 p-3 rounded-[var(--radius-sm)] border cursor-pointer transition-colors min-h-[44px]',
+                    resetMode === 'auto'
+                      ? 'bg-[var(--warning-surface)] border-[var(--accent)] text-[var(--text-main)]'
+                      : 'bg-[var(--bg-elevated)] border-[var(--border-hairline)] text-[var(--text-muted)]',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="reset-mode"
+                    checked={resetMode === 'auto'}
+                    onChange={() => {
+                      setResetMode('auto');
+                      setResetValidationErrors({});
+                      setResetError(null);
+                    }}
+                    className="mt-0.5 w-4 h-4 text-[var(--primary)] focus:ring-[var(--accent)]"
+                  />
+                  <span className="text-xs leading-relaxed">
+                    <strong className="block text-sm font-semibold text-[var(--text-main)]">
+                      Buat otomatis
+                    </strong>
+                    Sistem membuat sandi acak dan menampilkannya sekali.
+                  </span>
+                </label>
+
+                <label
+                  className={cn(
+                    'flex items-start gap-2.5 p-3 rounded-[var(--radius-sm)] border cursor-pointer transition-colors min-h-[44px]',
+                    resetMode === 'custom'
+                      ? 'bg-[var(--warning-surface)] border-[var(--accent)] text-[var(--text-main)]'
+                      : 'bg-[var(--bg-elevated)] border-[var(--border-hairline)] text-[var(--text-muted)]',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="reset-mode"
+                    checked={resetMode === 'custom'}
+                    onChange={() => {
+                      setResetMode('custom');
+                      setResetValidationErrors({});
+                      setResetError(null);
+                    }}
+                    className="mt-0.5 w-4 h-4 text-[var(--primary)] focus:ring-[var(--accent)]"
+                  />
+                  <span className="text-xs leading-relaxed">
+                    <strong className="block text-sm font-semibold text-[var(--text-main)]">
+                      Tentukan sendiri
+                    </strong>
+                    Masukkan sandi sementara pilihan Anda.
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            {resetMode === 'custom' && (
+              <div className="space-y-3 pt-1">
+                <div>
+                  <label
+                    htmlFor="reset-custom-password"
+                    className="block text-sm font-medium text-[var(--text-main)] mb-1.5"
+                  >
+                    Kata Sandi Sementara Baru <span className="text-[var(--danger)]">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="reset-custom-password"
+                      type={showResetPassword ? 'text' : 'password'}
+                      value={resetCustomPassword}
+                      onChange={(e) => {
+                        setResetCustomPassword(e.target.value);
+                        setResetValidationErrors({});
+                      }}
+                      placeholder="Minimal 12 karakter"
+                      autoComplete="new-password"
+                      className="w-full h-11 pl-3.5 pr-12 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border-strong)] text-sm text-[var(--text-main)] placeholder:text-[var(--text-faint)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowResetPassword((prev) => !prev)}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
+                      aria-label={showResetPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                    >
+                      {showResetPassword ? (
+                        <EyeOff className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                  {resetValidationErrors.password?.[0] && (
+                    <p className="mt-1.5 text-xs text-[var(--danger-text)]" role="alert">
+                      {resetValidationErrors.password[0]}
+                    </p>
+                  )}
+                </div>
+
+                <div className="p-3 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs">
+                    {resetCustomPassword.length >= 12 ? (
+                      <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" aria-hidden="true" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-[var(--text-faint)] shrink-0" aria-hidden="true" />
+                    )}
+                    <span className={resetCustomPassword.length >= 12 ? 'text-[var(--text-main)]' : 'text-[var(--text-muted)]'}>
+                      Minimal 12 karakter
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs">
+                    {resetCustomPassword.length > 0 &&
+                    !resetCustomPassword.toLowerCase().includes(resetTargetUser.username.toLowerCase()) ? (
+                      <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" aria-hidden="true" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-[var(--text-faint)] shrink-0" aria-hidden="true" />
+                    )}
+                    <span
+                      className={
+                        resetCustomPassword.length > 0 &&
+                        !resetCustomPassword.toLowerCase().includes(resetTargetUser.username.toLowerCase())
+                          ? 'text-[var(--text-main)]'
+                          : 'text-[var(--text-muted)]'
+                      }
+                    >
+                      Tidak mengandung username (@{resetTargetUser.username})
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border-hairline)]">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={handleCloseReset}
+                disabled={isSubmittingReset}
+                className="min-h-[44px]"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={isSubmittingReset}
+                className="min-h-[44px]"
+              >
+                {isSubmittingReset ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
+                    Memproses...
+                  </>
+                ) : (
+                  'Ya, Reset Kata Sandi'
+                )}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
 
       {/* ======================================================== */}
       {/* 5. Dialog Konfirmasi Hapus Akun                          */}

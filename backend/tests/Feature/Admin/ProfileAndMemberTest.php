@@ -3,9 +3,11 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\UserRole;
+use App\Models\OrganizationDivision;
 use App\Models\OrganizationMember;
 use App\Models\OrganizationProfile;
 use App\Models\User;
+use Database\Seeders\OrganizationDivisionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -58,7 +60,7 @@ class ProfileAndMemberTest extends TestCase
         OrganizationMember::create([
             'name' => 'Budi Ketua',
             'position' => 'Ketua',
-            'division' => 'Harian',
+            'tier' => 'ketua',
             'period' => '2025-2028',
             'bio' => 'Bio singkat',
             'sort_order' => 1,
@@ -68,7 +70,8 @@ class ProfileAndMemberTest extends TestCase
         // Anggota tersembunyi tidak boleh muncul di publik
         OrganizationMember::create([
             'name' => 'Siti Tersembunyi',
-            'position' => 'Anggota',
+            'position' => 'Wakil',
+            'tier' => 'wakil',
             'sort_order' => 2,
             'is_visible' => false,
         ]);
@@ -76,7 +79,8 @@ class ProfileAndMemberTest extends TestCase
         // Anggota terhapus tidak boleh muncul di publik
         $deletedMember = OrganizationMember::create([
             'name' => 'Andi Terhapus',
-            'position' => 'Humas',
+            'position' => 'Sekretaris',
+            'tier' => 'inti',
             'sort_order' => 3,
             'is_visible' => true,
         ]);
@@ -93,16 +97,21 @@ class ProfileAndMemberTest extends TestCase
         $this->assertArrayNotHasKey('logo_path', $profileData);
         $this->assertArrayNotHasKey('id', $profileData);
 
-        // Uji GET /api/public/members
+        // Uji GET /api/public/members (struktur terkelompok)
         $membersRes = $this->getJson('/api/public/members');
-        $membersRes->assertOk();
-        $membersData = $membersRes->json('data');
-        $this->assertCount(1, $membersData);
-        $this->assertEquals('Budi Ketua', $membersData[0]['name']);
+        $membersRes->assertOk()
+            ->assertJsonStructure(['pelindung', 'ketua', 'pembina', 'wakil', 'inti', 'divisions']);
+
+        $ketuaList = $membersRes->json('ketua');
+        $this->assertCount(1, $ketuaList);
+        $this->assertEquals('Budi Ketua', $ketuaList[0]['name']);
+        $this->assertCount(0, $membersRes->json('wakil'));
+        $this->assertCount(0, $membersRes->json('inti'));
+
         // Pastikan tidak ada field kontak pribadi atau internal
-        $this->assertArrayNotHasKey('id', $membersData[0]);
-        $this->assertArrayNotHasKey('is_visible', $membersData[0]);
-        $this->assertArrayNotHasKey('photo_path', $membersData[0]);
+        $this->assertArrayNotHasKey('id', $ketuaList[0]);
+        $this->assertArrayNotHasKey('is_visible', $ketuaList[0]);
+        $this->assertArrayNotHasKey('photo_path', $ketuaList[0]);
     }
 
     public function test_unauthenticated_requests_to_admin_profile_and_member_routes_return_401(): void
@@ -247,11 +256,11 @@ class ProfileAndMemberTest extends TestCase
 
         $this->authAs($admin);
 
-        // 1. Tambah 2 anggota
+        // 1. Tambah 2 anggota dalam kelompok tier yang sama (inti)
         $res1 = $this->postJson('/api/admin/members', [
             'name' => 'Pengurus Satu',
-            'position' => 'Ketua',
-            'division' => 'Harian',
+            'position' => 'Sekretaris 1',
+            'tier' => 'inti',
             'period' => '2025-2028',
             'bio' => 'Bio satu',
             'is_visible' => true,
@@ -259,7 +268,8 @@ class ProfileAndMemberTest extends TestCase
 
         $res2 = $this->postJson('/api/admin/members', [
             'name' => 'Pengurus Dua',
-            'position' => 'Sekretaris',
+            'position' => 'Bendahara 1',
+            'tier' => 'inti',
             'is_visible' => true,
         ], $this->headers)->assertStatus(201);
 
@@ -284,17 +294,17 @@ class ProfileAndMemberTest extends TestCase
         $this->assertEquals(1, OrganizationMember::find($id2)->sort_order);
         $this->assertEquals(2, OrganizationMember::find($id1)->sort_order);
 
-        // Cek urutan pada endpoint publik
-        $publicMembers = $this->getJson('/api/public/members')->json('data');
-        $this->assertEquals('Pengurus Dua', $publicMembers[0]['name']);
-        $this->assertEquals('Pengurus Satu', $publicMembers[1]['name']);
+        // Cek urutan pada endpoint publik terkelompok (tier inti)
+        $publicInti = $this->getJson('/api/public/members')->json('inti');
+        $this->assertEquals('Pengurus Dua', $publicInti[0]['name']);
+        $this->assertEquals('Pengurus Satu', $publicInti[1]['name']);
 
         // 4. Update & sembunyikan anggota 2
         $this->patchJson("/api/admin/members/{$id2}", [
             'is_visible' => false,
         ], $this->headers)->assertOk();
 
-        $publicAfterHide = $this->getJson('/api/public/members')->json('data');
+        $publicAfterHide = $this->getJson('/api/public/members')->json('inti');
         $this->assertCount(1, $publicAfterHide);
         $this->assertEquals('Pengurus Satu', $publicAfterHide[0]['name']);
 
@@ -385,5 +395,98 @@ class ProfileAndMemberTest extends TestCase
 
         $this->assertEquals(100, $storedSize[0], 'Lebar harus menjadi 100 piksel setelah rotasi.');
         $this->assertEquals(200, $storedSize[1], 'Tinggi harus menjadi 200 piksel setelah rotasi.');
+    }
+
+    public function test_division_seeder_validation_grouping_reorder_and_safe_delete(): void
+    {
+        $this->seed(OrganizationDivisionSeeder::class);
+
+        // Seeder hanya membuat 5 divisi baku, 0 orang
+        $this->assertSame(5, OrganizationDivision::count());
+        $this->assertSame(0, OrganizationMember::count());
+
+        $humas = OrganizationDivision::where('name', 'Humas')->firstOrFail();
+        $acara = OrganizationDivision::where('name', 'Acara')->firstOrFail();
+
+        $admin = User::factory()->create([
+            'username' => 'strukturadmin',
+            'role' => UserRole::ADMIN,
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+
+        // Tanpa login ditolak 401
+        $this->getJson('/api/admin/divisions', $this->headers)->assertStatus(401);
+
+        $this->authAs($admin);
+
+        // Validasi tier/division_id: anggota wajib punya divisi; non-anggota dilarang punya divisi
+        $this->postJson('/api/admin/members', [
+            'name' => 'Tanpa Divisi',
+            'position' => 'Anggota',
+            'tier' => 'anggota',
+        ], $this->headers)->assertStatus(422)->assertJsonValidationErrors(['division_id']);
+
+        $this->postJson('/api/admin/members', [
+            'name' => 'Ketua Berdivisi',
+            'position' => 'Ketua Karang Taruna',
+            'tier' => 'ketua',
+            'division_id' => $humas->id,
+        ], $this->headers)->assertStatus(422)->assertJsonValidationErrors(['division_id']);
+
+        // Tambah pengurus per tingkat + anggota divisi
+        $ketua = $this->postJson('/api/admin/members', [
+            'name' => 'Ketua 1',
+            'position' => 'Ketua Karang Taruna',
+            'tier' => 'ketua',
+            'is_visible' => true,
+        ], $this->headers)->assertStatus(201)->json('data');
+
+        $humasMember1 = $this->postJson('/api/admin/members', [
+            'name' => 'Rina Humas',
+            'position' => 'Koordinator Humas',
+            'tier' => 'anggota',
+            'division_id' => $humas->id,
+            'is_visible' => true,
+        ], $this->headers)->assertStatus(201)->json('data');
+
+        $humasMember2 = $this->postJson('/api/admin/members', [
+            'name' => 'Doni Humas',
+            'position' => 'Anggota Humas',
+            'tier' => 'anggota',
+            'division_id' => $humas->id,
+            'is_visible' => true,
+        ], $this->headers)->assertStatus(201)->json('data');
+
+        // Reorder campuran antar kelompok harus ditolak 422
+        $this->postJson('/api/admin/members/reorder', [
+            'ids' => [$ketua['id'], $humasMember1['id']],
+        ], $this->headers)->assertStatus(422);
+
+        // Reorder dalam divisi Humas berhasil
+        $this->postJson('/api/admin/members/reorder', [
+            'ids' => [$humasMember2['id'], $humasMember1['id']],
+        ], $this->headers)->assertOk();
+
+        $publicRes = $this->getJson('/api/public/members')->assertOk();
+        $publicHumas = collect($publicRes->json('divisions'))->firstWhere('id', $humas->id);
+        $this->assertEquals('Doni Humas', $publicHumas['members'][0]['name']);
+        $this->assertEquals('Rina Humas', $publicHumas['members'][1]['name']);
+
+        // Hapus divisi yang masih punya anggota tanpa move_to_division_id ditolak 422
+        $this->deleteJson("/api/admin/divisions/{$humas->id}", [], $this->headers)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['move_to_division_id']);
+
+        // Pindahkan anggota ke Acara lalu hapus divisi Humas berhasil
+        $this->deleteJson("/api/admin/divisions/{$humas->id}", [
+            'move_to_division_id' => $acara->id,
+        ], $this->headers)->assertOk();
+
+        $this->assertDatabaseMissing('organization_divisions', ['id' => $humas->id]);
+        $this->assertDatabaseHas('organization_members', [
+            'id' => $humasMember1['id'],
+            'division_id' => $acara->id,
+        ]);
     }
 }

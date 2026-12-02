@@ -10,6 +10,7 @@ use App\Models\User;
 use Database\Seeders\FinanceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -50,7 +51,10 @@ class FinanceTest extends TestCase
     /** 1. Saldo benar (integer) dihitung dari opening + published income - published expense. */
     public function test_balance_calculation_exact_integer(): void
     {
-        FinanceSetting::getSettings()->update(['opening_balance' => 500000]);
+        FinanceSetting::getSettings()->update([
+            'opening_balance' => 500000,
+            'public_mode' => 'open',
+        ]);
 
         // Income published: 1.000.000
         FinanceTransaction::create([
@@ -100,6 +104,8 @@ class FinanceTest extends TestCase
     /** 2. Draft tidak muncul di publik / summary. */
     public function test_draft_does_not_appear_in_public(): void
     {
+        FinanceSetting::getSettings()->update(['public_mode' => 'open']);
+
         $draft = FinanceTransaction::create([
             'type' => 'income',
             'category_id' => $this->catIncome->id,
@@ -374,6 +380,8 @@ class FinanceTest extends TestCase
     /** 9. Counterparty tidak bocor kecuali counterparty_public=true. */
     public function test_counterparty_visibility_policy(): void
     {
+        FinanceSetting::getSettings()->update(['public_mode' => 'open']);
+
         // 1. counterparty_public = false
         FinanceTransaction::create([
             'type' => 'income',
@@ -567,6 +575,8 @@ class FinanceTest extends TestCase
     /** 15. Summary tahunan per bulan dan per kategori dihitung akurat. */
     public function test_summary_monthly_and_category_breakdown(): void
     {
+        FinanceSetting::getSettings()->update(['public_mode' => 'open']);
+
         // Pemasukan Mei: 500.000
         FinanceTransaction::create([
             'type' => 'income',
@@ -682,6 +692,8 @@ class FinanceTest extends TestCase
     /** 19. Endpoint public finance summary mengembalikan last_published_at null jika belum ada, dan ISO date jika ada. */
     public function test_public_finance_summary_returns_last_published_at(): void
     {
+        FinanceSetting::getSettings()->update(['public_mode' => 'open']);
+
         $resEmpty = $this->getJson('/api/public/finance/summary');
         $resEmpty->assertOk();
         $this->assertNull($resEmpty->json('last_published_at'));
@@ -699,5 +711,386 @@ class FinanceTest extends TestCase
         $resWithTx = $this->getJson('/api/public/finance/summary');
         $resWithTx->assertOk();
         $this->assertNotNull($resWithTx->json('last_published_at'));
+    }
+
+    /** 20. Mode tampilan publik default code, terkunci tanpa kebocoran data, hidden -> 403, open -> 200. */
+    public function test_public_finance_modes_code_hidden_and_open_without_data_leak(): void
+    {
+        $settings = FinanceSetting::getSettings();
+        $settings->update(['opening_balance' => 999000]);
+
+        FinanceTransaction::create([
+            'type' => 'income',
+            'category_id' => $this->catIncome->id,
+            'amount' => 123456,
+            'transaction_date' => '2023-04-10',
+            'description' => 'Transaksi Rahasia Terkunci',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        // Default mode = code, terkunci
+        $this->getJson('/api/public/finance/status')
+            ->assertOk()
+            ->assertExactJson(['mode' => 'code', 'unlocked' => false]);
+
+        foreach (['/api/public/finance/summary', '/api/public/finance/transactions', '/api/public/finance/categories'] as $endpoint) {
+            $res = $this->getJson($endpoint);
+            $res->assertStatus(403)
+                ->assertExactJson(['mode' => 'code', 'locked' => true]);
+            $body = $res->getContent();
+            $this->assertStringNotContainsString('999000', $body);
+            $this->assertStringNotContainsString('123456', $body);
+            $this->assertStringNotContainsString('Transaksi Rahasia Terkunci', $body);
+        }
+
+        // Mode hidden -> 403 {mode: hidden}, unlock pun ditolak
+        $this->actingAs($this->admin)
+            ->putJson('/api/admin/finance/settings', ['public_mode' => 'hidden'])
+            ->assertOk()
+            ->assertJson(['public_mode' => 'hidden']);
+
+        $this->getJson('/api/public/finance/status')
+            ->assertOk()
+            ->assertExactJson(['mode' => 'hidden', 'unlocked' => false]);
+
+        foreach (['/api/public/finance/summary', '/api/public/finance/transactions', '/api/public/finance/categories'] as $endpoint) {
+            $res = $this->getJson($endpoint);
+            $res->assertStatus(403)
+                ->assertExactJson(['mode' => 'hidden']);
+            $this->assertStringNotContainsString('Transaksi Rahasia Terkunci', $res->getContent());
+        }
+
+        $this->postJson('/api/public/finance/unlock', ['code' => $settings->fresh()->getPlainAccessCode()])
+            ->assertStatus(403);
+
+        // Mode open -> langsung terbuka
+        $this->actingAs($this->superadmin)
+            ->putJson('/api/admin/finance/settings', ['public_mode' => 'open'])
+            ->assertOk()
+            ->assertJson(['public_mode' => 'open']);
+
+        $this->getJson('/api/public/finance/status')
+            ->assertOk()
+            ->assertExactJson(['mode' => 'open', 'unlocked' => true]);
+
+        $summaryRes = $this->getJson('/api/public/finance/summary')->assertOk();
+        $years = $summaryRes->json('available_years');
+        $this->assertContains(2023, $years);
+        $this->assertContains((int) now('Asia/Jakarta')->year, $years);
+    }
+
+    /** 21. Unlock mengeset cookie HttpOnly dan regenerasi kode membatalkan semua cookie lama + audit aman. */
+    public function test_unlock_cookie_httponly_and_regenerate_invalidates_old_cookie_with_safe_audit(): void
+    {
+        $settings = FinanceSetting::getSettings();
+        $plainCode = $settings->getPlainAccessCode();
+
+        // Pastikan di DB tersimpan terenkripsi, bukan plain text
+        $rawColumn = DB::table('finance_settings')->where('id', $settings->id)->value('access_code');
+        $this->assertNotEmpty($rawColumn);
+        $this->assertNotSame($plainCode, $rawColumn);
+        $this->assertSame(8, strlen($plainCode));
+        $this->assertDoesNotMatchRegularExpression('/[0O1IL]/', $plainCode);
+
+        $unlockRes = $this->postJson('/api/public/finance/unlock', [
+            'code' => strtolower($plainCode),
+        ]);
+
+        $unlockRes->assertOk()
+            ->assertJson(['mode' => 'code', 'unlocked' => true]);
+
+        $cookie = $unlockRes->getCookie('katar_finance_access', false);
+        $this->assertNotNull($cookie);
+        $this->assertTrue($cookie->isHttpOnly());
+        $this->assertSame('lax', $cookie->getSameSite());
+        $cookieValue = $cookie->getValue();
+
+        // Cookie valid membuka akses status, summary, transactions, dan categories
+        $this->withCredentials()
+            ->withUnencryptedCookie('katar_finance_access', $cookieValue)
+            ->getJson('/api/public/finance/status')
+            ->assertOk()
+            ->assertExactJson(['mode' => 'code', 'unlocked' => true]);
+
+        $this->withCredentials()
+            ->withUnencryptedCookie('katar_finance_access', $cookieValue)
+            ->getJson('/api/public/finance/summary')
+            ->assertOk();
+
+        // Admin regenerasi kode -> access_version naik & cookie lama langsung ditolak
+        $regenRes = $this->actingAs($this->admin)
+            ->postJson('/api/admin/finance/settings/regenerate-code');
+
+        $regenRes->assertOk()
+            ->assertJson(['access_version' => 2]);
+
+        $newCode = $regenRes->json('access_code');
+        $this->assertSame(8, strlen($newCode));
+        $this->assertNotSame($plainCode, $newCode);
+
+        $this->withCredentials()
+            ->withUnencryptedCookie('katar_finance_access', $cookieValue)
+            ->getJson('/api/public/finance/summary')
+            ->assertStatus(403)
+            ->assertExactJson(['mode' => 'code', 'locked' => true]);
+
+        // Audit tercatat tanpa membocorkan plain access code
+        $regenAudit = DB::table('audit_logs')->where('action', 'finance_access_code_regenerated')->latest('id')->first();
+        $this->assertNotNull($regenAudit);
+        $this->assertStringNotContainsString($newCode, (string) $regenAudit->metadata);
+        $this->assertStringNotContainsString($plainCode, (string) $regenAudit->metadata);
+    }
+
+    /** 22. Kode salah mengembalikan pesan generik dan terkena throttle 5/menit per IP; admin settings butuh login. */
+    public function test_unlock_wrong_code_throttled_and_admin_endpoints_require_auth(): void
+    {
+        FinanceSetting::getSettings();
+
+        // Unauthenticated admin settings
+        $this->getJson('/api/admin/finance/settings')->assertStatus(401);
+        $this->putJson('/api/admin/finance/settings', ['public_mode' => 'open'])->assertStatus(401);
+        $this->postJson('/api/admin/finance/settings/regenerate-code')->assertStatus(401);
+
+        // Admin login bisa baca access_code dan access_code_created_at
+        $this->actingAs($this->admin)
+            ->getJson('/api/admin/finance/settings')
+            ->assertOk()
+            ->assertJsonStructure([
+                'opening_balance',
+                'opening_date',
+                'public_mode',
+                'access_code',
+                'access_version',
+                'access_code_created_at',
+            ]);
+
+        // 5 percobaan salah -> 403 generik, ke-6 -> 429 dengan header no-store & Vary: Cookie
+        for ($i = 0; $i < 5; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.10.10.55'])
+                ->postJson('/api/public/finance/unlock', ['code' => 'WRONG999'])
+                ->assertStatus(403)
+                ->assertExactJson(['message' => 'Kode akses tidak valid.']);
+        }
+
+        $throttleRes = $this->withServerVariables(['REMOTE_ADDR' => '10.10.10.55'])
+            ->postJson('/api/public/finance/unlock', ['code' => 'WRONG999'])
+            ->assertStatus(429);
+        $this->assertStringContainsString('no-store', (string) $throttleRes->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', (string) $throttleRes->headers->get('Cache-Control'));
+        $this->assertSame('Cookie', $throttleRes->headers->get('Vary'));
+    }
+
+    /** 23. Cache-Control private, no-store dan Vary: Cookie pada seluruh respons 200 dan 403 untuk semua mode. */
+    public function test_public_finance_cache_headers_across_all_modes_and_statuses(): void
+    {
+        $settings = FinanceSetting::getSettings();
+        $code = $settings->getPlainAccessCode();
+
+        // Mode code tanpa cookie: status (200) & data (403)
+        $statusLocked = $this->getJson('/api/public/finance/status')->assertOk();
+        $this->assertSame('Cookie', $statusLocked->headers->get('Vary'));
+        $this->assertStringContainsString('no-store', (string) $statusLocked->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', (string) $statusLocked->headers->get('Cache-Control'));
+        $this->assertStringNotContainsString('public', (string) $statusLocked->headers->get('Cache-Control'));
+
+        foreach (['/api/public/finance/summary', '/api/public/finance/transactions', '/api/public/finance/categories'] as $uri) {
+            $res = $this->getJson($uri)->assertStatus(403);
+            $this->assertSame('Cookie', $res->headers->get('Vary'));
+            $this->assertStringContainsString('no-store', (string) $res->headers->get('Cache-Control'));
+            $this->assertStringContainsString('private', (string) $res->headers->get('Cache-Control'));
+        }
+
+        // Mode code dengan cookie valid: 200
+        $cookieVal = $this->postJson('/api/public/finance/unlock', ['code' => $code])
+            ->getCookie('katar_finance_access', false)
+            ->getValue();
+
+        foreach (['/api/public/finance/status', '/api/public/finance/summary', '/api/public/finance/transactions', '/api/public/finance/categories'] as $uri) {
+            $res = $this->withCredentials()->withUnencryptedCookie('katar_finance_access', $cookieVal)->getJson($uri)->assertOk();
+            $this->assertSame('Cookie', $res->headers->get('Vary'));
+            $this->assertStringContainsString('no-store', (string) $res->headers->get('Cache-Control'));
+            $this->assertStringContainsString('private', (string) $res->headers->get('Cache-Control'));
+            $this->assertStringNotContainsString('public', (string) $res->headers->get('Cache-Control'));
+            $this->assertStringNotContainsString('max-age', (string) $res->headers->get('Cache-Control'));
+        }
+
+        // Mode hidden: status (200) & data (403)
+        $settings->update(['public_mode' => 'hidden']);
+        $hiddenStatus = $this->getJson('/api/public/finance/status')->assertOk();
+        $this->assertSame('Cookie', $hiddenStatus->headers->get('Vary'));
+        $this->assertStringContainsString('no-store', (string) $hiddenStatus->headers->get('Cache-Control'));
+
+        $hiddenSummary = $this->getJson('/api/public/finance/summary')->assertStatus(403);
+        $this->assertSame('Cookie', $hiddenSummary->headers->get('Vary'));
+        $this->assertStringContainsString('no-store', (string) $hiddenSummary->headers->get('Cache-Control'));
+
+        // Mode open: tetap private, no-store dan Vary: Cookie (tidak boleh public, max-age)
+        $settings->update(['public_mode' => 'open']);
+        foreach (['/api/public/finance/status', '/api/public/finance/summary', '/api/public/finance/transactions', '/api/public/finance/categories'] as $uri) {
+            $res = $this->getJson($uri)->assertOk();
+            $this->assertSame('Cookie', $res->headers->get('Vary'));
+            $this->assertStringContainsString('no-store', (string) $res->headers->get('Cache-Control'));
+            $this->assertStringContainsString('private', (string) $res->headers->get('Cache-Control'));
+            $this->assertStringNotContainsString('public', (string) $res->headers->get('Cache-Control'));
+            $this->assertStringNotContainsString('max-age', (string) $res->headers->get('Cache-Control'));
+        }
+    }
+
+    /** 24. Klien lain & admin yang login tanpa cookie warga tetap terkunci di endpoint publik; lock menghapus cookie. */
+    public function test_logged_in_admin_without_citizen_cookie_is_locked_and_lock_endpoint_clears_cookie(): void
+    {
+        $settings = FinanceSetting::getSettings();
+        $code = $settings->getPlainAccessCode();
+
+        // Klien A membuka akses
+        $cookieVal = $this->postJson('/api/public/finance/unlock', ['code' => $code])
+            ->assertOk()
+            ->getCookie('katar_finance_access', false)
+            ->getValue();
+
+        $this->withCredentials()
+            ->withUnencryptedCookie('katar_finance_access', $cookieVal)
+            ->getJson('/api/public/finance/summary')
+            ->assertOk();
+
+        // Klien B tanpa cookie tetap mendapat 403 locked tanpa data
+        $this->flushHeaders();
+        $clientB = $this->withUnencryptedCookie('katar_finance_access', '')
+            ->getJson('/api/public/finance/summary?bypass=1&mode=open', ['X-Bypass' => '1']);
+        $clientB->assertStatus(403)->assertExactJson(['mode' => 'code', 'locked' => true]);
+
+        // Admin yang login ke sesi admin TANPA cookie warga tetap terkunci di endpoint publik
+        $this->actingAs($this->admin)
+            ->withUnencryptedCookie('katar_finance_access', '')
+            ->getJson('/api/public/finance/summary')
+            ->assertStatus(403)
+            ->assertExactJson(['mode' => 'code', 'locked' => true]);
+
+        $this->actingAs($this->admin)
+            ->getJson('/api/public/finance/status')
+            ->assertOk()
+            ->assertExactJson(['mode' => 'code', 'unlocked' => false]);
+
+        // Endpoint lock tanpa login menghapus cookie
+        $lockRes = $this->postJson('/api/public/finance/lock');
+        $lockRes->assertOk()->assertJson(['locked' => true]);
+        $clearedCookie = $lockRes->getCookie('katar_finance_access', false);
+        $this->assertNotNull($clearedCookie);
+        $this->assertLessThanOrEqual(time(), $clearedCookie->getExpiresTime());
+        $this->assertSame('Cookie', $lockRes->headers->get('Vary'));
+        $this->assertStringContainsString('no-store', (string) $lockRes->headers->get('Cache-Control'));
+    }
+
+    /** 25. Kedaluwarsa bergeser 3 hari, batas mutlak 14 hari, penolakan cookie dimodifikasi, dan Carbon::setTestNow. */
+    public function test_sliding_idle_expiry_absolute_14_days_limit_and_tampered_cookie_rejected(): void
+    {
+        $settings = FinanceSetting::getSettings();
+        $code = $settings->getPlainAccessCode();
+        $start = Carbon::create(2026, 12, 1, 10, 0, 0, 'Asia/Jakarta');
+
+        try {
+            Carbon::setTestNow($start);
+
+            // Unlock hari ke-0
+            $unlockRes = $this->postJson('/api/public/finance/unlock', ['code' => $code])->assertOk();
+            $cookieDay0 = $unlockRes->getCookie('katar_finance_access', false);
+            $this->assertNotNull($cookieDay0);
+            $cookieVal = $cookieDay0->getValue();
+
+            // Hari ke-2 (+48 jam): masih valid & cookie diperpanjang (geser 3 hari ke depan)
+            Carbon::setTestNow($start->copy()->addDays(2));
+            $day2Res = $this->withCredentials()
+                ->withUnencryptedCookie('katar_finance_access', $cookieVal)
+                ->getJson('/api/public/finance/summary')
+                ->assertOk();
+            $cookieDay2 = $day2Res->getCookie('katar_finance_access', false);
+            $this->assertNotNull($cookieDay2);
+            $this->assertNotSame($cookieVal, $cookieDay2->getValue());
+            $this->assertSame($start->copy()->addDays(5)->timestamp, $cookieDay2->getExpiresTime());
+
+            // Cookie dimodifikasi ditolak (403)
+            $tampered = substr($cookieDay2->getValue(), 0, -4) . 'ffff';
+            $this->withCredentials()
+                ->withUnencryptedCookie('katar_finance_access', $tampered)
+                ->getJson('/api/public/finance/summary')
+                ->assertStatus(403);
+
+            // Jika cookieDay2 tidak dipakai lagi selama 3 hari (ke hari 2 + 3 = hari 5), kedaluwarsa idle
+            Carbon::setTestNow($start->copy()->addDays(5));
+            $this->withCredentials()
+                ->withUnencryptedCookie('katar_finance_access', $cookieDay2->getValue())
+                ->getJson('/api/public/finance/summary')
+                ->assertStatus(403)
+                ->assertExactJson(['mode' => 'code', 'locked' => true]);
+
+            // Uji batas mutlak 14 hari walau dipakai rutin tiap 2 hari sejak hari ke-2 (cookieDay2 punya issuedAt = $start)
+            $rollingCookie = $cookieDay2->getValue();
+            foreach ([4, 6, 8, 10, 12] as $day) {
+                Carbon::setTestNow($start->copy()->addDays($day));
+                $res = $this->withCredentials()
+                    ->withUnencryptedCookie('katar_finance_access', $rollingCookie)
+                    ->getJson('/api/public/finance/summary')
+                    ->assertOk();
+                $rollingCookie = $res->getCookie('katar_finance_access', false)->getValue();
+            }
+
+            // Hari ke-13 + 23 jam masih valid, namun expiry cookie terpotong tepat di batas mutlak hari ke-14
+            Carbon::setTestNow($start->copy()->addDays(13)->addHours(23));
+            $nearMaxRes = $this->withCredentials()
+                ->withUnencryptedCookie('katar_finance_access', $rollingCookie)
+                ->getJson('/api/public/finance/summary')
+                ->assertOk();
+            $nearMaxCookie = $nearMaxRes->getCookie('katar_finance_access', false);
+            $this->assertSame($start->copy()->addDays(14)->timestamp, $nearMaxCookie->getExpiresTime());
+
+            // Tepat hari ke-14 -> ditolak walau sebelumnya rutin dipakai
+            Carbon::setTestNow($start->copy()->addDays(14));
+            $this->withCredentials()
+                ->withUnencryptedCookie('katar_finance_access', $nearMaxCookie->getValue())
+                ->getJson('/api/public/finance/summary')
+                ->assertStatus(403)
+                ->assertExactJson(['mode' => 'code', 'locked' => true]);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    /** 26. access_code_created_at tercatat saat kode dibuat ulang dan tampil di GET settings tanpa bocor di audit. */
+    public function test_access_code_created_at_updated_on_regenerate_and_returned_in_settings(): void
+    {
+        $initialTime = Carbon::create(2026, 11, 1, 8, 0, 0, 'Asia/Jakarta');
+        $laterTime = Carbon::create(2026, 12, 2, 18, 0, 0, 'Asia/Jakarta');
+
+        try {
+            Carbon::setTestNow($initialTime);
+            $settings = FinanceSetting::getSettings();
+            $this->assertNotNull($settings->access_code_created_at);
+
+            $getRes1 = $this->actingAs($this->admin)
+                ->getJson('/api/admin/finance/settings')
+                ->assertOk();
+            $this->assertSame($initialTime->copy()->utc()->toIso8601String(), Carbon::parse($getRes1->json('access_code_created_at'))->utc()->toIso8601String());
+
+            Carbon::setTestNow($laterTime);
+            $regenRes = $this->actingAs($this->admin)
+                ->postJson('/api/admin/finance/settings/regenerate-code')
+                ->assertOk();
+
+            $this->assertSame($laterTime->copy()->utc()->toIso8601String(), Carbon::parse($regenRes->json('access_code_created_at'))->utc()->toIso8601String());
+
+            $getRes2 = $this->actingAs($this->admin)
+                ->getJson('/api/admin/finance/settings')
+                ->assertOk();
+            $this->assertSame($laterTime->copy()->utc()->toIso8601String(), Carbon::parse($getRes2->json('access_code_created_at'))->utc()->toIso8601String());
+
+            // Audit tidak menyimpan access_code
+            $newCode = $regenRes->json('access_code');
+            $audit = DB::table('audit_logs')->where('action', 'finance_access_code_regenerated')->latest('id')->first();
+            $this->assertNotNull($audit);
+            $this->assertStringNotContainsString($newCode, (string) $audit->metadata);
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }

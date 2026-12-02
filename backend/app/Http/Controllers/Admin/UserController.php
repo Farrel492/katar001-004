@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Enums\UserRole;
+use App\Rules\PasswordPolicy;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -183,7 +184,7 @@ class UserController extends Controller
     }
 
     /**
-     * Reset kata sandi akun pengguna lain dan buat kata sandi sementara baru.
+     * Reset kata sandi akun pengguna lain (otomatis atau kustom oleh superadmin).
      */
     public function resetPassword(Request $request, User $user)
     {
@@ -196,24 +197,47 @@ class UserController extends Controller
             ], 422);
         }
 
-        $tempPassword = $this->generateTemporaryPassword($user->username);
+        $isCustom = $request->filled('password');
 
-        $user->password = Hash::make($tempPassword);
+        if ($isCustom) {
+            $validated = $request->validate([
+                'password' => ['required', 'string', new PasswordPolicy($user->username)],
+            ], [
+                'password.required' => 'Kata sandi baru wajib diisi.',
+                'password.string' => 'Format kata sandi tidak valid.',
+            ]);
+            $newPassword = (string) $validated['password'];
+        } else {
+            $newPassword = $this->generateTemporaryPassword($user->username);
+        }
+
+        $user->password = Hash::make($newPassword);
         $user->must_change_password = true;
         $user->save();
 
-        // Hapus semua sesi akun target
+        // Hapus semua sesi & token aktif akun target
         $this->invalidateUserSessions($user->id);
+        if (method_exists($user, 'tokens')) {
+            $user->tokens()->delete();
+        }
 
         // Audit log (TANPA kata sandi)
         AuditLogger::log($request->user(), 'user_password_reset', $request, [
             'target_user_id' => $user->id,
+            'mode' => $isCustom ? 'custom' : 'auto',
         ]);
 
-        return response()->json([
+        $payload = [
             'data' => $this->formatUser($user, $currentUserId),
-            'temporary_password' => $tempPassword,
-        ])->header('Cache-Control', 'no-store, private');
+        ];
+
+        if ($isCustom) {
+            $payload['message'] = 'Kata sandi baru berhasil diatur.';
+        } else {
+            $payload['temporary_password'] = $newPassword;
+        }
+
+        return response()->json($payload)->header('Cache-Control', 'no-store, private');
     }
 
     /**

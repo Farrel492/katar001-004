@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, Link, Navigate, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
   Users,
@@ -15,6 +15,7 @@ import {
   Loader2,
   ShieldCheck,
   Image as ImageIcon,
+  KeyRound,
 } from 'lucide-react'
 import { Badge, Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
@@ -42,6 +43,7 @@ const ROUTE_TITLES: Array<{ prefix: string; title: string; exact?: boolean }> = 
   { prefix: '/admin/aspirasi', title: 'Aspirasi Warga' },
   { prefix: '/admin/keuangan', title: 'Keuangan' },
   { prefix: '/admin/pengguna', title: 'Manajemen Akun' },
+  { prefix: '/admin/ganti-sandi', title: 'Ganti Kata Sandi' },
 ]
 
 function getPageTitle(pathname: string): string {
@@ -72,7 +74,7 @@ function AdminLayoutContent() {
   }, [location.pathname])
 
   useEffect(() => {
-    if (!currentUser) return
+    if (!currentUser || currentUser.must_change_password) return
     let mounted = true
     getAdminAspirationStats()
       .then((stats) => {
@@ -161,9 +163,14 @@ function AdminLayoutContent() {
   }
 
   const isSuperadmin = currentUser?.role === 'superadmin'
+  const isPasswordChangeRequired = Boolean(currentUser?.must_change_password)
   const roleLabel = isSuperadmin ? 'Superadmin' : 'Admin'
   const initial = (currentUser?.name || currentUser?.username || 'A').charAt(0).toUpperCase()
   const pageTitle = getPageTitle(location.pathname)
+
+  if (isPasswordChangeRequired && location.pathname !== '/admin/ganti-sandi') {
+    return <Navigate to="/admin/ganti-sandi" replace />
+  }
 
   const navGroups: NavGroup[] = [
     {
@@ -194,6 +201,10 @@ function AdminLayoutContent() {
         },
       ]
       : []),
+    {
+      group: 'Akun',
+      items: [{ to: '/admin/ganti-sandi', label: 'Ganti Kata Sandi', icon: KeyRound }],
+    },
   ]
 
   return (
@@ -205,17 +216,20 @@ function AdminLayoutContent() {
         role={isMobileDrawerOpen ? 'dialog' : undefined}
         aria-modal={isMobileDrawerOpen ? 'true' : undefined}
         className={cn(
-          'fixed inset-y-0 left-0 z-40 bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] transition-all duration-200 flex flex-col',
+          'fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] transition-transform duration-200 flex flex-col',
           isSidebarCollapsed ? 'md:w-20' : 'md:w-64',
-          isMobileDrawerOpen ? 'translate-x-0 w-72' : '-translate-x-full md:translate-x-0',
+          isMobileDrawerOpen
+            ? 'translate-x-0 pointer-events-auto visible'
+            : '-translate-x-full pointer-events-none invisible md:translate-x-0 md:pointer-events-auto md:visible',
         )}
         aria-label="Navigasi Panel Admin"
       >
         {/* Header Sidebar */}
-        <div className="h-16 sm:h-18 flex items-center justify-between px-4 border-b border-[var(--border-hairline)]">
+        <div className="h-16 sm:h-18 shrink-0 flex items-center justify-between gap-2 px-4 border-b border-[var(--border-hairline)]">
           <Link
-            to="/admin"
-            className="flex items-center gap-3 overflow-hidden focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-[var(--radius-sm)] p-1 min-h-[44px]"
+            to={isPasswordChangeRequired ? '/admin/ganti-sandi' : '/admin'}
+            onClick={() => setIsMobileDrawerOpen(false)}
+            className="flex items-center gap-3 min-w-0 flex-1 overflow-hidden focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-[var(--radius-sm)] p-1 min-h-[44px]"
           >
             <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--border-strong)] bg-black shrink-0 flex items-center justify-center">
               <img
@@ -227,8 +241,8 @@ function AdminLayoutContent() {
               />
             </div>
             {!isSidebarCollapsed && (
-              <span className="flex flex-col truncate">
-                <span className="font-bold text-sm text-[var(--text-main)] tracking-tight leading-tight">
+              <span className="flex flex-col min-w-0">
+                <span className="font-bold text-sm text-[var(--text-main)] tracking-tight leading-tight truncate">
                   Admin Portal
                 </span>
                 <span className="text-xs text-[var(--text-muted)] truncate">
@@ -241,7 +255,7 @@ function AdminLayoutContent() {
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-            className="hidden md:flex items-center justify-center w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
+            className="hidden md:flex shrink-0 items-center justify-center w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
             aria-label={isSidebarCollapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
           >
             {isSidebarCollapsed ? (
@@ -258,16 +272,17 @@ function AdminLayoutContent() {
                 setIsMobileDrawerOpen(false)
                 window.requestAnimationFrame(() => menuButtonRef.current?.focus())
               }}
-              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--text-main)] cursor-pointer"
+              className="md:hidden shrink-0 min-w-[44px] min-h-[44px] px-2.5 flex items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-main)] cursor-pointer"
               aria-label="Tutup menu navigasi admin"
             >
-              <X className="w-5 h-5" aria-hidden="true" />
+              <X className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Tutup</span>
             </button>
           )}
         </div>
 
         {/* Grup Navigasi */}
-        < nav className="flex-1 py-4 px-3 space-y-5 overflow-y-auto" aria-label="Menu Administrasi">
+        <nav className="flex-1 py-4 px-3 space-y-5 overflow-y-auto" aria-label="Menu Administrasi">
           {navGroups.map((group, gIdx) => (
             <div key={group.group ?? `root-${gIdx}`} className="space-y-1">
               {group.group && !isSidebarCollapsed && (
@@ -277,163 +292,191 @@ function AdminLayoutContent() {
               )}
               {group.items.map((item) => {
                 const Icon = item.icon
+                const isItemDisabled = isPasswordChangeRequired && item.to !== '/admin/ganti-sandi'
+
+                if (isItemDisabled) {
+                  return (
+                    <div
+                      key={item.to}
+                      aria-disabled="true"
+                      title="Selesaikan ganti kata sandi sementara terlebih dahulu"
+                      className={cn(
+                        'flex items-center gap-3 px-3.5 py-2.5 rounded-[var(--radius-sm)] text-sm font-medium min-h-[44px]',
+                        'text-[var(--text-faint)] opacity-45 cursor-not-allowed select-none',
+                      )}
+                    >
+                      <Icon className="w-5 h-5 shrink-0" aria-hidden={true} />
+                      {!isSidebarCollapsed && (
+                        <span className="truncate flex-1">{item.label}</span>
+                      )}
+                    </div>
+                  )
+                }
+
                 return (
                   <NavLink
                     key={item.to}
                     to={item.to}
                     end={item.end}
+                    onClick={() => setIsMobileDrawerOpen(false)}
                     className={({ isActive }) =>
                       cn(
                         'flex items-center gap-3 px-3.5 py-2.5 rounded-[var(--radius-sm)] text-sm font-medium transition-colors duration-150 min-h-[44px]',
                         'focus-visible:outline-2 focus-visible:outline-[var(--accent)]',
                         isActive
                           ? 'bg-[var(--primary)] text-[var(--primary-text)] font-semibold hover:bg-[var(--primary-hover)]'
-                        : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)]',
+                          : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)]',
                       )
-              }
+                    }
                   >
-                {({ isActive }) => (
-              <>
-                <div className="relative shrink-0">
-                  <Icon className="w-5 h-5 shrink-0" aria-hidden={true} />
-                  {isSidebarCollapsed && item.to === '/admin/aspirasi' && newAspirationsCount > 0 && (
-                    <span
-                      className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[var(--accent)] rounded-full ring-2 ring-[var(--bg-surface)]"
-                      title={`${newAspirationsCount} aspirasi baru`}
-                    />
-                  )}
-                </div>
-                {!isSidebarCollapsed && (
-                  <>
-                    <span
-                      className="truncate flex-1"
-                      aria-current={isActive ? 'page' : undefined}
-                    >
-                      {item.label}
-                    </span>
-                    {item.to === '/admin/aspirasi' && newAspirationsCount > 0 && (
-                      <span
-                        className={cn(
-                          'px-2 py-0.5 text-[11px] font-bold rounded-[var(--radius-sm)] tabular-nums shrink-0',
-                          isActive
+                    {({ isActive }) => (
+                      <>
+                        <div className="relative shrink-0">
+                          <Icon className="w-5 h-5 shrink-0" aria-hidden={true} />
+                          {isSidebarCollapsed && item.to === '/admin/aspirasi' && newAspirationsCount > 0 && (
+                            <span
+                              className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[var(--accent)] rounded-full ring-2 ring-[var(--bg-surface)]"
+                              title={`${newAspirationsCount} aspirasi baru`}
+                            />
+                          )}
+                        </div>
+                        {!isSidebarCollapsed && (
+                          <>
+                            <span
+                              className="truncate flex-1"
+                              aria-current={isActive ? 'page' : undefined}
+                            >
+                              {item.label}
+                            </span>
+                            {item.to === '/admin/aspirasi' && newAspirationsCount > 0 && (
+                              <span
+                                className={cn(
+                                  'px-2 py-0.5 text-[11px] font-bold rounded-[var(--radius-sm)] tabular-nums shrink-0',
+                                  isActive
                                     ? 'bg-black/15 text-[var(--primary-text)]'
-                          : 'bg-[var(--warning-surface)] text-[var(--accent)] border border-[var(--warning-border)]',
-                                          )}
-                    title={`${newAspirationsCount} aspirasi berstatus baru`}
-                                        >
-                    {newAspirationsCount}
-                  </span>
-                                      )}
-              </>
+                                    : 'bg-[var(--warning-surface)] text-[var(--accent)] border border-[var(--warning-border)]',
+                                )}
+                                title={`${newAspirationsCount} aspirasi berstatus baru`}
+                              >
+                                {newAspirationsCount}
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </>
                     )}
-            </>
-          )
-              }
-        </NavLink>
-        )
+                  </NavLink>
+                )
               })}
-    </div>
-  ))
-}
-      </nav >
+            </div>
+          ))}
+        </nav>
 
-  {/* Footer Sidebar */ }
-  < div className = "p-3 border-t border-[var(--border-hairline)]" >
-    <Link
-      to="/"
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn(
-        'flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors px-3 min-h-[44px] rounded-[var(--radius-sm)]',
-        isSidebarCollapsed && 'justify-center px-0',
-      )}
-    >
-      <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-      {!isSidebarCollapsed && <span>Buka Halaman Warga</span>}
-    </Link>
-      </div >
-    </aside >
+        {/* Footer Sidebar */}
+        <div className="p-3 shrink-0 border-t border-[var(--border-hairline)]">
+          <Link
+            to="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              'flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors px-3 min-h-[44px] rounded-[var(--radius-sm)]',
+              isSidebarCollapsed && 'justify-center px-0',
+            )}
+          >
+            <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+            {!isSidebarCollapsed && <span>Buka Halaman Warga</span>}
+          </Link>
+        </div>
+      </aside>
 
-  {/* Backdrop Overlay untuk Mobile Drawer */ }
-{
-  isMobileDrawerOpen && (
-    <div
-      onClick={() => setIsMobileDrawerOpen(false)}
-      className="fixed inset-0 z-30 bg-black/70 md:hidden"
-      aria-hidden="true"
-    />
-  )
-}
-
-{/* Konten Utama */ }
-<div
-  className={cn(
-    'flex-1 flex flex-col transition-all duration-200 min-w-0',
-    isSidebarCollapsed ? 'md:pl-20' : 'md:pl-64',
-  )}
->
-  {/* Topbar */}
-  <header className="h-16 sm:h-18 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] sticky top-0 z-20 flex items-center justify-between px-4 sm:px-8 gap-3">
-    <div className="flex items-center gap-3 min-w-0">
-      <button
-        ref={menuButtonRef}
-        type="button"
-        onClick={() => setIsMobileDrawerOpen(true)}
-        aria-expanded={isMobileDrawerOpen}
-        aria-controls="admin-sidebar"
-        aria-label="Buka menu navigasi admin"
-        className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--text-main)] cursor-pointer shrink-0"
-      >
-        <Menu className="w-5 h-5" aria-hidden="true" />
-      </button>
-      <span className="font-bold text-base sm:text-lg text-[var(--text-main)] truncate">
-        {pageTitle}
-      </span>
-    </div>
-
-    <div className="flex items-center gap-3 shrink-0">
-      <div className="flex items-center gap-2.5">
+      {/* Backdrop Overlay untuk Mobile Drawer */}
+      {isMobileDrawerOpen && (
         <div
-          className="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] flex items-center justify-center text-xs font-bold text-[var(--text-main)] shrink-0"
+          onClick={() => setIsMobileDrawerOpen(false)}
+          className="fixed inset-0 z-40 bg-black/70 md:hidden"
           aria-hidden="true"
-        >
-          {initial}
-        </div>
-        <div className="hidden sm:flex items-center gap-2">
-          <span className="text-sm font-semibold text-[var(--text-main)]">
-            {currentUser?.name || currentUser?.username}
-          </span>
-          <Badge variant={isSuperadmin ? 'preview' : 'info'}>{roleLabel}</Badge>
-        </div>
-      </div>
+        />
+      )}
 
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={handleLogout}
-        disabled={isLoggingOut}
-        className="text-[var(--danger)] hover:text-[var(--danger-text)] hover:bg-[var(--danger-surface)] min-h-[44px]"
-        title="Keluar dari sesi admin"
-        aria-label="Keluar dari sesi admin"
-      >
-        {isLoggingOut ? (
-          <Loader2 className="w-4 h-4 sm:mr-1.5 animate-spin" aria-hidden="true" />
-        ) : (
-          <LogOut className="w-4 h-4 sm:mr-1.5" aria-hidden="true" />
+      {/* Konten Utama */}
+      <div
+        className={cn(
+          'flex-1 flex flex-col transition-all duration-200 min-w-0',
+          isSidebarCollapsed ? 'md:pl-20' : 'md:pl-64',
         )}
-        <span className="hidden sm:inline">
-          {isLoggingOut ? 'Keluar...' : 'Keluar'}
-        </span>
-      </Button>
-    </div>
-  </header>
+      >
+        {/* Topbar */}
+        <header className="h-16 sm:h-18 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] sticky top-0 z-20 flex items-center justify-between px-4 sm:px-8 gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setIsMobileDrawerOpen(true)}
+              aria-expanded={isMobileDrawerOpen}
+              aria-controls="admin-sidebar"
+              aria-label="Buka menu navigasi admin"
+              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--text-main)] cursor-pointer shrink-0"
+            >
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            </button>
+            <span className="font-bold text-base sm:text-lg text-[var(--text-main)] truncate">
+              {pageTitle}
+            </span>
+          </div>
 
-  <main className="flex-1 p-4 sm:p-8 min-w-0">
-    <Outlet />
-  </main>
-</div>
-        </div >
-        )
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-2.5">
+              <div
+                className="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] flex items-center justify-center text-xs font-bold text-[var(--text-main)] shrink-0"
+                aria-hidden="true"
+              >
+                {initial}
+              </div>
+              <div className="hidden sm:flex items-center gap-2">
+                <span className="text-sm font-semibold text-[var(--text-main)]">
+                  {currentUser?.name || currentUser?.username}
+                </span>
+                <Badge variant={isSuperadmin ? 'preview' : 'info'}>{roleLabel}</Badge>
+              </div>
+            </div>
+
+            <Link
+              to="/admin/ganti-sandi"
+              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-2 sm:px-3 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[var(--border-strong)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+              title="Ganti Kata Sandi"
+              aria-label="Ganti Kata Sandi"
+            >
+              <KeyRound className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="hidden lg:inline">Ganti Kata Sandi</span>
+            </Link>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="text-[var(--danger)] hover:text-[var(--danger-text)] hover:bg-[var(--danger-surface)] min-h-[44px]"
+              title="Keluar dari sesi admin"
+              aria-label="Keluar dari sesi admin"
+            >
+              {isLoggingOut ? (
+                <Loader2 className="w-4 h-4 sm:mr-1.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <LogOut className="w-4 h-4 sm:mr-1.5" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">
+                {isLoggingOut ? 'Keluar...' : 'Keluar'}
+              </span>
+            </Button>
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-8 min-w-0">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
 }
 
 export default function AdminLayout() {

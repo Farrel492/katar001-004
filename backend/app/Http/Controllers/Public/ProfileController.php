@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\OrganizationDivision;
 use App\Models\OrganizationMember;
 use App\Models\OrganizationProfile;
 use Illuminate\Http\JsonResponse;
@@ -46,28 +47,70 @@ class ProfileController extends Controller
     }
 
     /**
-     * Tampilkan daftar pengurus publik (hanya is_visible = true dan belum dihapus),
-     * diurutkan berdasarkan sort_order. Tanpa kontak pribadi anggota.
+     * Tampilkan daftar pengurus publik terkelompok per tingkat & divisi
+     * (hanya is_visible = true dan belum dihapus), tanpa kontak pribadi atau field internal.
      */
     public function members(): JsonResponse
     {
-        $members = OrganizationMember::query()
+        $visibleMembers = OrganizationMember::query()
             ->where('is_visible', true)
             ->orderBy('sort_order', 'asc')
             ->orderBy('id', 'asc')
-            ->get(['id', 'name', 'position', 'division', 'period', 'bio', 'photo_path']);
+            ->get(['name', 'position', 'tier', 'division_id', 'division', 'period', 'bio', 'photo_path']);
 
-        $data = $members->map(fn (OrganizationMember $member) => [
+        $divisions = OrganizationDivision::query()
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('id', 'asc')
+            ->get(['id', 'name', 'icon_key']);
+
+        $divisionNameMap = $divisions->pluck('name', 'id');
+
+        $formatPublicMember = fn (OrganizationMember $member): array => [
             'name' => $member->name,
             'position' => $member->position,
-            'division' => $member->division,
+            'tier' => $member->tier ?? 'anggota',
+            'division_id' => $member->division_id,
+            'division' => $member->division_id
+                ? ($divisionNameMap->get($member->division_id) ?? $member->division)
+                : $member->division,
             'period' => $member->period,
             'bio' => $member->bio,
             'photo_url' => $member->photo_url,
-        ]);
+        ];
+
+        $byTier = [
+            'pelindung' => [],
+            'ketua' => [],
+            'pembina' => [],
+            'wakil' => [],
+            'inti' => [],
+        ];
+
+        $membersByDivision = [];
+
+        foreach ($visibleMembers as $member) {
+            $tier = $member->tier ?? 'anggota';
+            if (array_key_exists($tier, $byTier)) {
+                $byTier[$tier][] = $formatPublicMember($member);
+            } elseif ($tier === 'anggota' && $member->division_id !== null) {
+                $membersByDivision[(int) $member->division_id][] = $formatPublicMember($member);
+            }
+        }
+
+        $groupedDivisions = $divisions->map(fn (OrganizationDivision $div) => [
+            'id' => $div->id,
+            'name' => $div->name,
+            'icon_key' => $div->icon_key,
+            'members' => $membersByDivision[$div->id] ?? [],
+        ])->values()->all();
 
         return response()->json([
-            'data' => $data,
+            'pelindung' => $byTier['pelindung'],
+            'ketua' => $byTier['ketua'],
+            'pembina' => $byTier['pembina'],
+            'wakil' => $byTier['wakil'],
+            'inti' => $byTier['inti'],
+            'divisions' => $groupedDivisions,
         ])->header('Cache-Control', 'public, max-age=60');
     }
 }

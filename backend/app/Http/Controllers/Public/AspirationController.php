@@ -57,6 +57,9 @@ class AspirationController extends Controller
         return response()->json([
             'tracking_code' => $aspiration->tracking_code,
             'status' => $aspiration->status,
+            'status_label' => $this->getStatusLabel($aspiration->status),
+            'is_public' => (bool) $aspiration->is_public,
+            'is_public_label' => $aspiration->is_public ? 'Ya' : 'Tidak',
             'category' => $aspiration->category,
             'subject' => $aspiration->subject,
             'public_reply' => $aspiration->public_reply,
@@ -76,6 +79,8 @@ class AspirationController extends Controller
                 'id' => $item->id,
                 'author_name' => 'Warga',
                 'category' => $item->category,
+                'status' => $item->status,
+                'status_label' => $this->getStatusLabel($item->status),
                 'subject' => $item->subject,
                 'message' => $item->message,
                 'public_reply' => $item->public_reply,
@@ -85,5 +90,17 @@ class AspirationController extends Controller
 
         return response()->json($aspirations)
             ->header('Cache-Control', 'public, max-age=60');
+    }
+
+    private function getStatusLabel(string $status): string
+    {
+        return match ($status) {
+            'new' => 'Menunggu',
+            'read' => 'Dibaca',
+            'in_progress' => 'Diproses',
+            'done' => 'Selesai',
+            'rejected', 'spam' => 'Ditolak',
+            default => 'Menunggu',
+        };
     }
 }

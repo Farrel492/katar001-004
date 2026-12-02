@@ -3,11 +3,13 @@
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DivisionController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\AlbumController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Middleware\FinanceNoStoreHeaders;
 use App\Http\Controllers\Public\ProfileController as PublicProfileController;
 use App\Http\Controllers\Public\EventAndAlbumController as PublicEventAndAlbumController;
 use App\Http\Controllers\Public\AspirationController as PublicAspirationController;
@@ -41,12 +43,22 @@ Route::prefix('public')->name('public.')->middleware('throttle:public-api')->gro
         ->name('aspirations.track');
     Route::get('aspirations', [PublicAspirationController::class, 'index'])
         ->name('aspirations.index');
-
-    // Transparansi Keuangan Publik
-    Route::get('finance/summary', [PublicFinanceController::class, 'summary'])->name('finance.summary');
-    Route::get('finance/transactions', [PublicFinanceController::class, 'transactions'])->name('finance.transactions');
-    Route::get('finance/categories', [PublicFinanceController::class, 'categories'])->name('finance.categories');
 });
+
+// Transparansi Keuangan Publik (Cache-Control: private, no-store & Vary: Cookie untuk semua respons)
+Route::prefix('public/finance')
+    ->name('public.finance.')
+    ->middleware([FinanceNoStoreHeaders::class, 'throttle:public-api'])
+    ->group(function () {
+        Route::get('status', [PublicFinanceController::class, 'status'])->name('status');
+        Route::post('unlock', [PublicFinanceController::class, 'unlock'])
+            ->middleware('throttle:public-finance-unlock')
+            ->name('unlock');
+        Route::post('lock', [PublicFinanceController::class, 'lock'])->name('lock');
+        Route::get('summary', [PublicFinanceController::class, 'summary'])->name('summary');
+        Route::get('transactions', [PublicFinanceController::class, 'transactions'])->name('transactions');
+        Route::get('categories', [PublicFinanceController::class, 'categories'])->name('categories');
+    });
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -71,6 +83,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('profile', [AdminProfileController::class, 'update'])->name('profile.update');
         Route::post('profile/logo', [AdminProfileController::class, 'uploadLogo'])->name('profile.uploadLogo');
         Route::delete('profile/logo', [AdminProfileController::class, 'deleteLogo'])->name('profile.deleteLogo');
+
+        Route::prefix('divisions')->name('divisions.')->group(function () {
+            Route::get('', [DivisionController::class, 'index'])->name('index');
+            Route::post('', [DivisionController::class, 'store'])->name('store');
+            Route::post('reorder', [DivisionController::class, 'reorder'])->name('reorder');
+            Route::patch('{division}', [DivisionController::class, 'update'])->name('update');
+            Route::delete('{division}', [DivisionController::class, 'destroy'])->name('destroy');
+        });
 
         Route::prefix('members')->name('members.')->group(function () {
             Route::get('', [MemberController::class, 'index'])->name('index');
@@ -126,9 +146,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Manajemen Keuangan (Admin & Superadmin Setara)
         Route::prefix('finance')->name('finance.')->group(function () {
-            // Pengaturan Saldo Awal
+            // Pengaturan Saldo Awal & Mode Tampilan Publik
             Route::get('settings', [FinanceSettingController::class, 'show'])->name('settings.show');
             Route::put('settings', [FinanceSettingController::class, 'update'])->name('settings.update');
+            Route::post('settings/regenerate-code', [FinanceSettingController::class, 'regenerateCode'])->name('settings.regenerateCode');
 
             // Kategori Keuangan
             Route::prefix('categories')->name('categories.')->group(function () {

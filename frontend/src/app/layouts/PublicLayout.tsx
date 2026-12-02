@@ -138,7 +138,7 @@ export default function PublicLayout() {
       </a>
 
       {/* Header Ringkas */}
-      <header className="sticky top-0 z-40 w-full bg-[var(--bg-base)]/95 border-b border-[var(--border-hairline)]">
+      <header className="sticky top-0 z-40 w-full bg-[var(--bg-base)] border-b border-[var(--border-hairline)]">
         <Container>
           <div className="flex items-center justify-between h-16 sm:h-18 gap-4">
             {/* Identitas RT / Organisasi */}

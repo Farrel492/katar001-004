@@ -39,8 +39,12 @@ export default function AdminLoginPage() {
     setIsLoading(true)
 
     try {
-      await loginAdmin({ username: username.trim(), password })
-      navigate('/admin')
+      const res = await loginAdmin({ username: username.trim(), password })
+      if (res.must_change_password) {
+        navigate('/admin/ganti-sandi', { replace: true })
+      } else {
+        navigate('/admin')
+      }
     } catch (err: unknown) {
       if (err instanceof Error && err.message) {
         setErrorMsg(err.message)

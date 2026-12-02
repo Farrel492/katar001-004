@@ -13,9 +13,11 @@ import {
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
   getPublicEvents,
+  getPublicFinanceStatus,
   getPublicFinanceSummary,
   getPublicAlbums,
   type EventData,
+  type FinancePublicMode,
   type FinanceSummaryData,
   type AlbumData,
 } from '@/lib/api'
@@ -81,6 +83,8 @@ export default function HomePage() {
   const [eventsError, setEventsError] = useState<string | null>(null)
 
   // Kas Terbuka
+  const [financeMode, setFinanceMode] = useState<FinancePublicMode | null>(null)
+  const [financeUnlocked, setFinanceUnlocked] = useState(false)
   const [finance, setFinance] = useState<FinanceSummaryData | null>(null)
   const [financeLoading, setFinanceLoading] = useState(true)
   const [financeError, setFinanceError] = useState<string | null>(null)
@@ -106,8 +110,16 @@ export default function HomePage() {
     try {
       setFinanceLoading(true)
       setFinanceError(null)
-      const res = await getPublicFinanceSummary(currentYear)
-      setFinance(res)
+      const status = await getPublicFinanceStatus()
+      setFinanceMode(status.mode)
+      setFinanceUnlocked(status.unlocked)
+
+      if (status.mode === 'open' || status.unlocked) {
+        const res = await getPublicFinanceSummary(currentYear)
+        setFinance(res)
+      } else {
+        setFinance(null)
+      }
     } catch {
       setFinanceError('Ringkasan kas belum dapat dimuat saat ini.')
     } finally {
@@ -277,82 +289,104 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* 3. KAS TERBUKA */}
-      <section aria-labelledby="heading-kas">
-        <Container>
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-            <div>
-              <h2 id="heading-kas" className="text-2xl sm:text-3xl font-bold text-[var(--text-main)] tracking-tight">
-                Kas Terbuka
-              </h2>
-              <p className="text-sm sm:text-base text-[var(--text-muted)] mt-1">
-                Ringkasan kas resmi yang telah diterbitkan untuk warga.
-              </p>
+      {/* 3. KAS TERBUKA (Tampil penuh hanya bila mode open atau sudah dibuka; selain itu tanpa angka / sembunyi) */}
+      {(financeLoading || financeError || financeMode === 'open' || financeUnlocked || financeMode === 'code') && (
+        <section aria-labelledby="heading-kas">
+          <Container>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+              <div>
+                <h2 id="heading-kas" className="text-2xl sm:text-3xl font-bold text-[var(--text-main)] tracking-tight">
+                  Kas Terbuka
+                </h2>
+                <p className="text-sm sm:text-base text-[var(--text-muted)] mt-1">
+                  Ringkasan kas resmi yang telah diterbitkan untuk warga.
+                </p>
+              </div>
+              <Link
+                to="/keuangan"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[var(--accent)] hover:underline self-start sm:self-auto"
+              >
+                Lihat rincian keuangan
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
             </div>
-            <Link
-              to="/keuangan"
-              className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-[var(--accent)] hover:underline self-start sm:self-auto"
-            >
-              Lihat rincian keuangan
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </div>
 
-          {financeLoading ? (
-            <div className="p-6 sm:p-8 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-hairline)] grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Skeleton className="h-20 w-full" />
-              <Skeleton className="h-20 w-full" />
-              <Skeleton className="h-20 w-full" />
-            </div>
-          ) : financeError ? (
-            <ErrorState message={financeError} onRetry={loadFinance} />
-          ) : (
-            <Card featured>
-              <CardContent className="p-6 sm:p-8">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-                  <div className="space-y-1">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block">
-                      Saldo Kas Berjalan
-                    </span>
-                    <span className="text-2xl sm:text-3xl font-extrabold text-[var(--accent)] tabular-nums block">
-                      {formatRupiah(finance?.balance ?? 0)}
-                    </span>
-                    <span className="text-xs text-[var(--text-faint)] block">
-                      {finance?.last_published_at
-                        ? `Data per ${formatDate(finance.last_published_at)}`
-                        : 'Belum ada transaksi terbit.'}
-                    </span>
+            {financeLoading ? (
+              <div className="p-6 sm:p-8 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-hairline)] grid grid-cols-1 md:grid-cols-3 gap-6">
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
+              </div>
+            ) : financeError ? (
+              <ErrorState message={financeError} onRetry={loadFinance} />
+            ) : financeMode === 'code' && !financeUnlocked ? (
+              <Card>
+                <CardContent className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1 max-w-[60ch]">
+                    <p className="text-base font-semibold text-[var(--text-main)]">
+                      Ringkasan kas memerlukan kode akses warga.
+                    </p>
+                    <p className="text-sm text-[var(--text-muted)]">
+                      Masukkan kode warga di halaman Keuangan untuk melihat saldo dan rincian transaksi kas.
+                    </p>
                   </div>
+                  <Button variant="secondary" to="/keuangan" className="shrink-0">
+                    Masukkan Kode Warga
+                    <ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" />
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card featured>
+                <CardContent className="p-6 sm:p-8">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                    <div className="space-y-1">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block">
+                        Saldo Saat Ini
+                      </span>
+                      <span className="text-2xl sm:text-3xl font-extrabold text-[var(--accent)] tabular-nums block">
+                        {formatRupiah(finance?.balance ?? 0)}
+                      </span>
+                      <span className="text-xs text-[var(--text-muted)] block leading-relaxed">
+                        Saldo awal ditambah semua pemasukan dikurangi semua pengeluaran yang sudah diterbitkan.
+                      </span>
+                      <span className="text-xs text-[var(--text-faint)] block">
+                        {finance?.last_published_at
+                          ? `Data per ${formatDate(finance.last_published_at)}`
+                          : 'Belum ada transaksi terbit.'}
+                      </span>
+                    </div>
 
-                  <div className="space-y-1 md:border-l md:border-[var(--border-hairline)] md:pl-8">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block">
-                      Pemasukan ({MONTH_NAMES[currentMonth - 1]} {currentYear})
-                    </span>
-                    <span className="text-xl sm:text-2xl font-bold text-[var(--success)] tabular-nums block">
-                      + {formatRupiah(currentMonthSummary?.income ?? 0)}
-                    </span>
-                    <span className="text-xs text-[var(--text-faint)] block">
-                      Transaksi terbit bulan berjalan
-                    </span>
-                  </div>
+                    <div className="space-y-1 md:border-l md:border-[var(--border-hairline)] md:pl-8">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block">
+                        Pemasukan ({MONTH_NAMES[currentMonth - 1]} {currentYear})
+                      </span>
+                      <span className="text-xl sm:text-2xl font-bold text-[var(--success)] tabular-nums block">
+                        + {formatRupiah(currentMonthSummary?.income ?? 0)}
+                      </span>
+                      <span className="text-xs text-[var(--text-faint)] block">
+                        Transaksi terbit bulan berjalan
+                      </span>
+                    </div>
 
-                  <div className="space-y-1 md:border-l md:border-[var(--border-hairline)] md:pl-8">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block">
-                      Pengeluaran ({MONTH_NAMES[currentMonth - 1]} {currentYear})
-                    </span>
-                    <span className="text-xl sm:text-2xl font-bold text-[var(--danger-text)] tabular-nums block">
-                      - {formatRupiah(currentMonthSummary?.expense ?? 0)}
-                    </span>
-                    <span className="text-xs text-[var(--text-faint)] block">
-                      Transaksi terbit bulan berjalan
-                    </span>
+                    <div className="space-y-1 md:border-l md:border-[var(--border-hairline)] md:pl-8">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block">
+                        Pengeluaran ({MONTH_NAMES[currentMonth - 1]} {currentYear})
+                      </span>
+                      <span className="text-xl sm:text-2xl font-bold text-[var(--danger-text)] tabular-nums block">
+                        - {formatRupiah(currentMonthSummary?.expense ?? 0)}
+                      </span>
+                      <span className="text-xs text-[var(--text-faint)] block">
+                        Transaksi terbit bulan berjalan
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </Container>
-      </section>
+                </CardContent>
+              </Card>
+            )}
+          </Container>
+        </section>
+      )}
 
       {/* 4. DOKUMENTASI TERBARU (Sembunyikan bila kosong) */}
       {(albumsLoading || albums.length > 0) && (

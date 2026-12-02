@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.password_change' => \App\Http\Middleware\ForcePasswordChange::class,
         ]);
         $middleware->statefulApi();
+        $middleware->encryptCookies(except: ['katar_finance_access']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -7,12 +7,14 @@ use App\Http\Requests\Admin\ReorderMembersRequest;
 use App\Http\Requests\Admin\StoreMemberRequest;
 use App\Http\Requests\Admin\UpdateMemberRequest;
 use App\Http\Requests\Admin\UploadImageRequest;
+use App\Models\OrganizationDivision;
 use App\Models\OrganizationMember;
 use App\Services\AuditLogger;
 use App\Services\ImageUploader;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class MemberController extends Controller
 {
@@ -26,6 +28,7 @@ class MemberController extends Controller
     public function index(): JsonResponse
     {
         $members = OrganizationMember::query()
+            ->with('organizationDivision:id,name,icon_key,sort_order')
             ->orderBy('sort_order', 'asc')
             ->orderBy('id', 'asc')
             ->get();
@@ -41,21 +44,38 @@ class MemberController extends Controller
     public function store(StoreMemberRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $nextOrder = ((int) OrganizationMember::max('sort_order')) + 1;
+        $tier = $validated['tier'];
+        $divisionId = $tier === 'anggota' ? (int) $validated['division_id'] : null;
+        $divisionName = null;
+
+        if ($divisionId !== null) {
+            $divisionName = OrganizationDivision::where('id', $divisionId)->value('name');
+        }
+
+        $nextOrder = ((int) OrganizationMember::query()
+            ->where('tier', $tier)
+            ->when($divisionId !== null, fn ($q) => $q->where('division_id', $divisionId))
+            ->when($divisionId === null, fn ($q) => $q->whereNull('division_id'))
+            ->max('sort_order')) + 1;
 
         $member = OrganizationMember::create([
             'name' => $validated['name'],
             'position' => $validated['position'],
-            'division' => $validated['division'] ?? null,
+            'tier' => $tier,
+            'division_id' => $divisionId,
+            'division' => $divisionName,
             'period' => $validated['period'] ?? null,
             'bio' => $validated['bio'] ?? null,
             'is_visible' => array_key_exists('is_visible', $validated) ? (bool) $validated['is_visible'] : true,
             'sort_order' => $nextOrder,
         ]);
 
+        $member->load('organizationDivision:id,name,icon_key,sort_order');
+
         AuditLogger::log($request->user(), 'member_created', $request, [
             'member_id' => $member->id,
             'name' => $member->name,
+            'tier' => $member->tier,
         ]);
 
         return response()->json([
@@ -70,8 +90,21 @@ class MemberController extends Controller
     public function update(UpdateMemberRequest $request, OrganizationMember $member): JsonResponse
     {
         $validated = $request->validated();
-        $changedFields = [];
 
+        $nextTier = $validated['tier'] ?? $member->tier;
+        if ($nextTier !== 'anggota') {
+            $validated['division_id'] = null;
+            $validated['division'] = null;
+        } else {
+            $nextDivId = array_key_exists('division_id', $validated)
+                ? $validated['division_id']
+                : $member->division_id;
+            if ($nextDivId !== null) {
+                $validated['division'] = OrganizationDivision::where('id', $nextDivId)->value('name');
+            }
+        }
+
+        $changedFields = [];
         foreach ($validated as $key => $value) {
             if ($member->{$key} !== $value) {
                 $changedFields[] = $key;
@@ -88,8 +121,11 @@ class MemberController extends Controller
             ]);
         }
 
+        $fresh = $member->fresh();
+        $fresh?->load('organizationDivision:id,name,icon_key,sort_order');
+
         return response()->json([
-            'data' => $this->formatMember($member->fresh()),
+            'data' => $this->formatMember($fresh ?? $member),
             'message' => 'Data pengurus berhasil diperbarui.',
         ]);
     }
@@ -137,8 +173,11 @@ class MemberController extends Controller
             'action' => 'uploaded',
         ]);
 
+        $fresh = $member->fresh();
+        $fresh?->load('organizationDivision:id,name,icon_key,sort_order');
+
         return response()->json([
-            'data' => $this->formatMember($member->fresh()),
+            'data' => $this->formatMember($fresh ?? $member),
             'message' => 'Foto pengurus berhasil diperbarui.',
         ]);
     }
@@ -159,18 +198,32 @@ class MemberController extends Controller
             ]);
         }
 
+        $fresh = $member->fresh();
+        $fresh?->load('organizationDivision:id,name,icon_key,sort_order');
+
         return response()->json([
-            'data' => $this->formatMember($member->fresh()),
+            'data' => $this->formatMember($fresh ?? $member),
             'message' => 'Foto pengurus berhasil dihapus.',
         ]);
     }
 
     /**
-     * Atur ulang urutan tampil pengurus berdasarkan daftar ID.
+     * Atur ulang urutan tampil pengurus per kelompok (tier atau divisi).
      */
     public function reorder(ReorderMembersRequest $request): JsonResponse
     {
         $ids = $request->validated('ids');
+        $targetMembers = OrganizationMember::whereIn('id', $ids)->get(['id', 'tier', 'division_id']);
+
+        $groupKeys = $targetMembers
+            ->map(fn (OrganizationMember $m) => $m->tier . '|' . ($m->division_id ?? 'none'))
+            ->unique();
+
+        if ($groupKeys->count() > 1) {
+            throw ValidationException::withMessages([
+                'ids' => ['Pengaturan urutan hanya dapat dilakukan dalam satu tingkat atau divisi yang sama.'],
+            ]);
+        }
 
         DB::transaction(function () use ($ids) {
             foreach ($ids as $index => $id) {
@@ -184,6 +237,7 @@ class MemberController extends Controller
         ]);
 
         $members = OrganizationMember::query()
+            ->with('organizationDivision:id,name,icon_key,sort_order')
             ->orderBy('sort_order', 'asc')
             ->orderBy('id', 'asc')
             ->get();
@@ -200,7 +254,9 @@ class MemberController extends Controller
             'id' => $member->id,
             'name' => $member->name,
             'position' => $member->position,
-            'division' => $member->division,
+            'tier' => $member->tier ?? 'anggota',
+            'division_id' => $member->division_id,
+            'division' => $member->organizationDivision?->name ?? $member->division,
             'period' => $member->period,
             'bio' => $member->bio,
             'photo_url' => $member->photo_url,

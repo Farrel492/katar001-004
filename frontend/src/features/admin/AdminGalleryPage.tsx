@@ -73,6 +73,9 @@ export default function AdminGalleryPage() {
   })
   const [isSavingAlbum, setIsSavingAlbum] = useState(false)
   const [confirmDeleteAlbum, setConfirmDeleteAlbum] = useState<AlbumData | null>(null)
+  const [confirmPublishAlbum, setConfirmPublishAlbum] = useState<AlbumData | null>(null)
+  const [isConfirmModalAlbumPublishOpen, setIsConfirmModalAlbumPublishOpen] = useState(false)
+  const [isTogglingAlbumPublish, setIsTogglingAlbumPublish] = useState(false)
 
   const fetchAlbums = useCallback(async () => {
     setIsLoadingAlbums(true)
@@ -129,13 +132,7 @@ export default function AdminGalleryPage() {
     setIsAlbumModalOpen(true)
   }
 
-  const handleSaveAlbum = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!albumFormData.title.trim()) {
-      showToast('Judul album wajib diisi.', 'error')
-      return
-    }
-
+  const executeSaveAlbum = async () => {
     setIsSavingAlbum(true)
     try {
       const payload = {
@@ -154,6 +151,7 @@ export default function AdminGalleryPage() {
         showToast('Album dokumentasi berhasil dibuat.', 'success')
       }
 
+      setIsConfirmModalAlbumPublishOpen(false)
       setIsAlbumModalOpen(false)
       fetchAlbums()
     } catch (err: unknown) {
@@ -162,6 +160,25 @@ export default function AdminGalleryPage() {
     } finally {
       setIsSavingAlbum(false)
     }
+  }
+
+  const handleSaveAlbum = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!albumFormData.title.trim()) {
+      showToast('Judul album wajib diisi.', 'error')
+      return
+    }
+
+    const needsPublishConfirm =
+      (!editingAlbum && albumFormData.status === 'published') ||
+      (editingAlbum && editingAlbum.status !== albumFormData.status)
+
+    if (needsPublishConfirm) {
+      setIsConfirmModalAlbumPublishOpen(true)
+      return
+    }
+
+    await executeSaveAlbum()
   }
 
   const handleDeleteAlbum = async () => {
@@ -176,18 +193,23 @@ export default function AdminGalleryPage() {
     }
   }
 
-  const handleTogglePublishAlbum = async (album: AlbumData) => {
+  const handleConfirmTogglePublishAlbum = async () => {
+    if (!confirmPublishAlbum) return
+    setIsTogglingAlbumPublish(true)
     try {
-      if (album.status === 'published') {
-        await unpublishAdminAlbum(album.id)
-        showToast(`Publikasi "${album.title}" dibatalkan.`, 'info')
+      if (confirmPublishAlbum.status === 'published') {
+        await unpublishAdminAlbum(confirmPublishAlbum.id)
+        showToast(`Publikasi "${confirmPublishAlbum.title}" dibatalkan.`, 'info')
       } else {
-        await publishAdminAlbum(album.id)
-        showToast(`Album "${album.title}" berhasil diterbitkan.`, 'success')
+        await publishAdminAlbum(confirmPublishAlbum.id)
+        showToast(`Album "${confirmPublishAlbum.title}" berhasil diterbitkan.`, 'success')
       }
+      setConfirmPublishAlbum(null)
       fetchAlbums()
     } catch {
       showToast('Gagal mengubah status publikasi album.', 'error')
+    } finally {
+      setIsTogglingAlbumPublish(false)
     }
   }
 
@@ -330,7 +352,7 @@ export default function AdminGalleryPage() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => handleTogglePublishAlbum(album)}
+                                onClick={() => setConfirmPublishAlbum(album)}
                                 title={album.status === 'published' ? 'Jadikan Draft' : 'Terbitkan'}
                               >
                                 {album.status === 'published' ? (
@@ -466,6 +488,42 @@ export default function AdminGalleryPage() {
                         variant="danger"
                         onConfirm={handleDeleteAlbum}
                         onClose={() => setConfirmDeleteAlbum(null)}
+                      />
+
+                      {/* Dialog Konfirmasi Terbitkan / Batal Terbit Album */}
+                      <ConfirmDialog
+                        isOpen={!!confirmPublishAlbum}
+                        title={confirmPublishAlbum?.status === 'published' ? 'Batalkan Publikasi Album?' : 'Terbitkan Album Dokumentasi?'}
+                        description={
+                          confirmPublishAlbum?.status === 'published'
+                            ? `Album "${confirmPublishAlbum?.title}" akan disembunyikan dari warga.`
+                            : `Album "${confirmPublishAlbum?.title}" beserta fotonya akan terlihat oleh semua warga di halaman publik.`
+                        }
+                        confirmLabel={confirmPublishAlbum?.status === 'published' ? 'Ya, Batal Terbit' : 'Ya, Terbitkan'}
+                        variant={confirmPublishAlbum?.status === 'published' ? 'danger' : 'primary'}
+                        isLoading={isTogglingAlbumPublish}
+                        onConfirm={handleConfirmTogglePublishAlbum}
+                        onClose={() => {
+                          if (!isTogglingAlbumPublish) setConfirmPublishAlbum(null)
+                        }}
+                      />
+
+                      {/* Dialog Konfirmasi Perubahan Status Publikasi dari Form Album */}
+                      <ConfirmDialog
+                        isOpen={isConfirmModalAlbumPublishOpen}
+                        title={albumFormData.status === 'published' ? 'Terbitkan Album Dokumentasi?' : 'Simpan Album sebagai Draf?'}
+                        description={
+                          albumFormData.status === 'published'
+                            ? `Album "${albumFormData.title.trim() || 'ini'}" akan terlihat oleh semua warga di halaman publik.`
+                            : `Album "${albumFormData.title.trim() || 'ini'}" akan disembunyikan dari warga.`
+                        }
+                        confirmLabel={albumFormData.status === 'published' ? 'Ya, Terbitkan' : 'Ya, Sembunyikan'}
+                        variant={albumFormData.status === 'published' ? 'primary' : 'danger'}
+                        isLoading={isSavingAlbum}
+                        onConfirm={executeSaveAlbum}
+                        onClose={() => {
+                          if (!isSavingAlbum) setIsConfirmModalAlbumPublishOpen(false)
+                        }}
                       />
                     </div>
                     )

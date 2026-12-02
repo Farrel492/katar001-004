@@ -86,6 +86,7 @@ export default function AdminAspirationPage() {
   const [formPublicReply, setFormPublicReply] = useState<string>('')
   const [formIsPublic, setFormIsPublic] = useState<boolean>(false)
   const [submitting, setSubmitting] = useState<boolean>(false)
+  const [isConfirmPublicChangeOpen, setIsConfirmPublicChangeOpen] = useState<boolean>(false)
 
   // Confirm Delete
   const [deletingId, setDeletingId] = useState<number | null>(null)
@@ -160,7 +161,7 @@ export default function AdminAspirationPage() {
     }
   }
 
-  const handleSaveDetail = async () => {
+  const executeSaveDetail = async () => {
     if (!selectedAspiration) return
 
     // Validasi is_public vs spam/rejected
@@ -180,6 +181,7 @@ export default function AdminAspirationPage() {
 
       showToast('Aspirasi berhasil diperbarui.', 'success')
       setSelectedAspiration(updated)
+      setIsConfirmPublicChangeOpen(false)
       setIsDetailOpen(false)
       loadData()
     } catch (err: unknown) {
@@ -188,6 +190,22 @@ export default function AdminAspirationPage() {
     } finally {
       setSubmitting(false)
     }
+  }
+
+  const handleSaveDetail = async () => {
+    if (!selectedAspiration) return
+
+    if (formIsPublic && (formStatus === 'spam' || formStatus === 'rejected')) {
+      showToast('Aspirasi dengan status spam atau ditolak tidak boleh ditampilkan ke publik.', 'error')
+      return
+    }
+
+    if (formIsPublic !== selectedAspiration.is_public) {
+      setIsConfirmPublicChangeOpen(true)
+      return
+    }
+
+    await executeSaveDetail()
   }
 
   const handleMarkSpam = async () => {
@@ -772,6 +790,24 @@ export default function AdminAspirationPage() {
                             </div>
             )}
                           </Modal>
+
+                          {/* Dialog Konfirmasi Tampil / Sembunyi di Publik */}
+                          <ConfirmDialog
+                            isOpen={isConfirmPublicChangeOpen}
+                            onClose={() => {
+                              if (!submitting) setIsConfirmPublicChangeOpen(false)
+                            }}
+                            onConfirm={() => void executeSaveDetail()}
+                            title={formIsPublic ? 'Tampilkan Aspirasi di Publik?' : 'Sembunyikan Aspirasi dari Publik?'}
+                            description={
+                              formIsPublic
+                                ? `Aspirasi "${selectedAspiration?.subject ?? ''}" beserta tanggapan resmi akan terlihat oleh semua warga di halaman publik (nama warga disamarkan).`
+                                : `Aspirasi "${selectedAspiration?.subject ?? ''}" akan disembunyikan dari warga di halaman publik.`
+                            }
+                            confirmLabel={formIsPublic ? 'Ya, Tampilkan' : 'Ya, Sembunyikan'}
+                            variant={formIsPublic ? 'primary' : 'danger'}
+                            isLoading={submitting}
+                          />
 
                           {/* Dialog Konfirmasi Hapus */}
                           <ConfirmDialog

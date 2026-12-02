@@ -28,6 +28,7 @@ import {
   getPublicMembers,
   type OrganizationProfileData,
   type OrganizationMemberData,
+  type PublicGroupedMembersResponse,
   ApiError,
 } from '@/lib/api'
 import { getActiveLogoUrl, DEFAULT_LOGO_ALT } from '@/lib/branding'
@@ -41,11 +42,69 @@ function getInitials(name: string): string {
     .join('')
 }
 
+const EMPTY_GROUPED_MEMBERS: PublicGroupedMembersResponse = {
+  pelindung: [],
+  ketua: [],
+  pembina: [],
+  wakil: [],
+  inti: [],
+  divisions: [],
+}
+
+function MemberCard({ member }: { member: OrganizationMemberData }) {
+  return (
+    <Card className="flex flex-col">
+      <CardContent className="p-5 flex-1 flex flex-col gap-3">
+        <div className="flex items-center gap-4">
+          {member.photo_url ? (
+            <img
+              src={member.photo_url}
+              alt={`Foto ${member.name}`}
+              width={56}
+              height={56}
+              className="w-14 h-14 rounded-[var(--radius-sm)] object-cover border border-[var(--border-strong)] shrink-0"
+              loading="lazy"
+            />
+          ) : (
+            <div
+              className="w-14 h-14 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] flex items-center justify-center text-base font-bold text-[var(--accent)] shrink-0"
+              aria-hidden="true"
+            >
+              {getInitials(member.name)}
+            </div>
+          )}
+
+          <div className="min-w-0">
+            <h3 className="font-bold text-base sm:text-lg text-[var(--text-main)] leading-snug break-words">
+              {member.name}
+            </h3>
+            <p className="text-sm font-semibold text-[var(--accent)] mt-0.5 break-words">
+              {member.position}
+            </p>
+          </div>
+        </div>
+
+        {member.period && (
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="preview">Periode {member.period}</Badge>
+          </div>
+        )}
+
+        {member.bio && (
+          <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+            {member.bio}
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
 export default function ProfilePage() {
   useDocumentTitle('Profil & Struktur')
 
   const [profile, setProfile] = useState<OrganizationProfileData | null>(null)
-  const [members, setMembers] = useState<OrganizationMemberData[]>([])
+  const [groupedMembers, setGroupedMembers] = useState<PublicGroupedMembersResponse>(EMPTY_GROUPED_MEMBERS)
   const [isLoading, setIsLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
@@ -58,7 +117,7 @@ export default function ProfilePage() {
         getPublicMembers(),
       ])
       setProfile(profileRes.data)
-      setMembers(membersRes.data)
+      setGroupedMembers(membersRes)
     } catch (err: unknown) {
       setErrorMsg(
         err instanceof ApiError
@@ -262,67 +321,58 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              {members.length === 0 ? (
-                <EmptyState
-                  icon={<Users className="w-8 h-8 text-[var(--accent)]" />}
-                  title="Susunan Pengurus Belum Dipublikasikan"
-                  description="Daftar pengurus sedang disiapkan oleh admin."
-                />
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {members.map((member, idx) => (
-                    <Card key={`${member.name}-${idx}`} className="flex flex-col">
-                      <CardContent className="p-6 flex-1 flex flex-col gap-4">
-                        <div className="flex items-center gap-4">
-                          {member.photo_url ? (
-                            <img
-                              src={member.photo_url}
-                              alt={`Foto ${member.name}`}
-                              width={56}
-                              height={56}
-                              className="w-14 h-14 rounded-[var(--radius-sm)] object-cover border border-[var(--border-strong)] shrink-0"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <div
-                              className="w-14 h-14 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] flex items-center justify-center text-base font-bold text-[var(--accent)] shrink-0"
-                              aria-hidden="true"
-                            >
-                              {getInitials(member.name)}
-                            </div>
-                          )}
+              {(() => {
+                const topTierList: Array<{ label: string; items: OrganizationMemberData[] }> = [
+                  { label: 'Pelindung', items: groupedMembers.pelindung },
+                  { label: 'Ketua', items: groupedMembers.ketua },
+                  { label: 'Pembina', items: groupedMembers.pembina },
+                  { label: 'Wakil Ketua', items: groupedMembers.wakil },
+                  { label: 'Pengurus Inti', items: groupedMembers.inti },
+                ].filter((g) => g.items.length > 0)
 
-                          <div className="min-w-0">
-                            <h3 className="font-bold text-base sm:text-lg text-[var(--text-main)] leading-snug break-words">
-                              {member.name}
-                            </h3>
-                            <p className="text-sm font-semibold text-[var(--accent)] mt-0.5 break-words">
-                              {member.position}
-                            </p>
-                          </div>
+                const activeDivisions = groupedMembers.divisions.filter((d) => d.members.length > 0)
+                const hasAnyMember = topTierList.length > 0 || activeDivisions.length > 0
+
+                if (!hasAnyMember) {
+                  return (
+                    <EmptyState
+                      icon={<Users className="w-8 h-8 text-[var(--accent)]" />}
+                      title="Susunan Pengurus Belum Dipublikasikan"
+                      description="Daftar pengurus sedang disiapkan oleh admin."
+                    />
+                  )
+                }
+
+                return (
+                  <div className="space-y-8">
+                    {topTierList.map((group) => (
+                      <div key={group.label} className="space-y-3">
+                        <h3 className="text-base sm:text-lg font-bold text-[var(--text-main)] border-b border-[var(--border-hairline)] pb-2">
+                          {group.label}
+                        </h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                          {group.items.map((member, idx) => (
+                            <MemberCard key={`${group.label}-${member.name}-${idx}`} member={member} />
+                          ))}
                         </div>
+                      </div>
+                    ))}
 
-                        {(member.division || member.period) && (
-                          <div className="flex flex-wrap gap-2">
-                            {member.division && (
-                              <Badge variant="draft">{member.division}</Badge>
-                            )}
-                            {member.period && (
-                              <Badge variant="preview">Periode {member.period}</Badge>
-                            )}
-                          </div>
-                        )}
-
-                        {member.bio && (
-                          <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-                            {member.bio}
-                          </p>
-                        )}
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
+                    {activeDivisions.map((division) => (
+                      <div key={division.id} className="space-y-3">
+                        <h3 className="text-base sm:text-lg font-bold text-[var(--text-main)] border-b border-[var(--border-hairline)] pb-2">
+                          Divisi {division.name}
+                        </h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                          {division.members.map((member, idx) => (
+                            <MemberCard key={`div-${division.id}-${member.name}-${idx}`} member={member} />
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )
+              })()}
             </section>
 
             {/* 5. Kontak Resmi */}

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
@@ -11,9 +12,20 @@ class OrganizationMember extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const TIERS = [
+        'pelindung',
+        'ketua',
+        'pembina',
+        'wakil',
+        'inti',
+        'anggota',
+    ];
+
     protected $fillable = [
         'name',
         'position',
+        'tier',
+        'division_id',
         'division',
         'period',
         'bio',
@@ -25,6 +37,7 @@ class OrganizationMember extends Model
     protected function casts(): array
     {
         return [
+            'division_id' => 'integer',
             'sort_order' => 'integer',
             'is_visible' => 'boolean',
         ];
@@ -33,6 +46,11 @@ class OrganizationMember extends Model
     protected $appends = [
         'photo_url',
     ];
+
+    public function organizationDivision(): BelongsTo
+    {
+        return $this->belongsTo(OrganizationDivision::class, 'division_id');
+    }
 
     public function getPhotoUrlAttribute(): ?string
     {

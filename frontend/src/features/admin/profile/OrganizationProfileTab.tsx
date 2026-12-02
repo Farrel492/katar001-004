@@ -259,6 +259,7 @@ export default function OrganizationProfileTab({
           <ImageUploadField
             label="Logo Organisasi"
             currentUrl={profile?.logo_url ?? null}
+            aspect="1:1"
             onUpload={handleLogoUpload}
             onDelete={profile?.logo_url ? handleLogoDelete : undefined}
             fallbackText={form.short_name?.slice(0, 3).toUpperCase() || 'KT'}

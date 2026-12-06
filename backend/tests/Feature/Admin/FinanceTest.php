@@ -496,43 +496,14 @@ class FinanceTest extends TestCase
             ->assertStatus(422);
     }
 
-    /** 12. Ekspor CSV melindungi formula injection dan menyertakan UTF-8 BOM. */
-    public function test_csv_export_protects_formula_injection_and_includes_bom(): void
-    {
-        FinanceTransaction::create([
-            'type' => 'income',
-            'category_id' => $this->catIncome->id,
-            'amount' => 100000,
-            'transaction_date' => '2026-06-15',
-            'description' => '=1+1 DDE Command Test',
-            'counterparty' => '@MaliciousUser',
-            'status' => 'published',
-            'published_at' => now(),
-        ]);
-
-        $response = $this->actingAs($this->admin)
-            ->get('/api/admin/finance/export?year=2026');
-
-        $response->assertStatus(200);
-        $this->assertTrue($response->headers->contains('content-type', 'text/csv; charset=UTF-8'));
-
-        $content = $response->streamedContent();
-
-        // 1. Cek adanya BOM UTF-8 di byte awal
-        $this->assertStringStartsWith("\xEF\xBB\xBF", $content);
-
-        // 2. Cek formula injection disanitasi dengan awalan single quote (')
-        $this->assertStringContainsString("'=1+1 DDE Command Test", $content);
-        $this->assertStringContainsString("'@MaliciousUser", $content);
-    }
-
     /** 13. Unauthenticated requests to admin routes return 401. */
     public function test_admin_routes_require_authentication(): void
     {
         $this->getJson('/api/admin/finance/categories')->assertStatus(401);
         $this->getJson('/api/admin/finance/settings')->assertStatus(401);
         $this->getJson('/api/admin/finance/transactions')->assertStatus(401);
-        $this->getJson('/api/admin/finance/export')->assertStatus(401);
+        $this->getJson('/api/admin/finance/export/year?year=2026')->assertStatus(401);
+        $this->getJson('/api/admin/finance/export/month?month=2026-12')->assertStatus(401);
     }
 
     /** 14. Admin dan Superadmin sama-sama bisa CRUD, publish, dan koreksi transaksi. */

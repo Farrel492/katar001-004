@@ -51,6 +51,7 @@ import {
   getAdminFinanceSettings,
   updateAdminFinanceSettings,
   regenerateAdminFinanceCode,
+  downloadAdminFinanceExcel,
   createAdminFinanceTransaction,
   updateAdminFinanceTransaction,
   deleteAdminFinanceTransaction,
@@ -75,6 +76,21 @@ const MONTH_FULL_NAMES = [
 
 const PROOF_ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const PROOF_MAX_BYTES = 2 * 1024 * 1024
+
+function getCurrentJakartaMonthYear(): { year: string; month: string } {
+  const now = new Date()
+  const parts = new Intl.DateTimeFormat('en-US', {
+    month: 'numeric',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  }).formatToParts(now)
+  const monthNum = Number(parts.find((p) => p.type === 'month')?.value || now.getMonth() + 1)
+  const yearNum = Number(parts.find((p) => p.type === 'year')?.value || now.getFullYear())
+  return {
+    year: String(yearNum),
+    month: String(monthNum).padStart(2, '0'),
+  }
+}
 
 function getAdminYearOptions(): number[] {
   const now = new Date()
@@ -104,6 +120,13 @@ export default function AdminFinancePage() {
 
   // Filter & Pencarian (Tahun Dinamis: 2020..tahun berjalan + 10)
   const adminYearOptions = getAdminYearOptions()
+  const initialJakartaPeriod = getCurrentJakartaMonthYear()
+  const [exportYear, setExportYear] = useState(initialJakartaPeriod.year)
+  const [exportMonthYear, setExportMonthYear] = useState(initialJakartaPeriod.year)
+  const [exportMonthPart, setExportMonthPart] = useState(initialJakartaPeriod.month)
+  const [downloadingYear, setDownloadingYear] = useState(false)
+  const [downloadingMonth, setDownloadingMonth] = useState(false)
+
   const [filterYearPart, setFilterYearPart] = useState('')
   const [filterMonthPart, setFilterMonthPart] = useState('')
   const filterMonth = filterYearPart
@@ -605,11 +628,30 @@ export default function AdminFinancePage() {
     }
   }
 
-  // Ekspor CSV
-  const handleExportCsv = () => {
-    const params = new URLSearchParams()
-    if (filterMonth) params.set('month', filterMonth)
-    window.location.href = `/api/admin/finance/export?${params.toString()}`
+  // Ekspor Excel (.xlsx)
+  const handleDownloadExcelYear = async () => {
+    try {
+      setDownloadingYear(true)
+      await downloadAdminFinanceExcel('year', exportYear)
+    } catch (err: unknown) {
+      const msg = err instanceof ApiError ? err.message : 'Gagal mengunduh laporan Excel tahunan.'
+      showToast(msg, 'error')
+    } finally {
+      setDownloadingYear(false)
+    }
+  }
+
+  const handleDownloadExcelMonth = async () => {
+    const monthParam = `${exportMonthYear}-${exportMonthPart}`
+    try {
+      setDownloadingMonth(true)
+      await downloadAdminFinanceExcel('month', monthParam)
+    } catch (err: unknown) {
+      const msg = err instanceof ApiError ? err.message : 'Gagal mengunduh laporan Excel bulanan.'
+      showToast(msg, 'error')
+    } finally {
+      setDownloadingMonth(false)
+    }
   }
 
   return (
@@ -633,16 +675,6 @@ export default function AdminFinancePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleExportCsv}
-            className="min-h-[44px] cursor-pointer"
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Ekspor CSV
-          </Button>
-
           <Button
             variant="secondary"
             size="sm"
@@ -924,6 +956,80 @@ export default function AdminFinancePage() {
                       </p>
                     </div>
                   )}
+                </CardContent>
+              </Card>
+
+              {/* Panel Ekspor Excel (.xlsx) */}
+              <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
+                <CardHeader className="p-4 sm:p-5 pb-3 border-b border-[var(--border-hairline)]">
+                  <CardTitle className="text-base font-bold text-[var(--text-main)]">
+                    Ekspor Excel
+                  </CardTitle>
+                  <CardDescription className="text-xs text-[var(--text-muted)] mt-0.5">
+                    Unduh laporan kas terbit dalam format .xlsx per tahun atau per bulan.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Ekspor Per Tahun */}
+                  <div className="p-3.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end gap-3">
+                    <div className="flex-1 min-w-0">
+                      <Select
+                        label="Pilih Tahun"
+                        value={exportYear}
+                        onChange={(e) => setExportYear(e.target.value)}
+                        options={adminYearOptions.map((y) => ({
+                          value: String(y),
+                          label: `Tahun ${y}`,
+                        }))}
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => void handleDownloadExcelYear()}
+                      disabled={downloadingYear}
+                      className="min-h-[44px] shrink-0"
+                    >
+                      <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+                      {downloadingYear ? 'Mengunduh...' : 'Unduh tahun ini'}
+                    </Button>
+                  </div>
+
+                  {/* Ekspor Per Bulan */}
+                  <div className="p-3.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end gap-3">
+                    <div className="flex-1 min-w-0 grid grid-cols-2 gap-2">
+                      <Select
+                        label="Pilih Bulan"
+                        value={exportMonthPart}
+                        onChange={(e) => setExportMonthPart(e.target.value)}
+                        options={MONTH_FULL_NAMES.map((name, idx) => ({
+                          value: String(idx + 1).padStart(2, '0'),
+                          label: name,
+                        }))}
+                      />
+                      <Select
+                        label="Tahun Bulan"
+                        value={exportMonthYear}
+                        onChange={(e) => setExportMonthYear(e.target.value)}
+                        options={adminYearOptions.map((y) => ({
+                          value: String(y),
+                          label: String(y),
+                        }))}
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => void handleDownloadExcelMonth()}
+                      disabled={downloadingMonth}
+                      className="min-h-[44px] shrink-0"
+                    >
+                      <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+                      {downloadingMonth ? 'Mengunduh...' : 'Unduh bulan ini'}
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
 

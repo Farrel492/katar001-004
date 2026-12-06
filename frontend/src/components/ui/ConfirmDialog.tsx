@@ -44,7 +44,7 @@ export function ConfirmDialog({
           <div
             className={
               variant === 'danger'
-                ? 'w-10 h-10 rounded-xl bg-[var(--danger-surface)] border border-[var(--danger-border)] text-[var(--danger)] flex items-center justify-center shrink-0'
+                ? 'soft-shake w-10 h-10 rounded-xl bg-[var(--danger-surface)] border border-[var(--danger-border)] text-[var(--danger)] flex items-center justify-center shrink-0'
                 : 'w-10 h-10 rounded-xl bg-[var(--warning-surface)] border border-[var(--warning-border)] text-[var(--accent)] flex items-center justify-center shrink-0'
             }
           >

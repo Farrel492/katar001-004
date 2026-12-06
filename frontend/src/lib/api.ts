@@ -1240,6 +1240,59 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     return `/api/admin/finance/transactions/${id}/proof`;
   }
 
+  export async function downloadAdminFinanceExcel(
+    mode: 'year' | 'month',
+    value: string,
+  ): Promise<void> {
+    const query = mode === 'year'
+      ? `year=${encodeURIComponent(value)}`
+      : `month=${encodeURIComponent(value)}`;
+    const url = `/api/admin/finance/export/${mode}?${query}`;
+    const xsrfToken = getXsrfToken();
+
+    const response = await fetch(url, {
+      method: 'GET',
+      credentials: 'include',
+      headers: {
+        Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        ...(xsrfToken ? { 'X-XSRF-TOKEN': xsrfToken } : {}),
+      },
+    });
+
+    if (!response.ok) {
+      if (response.status === 401 && typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+        window.location.href = '/loginadminkatar';
+      }
+      const contentType = response.headers.get('content-type') ?? '';
+      const payload = contentType.includes('application/json')
+        ? await response.json().catch(() => null)
+        : null;
+      throw new ApiError(
+        payload?.message || `Gagal mengunduh berkas Excel (Status: ${response.status})`,
+        response.status,
+        payload,
+      );
+    }
+
+    const disposition = response.headers.get('content-disposition') ?? '';
+    const match = disposition.match(/filename\*?=(?:UTF-8'')?"?([^";\r\n]+)"?/i);
+    const filename = match?.[1] || `kas-karang-taruna-${value}.xlsx`;
+
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    try {
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
   /* ============================================================================
    * Dashboard Admin
    * ============================================================================ */

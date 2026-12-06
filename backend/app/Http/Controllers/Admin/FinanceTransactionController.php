@@ -14,7 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FinanceTransactionController extends Controller
 {
@@ -326,89 +325,5 @@ class FinanceTransactionController extends Controller
         }
 
         return Storage::disk('local')->response($transaction->proof_path);
-    }
-
-    public function export(Request $request): StreamedResponse
-    {
-        $query = FinanceTransaction::query()->with('category:id,name,type');
-
-        if ($request->filled('month')) {
-            $month = trim($request->query('month'));
-            $query->where('transaction_date', 'like', "{$month}%");
-        } elseif ($request->filled('year')) {
-            $year = trim($request->query('year'));
-            $query->where('transaction_date', 'like', "{$year}%");
-        }
-
-        $transactions = $query->orderBy('transaction_date', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
-
-        AuditLogger::log($request->user(), 'finance_exported', $request, [
-            'month' => $request->query('month'),
-            'year' => $request->query('year'),
-            'count' => $transactions->count(),
-        ]);
-
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="laporan-keuangan-' . date('Ymd-His') . '.csv"',
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ];
-
-        // Fungsi sanitasi formula injection
-        $sanitize = function ($value): string {
-            $str = (string) $value;
-            if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-                return "'" . $str;
-            }
-            return $str;
-        };
-
-        return response()->stream(function () use ($transactions, $sanitize) {
-            $handle = fopen('php://output', 'w');
-
-            // BOM UTF-8 untuk Excel
-            fwrite($handle, "\xEF\xBB\xBF");
-
-            // Header CSV
-            fputcsv($handle, [
-                'ID Transaksi',
-                'Tanggal',
-                'Jenis',
-                'Kategori',
-                'Nominal (Rp)',
-                'Keterangan',
-                'Pihak Terkait',
-                'Status',
-                'Koreksi',
-                'Alasan Koreksi',
-            ]);
-
-            foreach ($transactions as $tx) {
-                $dateStr = is_string($tx->transaction_date) ? $tx->transaction_date : $tx->transaction_date->toDateString();
-                $typeLabel = $tx->type === 'income' ? 'Pemasukan' : 'Pengeluaran';
-                $catName = $tx->category ? $tx->category->name : '-';
-                $counterparty = $tx->counterparty ?: '-';
-                $isCorrection = $tx->corrects_id ? 'Ya' : 'Tidak';
-
-                fputcsv($handle, [
-                    $sanitize($tx->id),
-                    $sanitize($dateStr),
-                    $sanitize($typeLabel),
-                    $sanitize($catName),
-                    $sanitize((int) $tx->amount),
-                    $sanitize($tx->description),
-                    $sanitize($counterparty),
-                    $sanitize($tx->status),
-                    $sanitize($isCorrection),
-                    $sanitize($tx->correction_reason ?: '-'),
-                ]);
-            }
-
-            fclose($handle);
-        }, 200, $headers);
     }
 }

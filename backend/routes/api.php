@@ -16,6 +16,7 @@ use App\Http\Controllers\Public\AspirationController as PublicAspirationControll
 use App\Http\Controllers\Public\FinanceController as PublicFinanceController;
 use App\Http\Controllers\Admin\AspirationController as AdminAspirationController;
 use App\Http\Controllers\Admin\FinanceCategoryController;
+use App\Http\Controllers\Admin\FinanceExportController;
 use App\Http\Controllers\Admin\FinanceSettingController;
 use App\Http\Controllers\Admin\FinanceTransactionController;
 use Illuminate\Http\Request;
@@ -159,8 +160,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::delete('{category}', [FinanceCategoryController::class, 'destroy'])->name('destroy');
             });
 
-            // Ekspor CSV
-            Route::get('export', [FinanceTransactionController::class, 'export'])->name('export');
+            // Ekspor Excel (.xlsx)
+            Route::get('export/year', [FinanceExportController::class, 'year'])->name('export.year');
+            Route::get('export/month', [FinanceExportController::class, 'month'])->name('export.month');
 
             // Transaksi Keuangan
             Route::prefix('transactions')->name('transactions.')->group(function () {

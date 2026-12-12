@@ -27,6 +27,7 @@ import {
   type ToastType,
   Spinner,
   EmptyState,
+  DateTimePicker,
 } from '@/components/ui'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
@@ -530,27 +531,24 @@ export default function AdminAgendaPage() {
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <FormField label="Waktu Mulai" required errorMessage={eventFormErrors.starts_at}>
-                                <Input
-                                  type="datetime-local"
-                                  value={eventFormData.starts_at}
-                                  onChange={(e) => {
-                                    setEventFormData({ ...eventFormData, starts_at: e.target.value })
-                                    setIsEventDirty(true)
-                                  }}
-                                />
-                              </FormField>
+                              <DateTimePicker
+                                label="Tanggal Mulai *"
+                                value={eventFormData.starts_at}
+                                errorMessage={eventFormErrors.starts_at}
+                                onChange={(v) => {
+                                  setEventFormData({ ...eventFormData, starts_at: v })
+                                  setIsEventDirty(true)
+                                }}
+                              />
 
-                              <FormField label="Waktu Selesai (Opsional)">
-                                <Input
-                                  type="datetime-local"
-                                  value={eventFormData.ends_at}
-                                  onChange={(e) => {
-                                    setEventFormData({ ...eventFormData, ends_at: e.target.value })
-                                    setIsEventDirty(true)
-                                  }}
-                                />
-                              </FormField>
+                              <DateTimePicker
+                                label="Tanggal Selesai (Opsional)"
+                                value={eventFormData.ends_at}
+                                onChange={(v) => {
+                                  setEventFormData({ ...eventFormData, ends_at: v })
+                                  setIsEventDirty(true)
+                                }}
+                              />
                             </div>
 
                             <FormField label="Lokasi Acara">

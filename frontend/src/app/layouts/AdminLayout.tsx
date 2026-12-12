@@ -62,6 +62,7 @@ function AdminLayoutContent() {
   const [newAspirationsCount, setNewAspirationsCount] = useState<number>(0)
   const [profile, setProfile] = useState<OrganizationProfileData | null>(null)
 
+  const compact = isSidebarCollapsed && !isMobileDrawerOpen
   const { currentUser, isLoading, logout } = useAdminAuth()
   const location = useLocation()
   const menuButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -217,7 +218,7 @@ function AdminLayoutContent() {
         aria-modal={isMobileDrawerOpen ? 'true' : undefined}
         className={cn(
           'fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] transition-transform duration-200 flex flex-col',
-          isSidebarCollapsed ? 'md:w-20' : 'md:w-64',
+          compact ? 'md:w-20' : 'md:w-64',
           isMobileDrawerOpen
             ? 'translate-x-0 pointer-events-auto visible'
             : '-translate-x-full pointer-events-none invisible md:translate-x-0 md:pointer-events-auto md:visible',
@@ -225,11 +226,16 @@ function AdminLayoutContent() {
         aria-label="Navigasi Panel Admin"
       >
         {/* Header Sidebar */}
-        <div className="h-16 sm:h-18 shrink-0 flex items-center justify-between gap-2 px-4 border-b border-[var(--border-hairline)]">
+        <div
+          className={cn(
+            'shrink-0 flex border-b border-[var(--border-hairline)]',
+            compact ? 'flex-col items-center gap-2 px-2 py-3' : 'h-16 sm:h-18 items-center justify-between gap-2 px-4',
+          )}
+        >
           <Link
             to={isPasswordChangeRequired ? '/admin/ganti-sandi' : '/admin'}
             onClick={() => setIsMobileDrawerOpen(false)}
-            className="flex items-center gap-3 min-w-0 flex-1 overflow-hidden focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-[var(--radius-sm)] p-1 min-h-[44px]"
+            className={cn('flex items-center gap-3 min-w-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-[var(--radius-sm)] p-1 min-h-[44px]', compact ? 'justify-center' : 'flex-1')}
           >
             <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--border-strong)] bg-black shrink-0 flex items-center justify-center">
               <img
@@ -240,7 +246,7 @@ function AdminLayoutContent() {
                 className="w-full h-full object-cover scale-105 rounded-full"
               />
             </div>
-            {!isSidebarCollapsed && (
+            {!compact && (
               <span className="flex flex-col min-w-0">
                 <span className="font-bold text-sm text-[var(--text-main)] tracking-tight leading-tight truncate">
                   Admin Portal
@@ -256,9 +262,9 @@ function AdminLayoutContent() {
             type="button"
             onClick={() => setIsSidebarCollapsed((prev) => !prev)}
             className="hidden md:flex shrink-0 items-center justify-center w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
-            aria-label={isSidebarCollapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+            aria-label={compact ? 'Perluas sidebar' : 'Ciutkan sidebar'}
           >
-            {isSidebarCollapsed ? (
+            {compact ? (
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             ) : (
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -285,7 +291,7 @@ function AdminLayoutContent() {
         <nav className="flex-1 py-4 px-3 space-y-5 overflow-y-auto" aria-label="Menu Administrasi">
           {navGroups.map((group, gIdx) => (
             <div key={group.group ?? `root-${gIdx}`} className="space-y-1">
-              {group.group && !isSidebarCollapsed && (
+              {group.group && !compact && (
                 <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-faint)]">
                   {group.group}
                 </div>
@@ -306,7 +312,7 @@ function AdminLayoutContent() {
                       )}
                     >
                       <Icon className="w-5 h-5 shrink-0" aria-hidden={true} />
-                      {!isSidebarCollapsed && (
+                      {!compact && (
                         <span className="truncate flex-1">{item.label}</span>
                       )}
                     </div>
@@ -333,14 +339,14 @@ function AdminLayoutContent() {
                       <>
                         <div className="relative shrink-0">
                           <Icon className="w-5 h-5 shrink-0" aria-hidden={true} />
-                          {isSidebarCollapsed && item.to === '/admin/aspirasi' && newAspirationsCount > 0 && (
+                          {compact && item.to === '/admin/aspirasi' && newAspirationsCount > 0 && (
                             <span
                               className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[var(--accent)] rounded-full ring-2 ring-[var(--bg-surface)]"
                               title={`${newAspirationsCount} aspirasi baru`}
                             />
                           )}
                         </div>
-                        {!isSidebarCollapsed && (
+                        {!compact && (
                           <>
                             <span
                               className="truncate flex-1"
@@ -380,11 +386,11 @@ function AdminLayoutContent() {
             rel="noopener noreferrer"
             className={cn(
               'flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors px-3 min-h-[44px] rounded-[var(--radius-sm)]',
-              isSidebarCollapsed && 'justify-center px-0',
+              compact && 'justify-center px-0',
             )}
           >
             <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-            {!isSidebarCollapsed && <span>Buka Halaman Warga</span>}
+            {!compact && <span>Buka Halaman Warga</span>}
           </Link>
         </div>
       </aside>
@@ -472,7 +478,9 @@ function AdminLayoutContent() {
         </header>
 
         <main className="flex-1 p-4 sm:p-8 min-w-0">
-          <Outlet />
+          <div key={location.pathname} className="pop-in">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

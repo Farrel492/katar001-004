@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Image as ImageIcon, Calendar, X, ChevronLeft, ChevronRight } from 'lucide-react'
-import { Container, Spinner, EmptyState, Button } from '@/components/ui'
+import { Container, Spinner, EmptyState, Button, Reveal } from '@/components/ui'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { getPublicAlbumDetail, type AlbumData } from '@/lib/api'
 import { formatDate } from '@/lib/format'
@@ -192,14 +192,14 @@ export default function AlbumDetailPage() {
                     ) : (
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 pt-6">
                         {photos.map((photo, index) => (
+                          <Reveal key={photo.id} index={index % 4}>
                           <button
                             type="button"
-                            key={photo.id}
                             onClick={(e) => {
                               triggerRef.current = e.currentTarget
                               setLightboxIndex(index)
                             }}
-                            className="group relative aspect-square rounded-[var(--radius-lg)] overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)] cursor-pointer"
+                            className="group relative block w-full aspect-square rounded-[var(--radius-lg)] overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)] cursor-pointer"
                             aria-label={`Buka foto: ${photo.caption || `Foto ke-${index + 1}`}`}
                           >
                             <img
@@ -208,14 +208,15 @@ export default function AlbumDetailPage() {
                               width={400}
                               height={400}
                               loading="lazy"
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                             />
                             {photo.caption && (
-                                <div className="absolute inset-x-0 bottom-0 bg-black/80 px-3 py-2 text-left">
-                                  <p className="text-xs text-[var(--text-main)] line-clamp-1">{photo.caption}</p>
+                                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-3 pb-3 pt-8 text-left">
+                                  <p className="text-sm font-medium leading-snug text-[var(--text-main)] line-clamp-2">{photo.caption}</p>
                                 </div>
                 )}
                               </button>
+                          </Reveal>
                             ))}
                           </div>
                         )}
@@ -228,7 +229,7 @@ export default function AlbumDetailPage() {
                             role="dialog"
                             aria-modal="true"
                             aria-label="Penampil Foto Dokumentasi"
-                            className="fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-4 sm:p-6 outline-none"
+                            className="pop-in fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-4 sm:p-6 outline-none"
                           >
                                 <div className="flex items-center justify-between gap-4">
                                   <span className="text-xs sm:text-sm text-[var(--text-muted)] tabular-nums">
@@ -277,7 +278,7 @@ export default function AlbumDetailPage() {
 
                                   <div className="text-center py-2">
                                     {activePhoto.caption ? (
-                                        <p className="text-sm text-[var(--text-main)] max-w-xl mx-auto px-4 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] border border-[var(--border-hairline)] inline-block">
+                                        <p className="text-base leading-relaxed text-[var(--text-main)] max-w-2xl mx-auto px-5 py-3 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-strong)] border-l-2 border-l-[var(--accent)] inline-block text-left">
                                           {activePhoto.caption}
                                         </p>
                                         ) : (

@@ -13,10 +13,11 @@ interface ListboxProps {
     options: ListboxOption[]
     onChange: (value: string) => void
     className?: string
+    disabled?: boolean
 }
 
 /** Pilihan kustom: tombol besar + daftar ber-style, bisa dipakai keyboard. */
-export function Listbox({ label, value, options, onChange, className }: ListboxProps) {
+export function Listbox({ label, value, options, onChange, className, disabled }: ListboxProps) {
     const id = useId()
     const [open, setOpen] = useState(false)
     const [active, setActive] = useState(0)
@@ -70,6 +71,7 @@ export function Listbox({ label, value, options, onChange, className }: ListboxP
             </span>
             <button
                 type="button"
+                disabled={disabled}
                 role="combobox"
                 aria-haspopup="listbox"
                 aria-expanded={open}
@@ -78,7 +80,7 @@ export function Listbox({ label, value, options, onChange, className }: ListboxP
                 aria-activedescendant={open ? `${id}-opt-${active}` : undefined}
                 onClick={() => (open ? setOpen(false) : openList())}
                 onKeyDown={onKeyDown}
-                className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-base)] px-3.5 text-left text-sm text-[var(--text-main)] transition-colors hover:border-[var(--accent)]"
+                className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--bg-base)] px-3.5 text-left text-sm text-[var(--text-main)] transition-colors hover:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[var(--border-hairline)]"
             >
                 <span className="truncate">{selected?.label}</span>
                 <ChevronDown className={cn('h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform', open && 'rotate-180')} aria-hidden="true" />

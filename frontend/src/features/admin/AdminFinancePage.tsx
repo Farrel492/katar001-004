@@ -40,6 +40,7 @@ import {
   type ToastType,
   Spinner,
   EmptyState,
+  DatePicker,
 } from '@/components/ui'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
@@ -1422,15 +1423,7 @@ export default function AdminFinancePage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {/* Tanggal */}
-                      <FormField htmlFor="tx-date" label="Tanggal Transaksi" required>
-                        <Input
-                          id="tx-date"
-                          type="date"
-                          value={txDate}
-                          onChange={(e) => setTxDate(e.target.value)}
-                          required
-                        />
-                      </FormField>
+                      <DatePicker label="Tanggal Transaksi" value={txDate} onChange={setTxDate} minYear={2015} />
 
                       {/* Pihak Terkait */}
                       <FormField htmlFor="tx-counterparty" label="Pihak Terkait (Warga / Toko / Rekanan)">
@@ -1708,15 +1701,7 @@ export default function AdminFinancePage() {
                           />
                         </FormField>
 
-                        <FormField htmlFor="opening-date" label="Tanggal Pembukuan Saldo Awal" required>
-                          <Input
-                            id="opening-date"
-                            type="date"
-                            value={openingDateInput}
-                            onChange={(e) => setOpeningDateInput(e.target.value)}
-                            required
-                          />
-                        </FormField>
+                        <DatePicker label="Tanggal Pembukuan Saldo Awal" value={openingDateInput} onChange={setOpeningDateInput} minYear={2015} />
 
                           <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border-hairline)]">
                             <Button

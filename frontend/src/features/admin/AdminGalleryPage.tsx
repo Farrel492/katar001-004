@@ -27,6 +27,7 @@ import {
   type ToastType,
   Spinner,
   EmptyState,
+  DatePicker,
 } from '@/components/ui'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
@@ -437,13 +438,12 @@ export default function AdminGalleryPage() {
                           </FormField>
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <FormField label="Tanggal Kegiatan">
-                              <Input
-                                type="date"
-                                value={albumFormData.taken_at}
-                                onChange={(e) => setAlbumFormData({ ...albumFormData, taken_at: e.target.value })}
-                              />
-                            </FormField>
+                            <DatePicker
+                              label="Tanggal Kegiatan"
+                              value={albumFormData.taken_at}
+                              onChange={(v) => setAlbumFormData({ ...albumFormData, taken_at: v })}
+                              minYear={2015}
+                            />
 
                             <FormField label="Status Publikasi">
                               <Select

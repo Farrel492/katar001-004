@@ -9,10 +9,11 @@ import {
   CardHeader,
   CardTitle,
   Container,
-  Input,
+  FloatingInput,
 } from '@/components/ui'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { loginAdmin, getPublicProfile } from '@/lib/api'
+import { loginAdmin, getPublicProfile, ApiError } from '@/lib/api'
+import { cn } from '@/lib/utils'
 import { getActiveLogoUrl, DEFAULT_LOGO_ALT } from '@/lib/branding'
 
 export default function AdminLoginPage() {
@@ -24,6 +25,8 @@ export default function AdminLoginPage() {
   const [logoUrl, setLogoUrl] = useState<string | null>(null)
   const navigate = useNavigate()
   const [errorMsg, setErrorMsg] = useState('')
+  const [shakeKey, setShakeKey] = useState(0)
+  const [credError, setCredError] = useState(false)
 
   useEffect(() => {
     getPublicProfile()
@@ -36,6 +39,7 @@ export default function AdminLoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMsg('')
+    setCredError(false)
     setIsLoading(true)
 
     try {
@@ -46,6 +50,9 @@ export default function AdminLoginPage() {
         navigate('/admin')
       }
     } catch (err: unknown) {
+      // Getar + tanda merah pada kedua kolom (pesan tetap generik dari server)
+      if (!(err instanceof ApiError && err.status === 429)) setCredError(true)
+      setShakeKey((k) => k + 1)
       if (err instanceof Error && err.message) {
         setErrorMsg(err.message)
       } else {
@@ -96,24 +103,24 @@ export default function AdminLoginPage() {
                     </div>
                   )}
 
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <Input
+                  <form key={shakeKey} onSubmit={handleSubmit} className={cn('space-y-4', shakeKey > 0 && 'soft-shake')}>
+                    <FloatingInput
                       label="Username atau Email"
                       type="text"
-                      placeholder="Masukkan username atau email"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       autoComplete="username"
+                      invalid={credError}
                       required
                     />
 
-                    <Input
+                    <FloatingInput
                       label="Kata Sandi"
                       type="password"
-                      placeholder="Masukkan kata sandi"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       autoComplete="current-password"
+                      invalid={credError}
                       required
                     />
 

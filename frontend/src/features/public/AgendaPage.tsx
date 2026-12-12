@@ -1,41 +1,36 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Calendar, MapPin, Clock, Tag, ArrowRight } from 'lucide-react'
-import { Container, PageHeader, EmptyState, ErrorState, Badge, Spinner, Button, Card } from '@/components/ui'
+import { Calendar, MapPin, Clock, ArrowRight } from 'lucide-react'
+import { Container, PageHeader, EmptyState, ErrorState, Badge, Spinner, Button, Card, FilterChips, Reveal } from '@/components/ui'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { getPublicEvents, type EventData } from '@/lib/api'
 
-function getDateBlockParts(dateInput: string): { dayNum: string; monthShort: string; time: string } {
+function getDateBlockParts(dateInput: string): { dayNum: string; monthShort: string; year: string; weekday: string; time: string } {
+  const empty = { dayNum: '-', monthShort: '-', year: '', weekday: '', time: '-' }
   try {
     const d = new Date(dateInput)
-    if (Number.isNaN(d.getTime())) return { dayNum: '-', monthShort: '-', time: '-' }
-
-    const dayNum = new Intl.DateTimeFormat('id-ID', {
-      day: '2-digit',
-      timeZone: 'Asia/Jakarta',
-    }).format(d)
-
-    const monthShort = new Intl.DateTimeFormat('id-ID', {
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'Asia/Jakarta',
-    }).format(d)
-
-    const time =
-      new Intl.DateTimeFormat('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: 'Asia/Jakarta',
-        hour12: false,
-      })
-        .format(d)
-        .replace(':', '.') + ' WIB'
-
-    return { dayNum, monthShort, time }
+    if (Number.isNaN(d.getTime())) return empty
+    const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', ...o }).format(d)
+    return {
+      dayNum: f({ day: '2-digit' }),
+      monthShort: f({ month: 'short' }).replace('.', ''),
+      year: f({ year: 'numeric' }),
+      weekday: f({ weekday: 'long' }),
+      time: f({ hour: '2-digit', minute: '2-digit', hour12: false }).replace(':', '.') + ' WIB',
+    }
   } catch {
-    return { dayNum: '-', monthShort: '-', time: '-' }
+    return empty
   }
 }
+
+const CATEGORY_OPTIONS = [
+  { value: '', label: 'Semua' },
+  { value: 'Kegiatan', label: 'Kegiatan Umum' },
+  { value: 'Bakti Sosial', label: 'Bakti Sosial' },
+  { value: 'Rapat', label: 'Rapat' },
+  { value: 'Olahraga', label: 'Olahraga' },
+  { value: 'Lainnya', label: 'Lainnya' },
+]
 
 export default function AgendaPage() {
   useDocumentTitle('Agenda Kegiatan')
@@ -117,7 +112,7 @@ export default function AgendaPage() {
                     }}
                     onKeyDown={(e) => handleTabKeyDown(e, 'upcoming')}
                     className={`px-4 py-2 min-h-[44px] rounded-[var(--radius-sm)] text-sm font-semibold transition-colors duration-150 cursor-pointer ${scope === 'upcoming'
-                        ? 'bg-[var(--primary)] text-white'
+                        ? 'bg-[var(--primary)] text-[var(--primary-text)]'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]'
                       }`}
                   >
@@ -137,7 +132,7 @@ export default function AgendaPage() {
                     }}
                     onKeyDown={(e) => handleTabKeyDown(e, 'past')}
                     className={`px-4 py-2 min-h-[44px] rounded-[var(--radius-sm)] text-sm font-semibold transition-colors duration-150 cursor-pointer ${scope === 'past'
-                        ? 'bg-[var(--primary)] text-white'
+                        ? 'bg-[var(--primary)] text-[var(--primary-text)]'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]'
                       }`}
                   >
@@ -145,25 +140,15 @@ export default function AgendaPage() {
                   </button>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Tag className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
-                  <select
-                    value={category}
-                    onChange={(e) => {
-                      setCategory(e.target.value)
-                      setPage(1)
-                    }}
-                    aria-label="Filter kategori kegiatan"
-                    className="bg-[var(--bg-surface)] border border-[var(--border-strong)] text-sm text-[var(--text-main)] rounded-[var(--radius-sm)] px-3.5 py-2 min-h-[44px] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                  >
-                    <option value="">Semua Kategori</option>
-                    <option value="Kegiatan">Kegiatan Umum</option>
-                    <option value="Bakti Sosial">Bakti Sosial</option>
-                    <option value="Rapat">Rapat</option>
-                    <option value="Olahraga">Olahraga</option>
-                    <option value="Lainnya">Lainnya</option>
-                  </select>
-                </div>
+                <FilterChips
+                  label="Filter kategori kegiatan"
+                  value={category}
+                  options={CATEGORY_OPTIONS}
+                  onChange={(v) => {
+                    setCategory(v)
+                    setPage(1)
+                  }}
+                />
               </div>
 
               {/* Panel Daftar Acara */}
@@ -192,22 +177,24 @@ export default function AgendaPage() {
                     />
                     ) : (
                                 <div className="space-y-4">
-                                  {events.map((ev) => {
-                                    const { dayNum, monthShort, time } = getDateBlockParts(ev.starts_at)
+                                  {events.map((ev, idx) => {
+                                    const { dayNum, monthShort, year, weekday, time } = getDateBlockParts(ev.starts_at)
                                     return (
+                  <Reveal key={ev.id} index={idx}>
                   <Card
-                    key={ev.id}
-                    className="hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] transition-colors duration-150"
+                    className="hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] transition-all duration-200"
                   >
                     <article className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5">
-                      {/* Blok Tanggal Tegas */}
-                      <div className="flex sm:flex-col items-center justify-center sm:w-24 shrink-0 px-4 py-2.5 sm:py-3 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border-strong)] text-center gap-2 sm:gap-0.5">
-                        <span className="text-2xl sm:text-3xl font-extrabold text-[var(--accent)] tabular-nums leading-none">
-                          {dayNum}
-                        </span>
-                        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      {/* Tile kalender */}
+                      <div
+                        className="shrink-0 w-[88px] self-start sm:self-center overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-base)] text-center"
+                        aria-label={`${weekday}, ${Number(dayNum)} ${monthShort} ${year}`}
+                      >
+                        <div className="bg-[var(--accent)] py-1 text-[11px] font-extrabold uppercase tracking-widest text-[var(--primary-text)]">
                           {monthShort}
-                        </span>
+                        </div>
+                        <div className="pt-1.5 text-3xl font-extrabold leading-none tabular-nums text-[var(--text-main)]">{dayNum}</div>
+                        <div className="pb-1.5 pt-1 text-[11px] font-medium text-[var(--text-muted)]">{year}</div>
                       </div>
 
                       {/* Info Utama */}
@@ -249,6 +236,7 @@ export default function AgendaPage() {
                                 </div>
                               </article>
                             </Card>
+                  </Reveal>
                             )
               })}
                           </div>

@@ -1,12 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
-import { X, Menu, Phone, Mail, MapPin, ExternalLink } from 'lucide-react'
+import { X, Menu, MapPin } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Container } from '@/components/ui'
+import { Container, WhatsAppIcon, GmailIcon, InstagramIcon, FacebookIcon, YouTubeIcon, BRAND_COLOR } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { getPublicProfile, type OrganizationProfileData } from '@/lib/api'
 import { getActiveLogoUrl, DEFAULT_LOGO_ALT } from '@/lib/branding'
-
-const CURRENT_YEAR = new Date().getFullYear()
 
 const NAV_LINKS = [
   { to: '/', label: 'Beranda' },
@@ -27,6 +25,12 @@ function formatWhatsappHref(wa: string): string {
   if (!digits) return '#'
   const normalized = digits.startsWith('0') ? `62${digits.slice(1)}` : digits
   return `https://wa.me/${normalized}`
+}
+
+function socialHref(value: string, base: string): string {
+  const v = value.trim()
+  if (/^https?:\/\//i.test(v)) return v
+  return `${base}${v.replace(/^@/, '')}`
 }
 
 export default function PublicLayout() {
@@ -126,6 +130,14 @@ export default function PublicLayout() {
   const orgName = profile?.name || 'Karang Taruna RT 001 RW 004'
   const address =
     profile?.address || 'Kel. Jatibening Baru, Kec. Pondok Gede, Kota Bekasi'
+
+  const socials = [
+    profile?.whatsapp && { key: 'wa', label: 'WhatsApp', href: formatWhatsappHref(profile.whatsapp), Icon: WhatsAppIcon, color: BRAND_COLOR.whatsapp, external: true },
+    profile?.email && { key: 'mail', label: 'Email (Gmail)', href: `mailto:${profile.email}`, Icon: GmailIcon, color: BRAND_COLOR.gmail, external: false },
+    profile?.instagram && { key: 'ig', label: 'Instagram', href: socialHref(profile.instagram, 'https://instagram.com/'), Icon: InstagramIcon, color: BRAND_COLOR.instagram, external: true },
+    profile?.facebook && { key: 'fb', label: 'Facebook', href: socialHref(profile.facebook, 'https://facebook.com/'), Icon: FacebookIcon, color: BRAND_COLOR.facebook, external: true },
+    profile?.youtube && { key: 'yt', label: 'YouTube', href: socialHref(profile.youtube, 'https://youtube.com/@'), Icon: YouTubeIcon, color: BRAND_COLOR.youtube, external: true },
+  ].filter(Boolean) as { key: string; label: string; href: string; Icon: typeof WhatsAppIcon; color: string; external: boolean }[]
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-base)] text-[var(--text-main)] text-[17px] leading-[1.65]">
@@ -281,38 +293,37 @@ export default function PublicLayout() {
       </main>
 
       {/* Footer Resmi (tanpa tautan admin) */}
-      <footer className="bg-[var(--bg-surface)] border-t border-[var(--border-hairline)] text-[var(--text-muted)] py-12 mt-16">
+      <footer className="bg-[var(--bg-surface)] border-t border-[var(--border-hairline)] text-[var(--text-muted)] pt-14 pb-10 mt-16">
         <Container>
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-[var(--border-hairline)]">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
             {/* Identitas & Alamat */}
-            <div className="md:col-span-5 space-y-3">
+            <div className="md:col-span-5 space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full overflow-hidden border border-[var(--border-hairline)] bg-black shrink-0 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full overflow-hidden border border-[var(--border-strong)] bg-black shrink-0 flex items-center justify-center">
                   <img
                     src={getActiveLogoUrl(profile?.logo_url)}
                     alt={DEFAULT_LOGO_ALT}
-                    width={32}
-                    height={32}
+                    width={40}
+                    height={40}
                     loading="lazy"
                     className="w-full h-full object-cover scale-105 rounded-full"
                   />
                 </div>
-                <span className="font-bold text-[var(--text-main)] text-base">
-                  {orgName}
-                </span>
+                <span className="font-bold text-[var(--text-main)] text-base leading-snug">{orgName}</span>
               </div>
 
-              <div className="flex items-start gap-2.5 text-sm text-[var(--text-muted)] pt-1">
+              <div className="flex items-start gap-2.5 text-sm">
                 <MapPin className="w-4 h-4 text-[var(--accent)] shrink-0 mt-1" aria-hidden="true" />
-                <p className="leading-relaxed max-w-sm">{address}</p>
+                <address className="not-italic leading-relaxed max-w-sm">
+                  <span className="block text-[var(--text-main)]">{address}</span>
+                  <span className="block text-[var(--text-muted)]">{regionLabel}</span>
+                </address>
               </div>
             </div>
 
             {/* Navigasi */}
-            <div className="md:col-span-3">
-              <h2 className="text-xs font-semibold text-[var(--text-main)] uppercase tracking-wider mb-3">
-                Navigasi
-              </h2>
+            <nav className="md:col-span-3" aria-label="Navigasi footer">
+              <h2 className="text-xs font-semibold text-[var(--text-main)] uppercase tracking-wider mb-3">Navigasi</h2>
               <ul className="space-y-1 text-sm">
                 {NAV_LINKS.map((link) => (
                   <li key={link.to}>
@@ -325,61 +336,38 @@ export default function PublicLayout() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
 
-            {/* Kontak Resmi dari API Profil */}
+            {/* Kontak & media sosial */}
             <div className="md:col-span-4">
-              <h2 className="text-xs font-semibold text-[var(--text-main)] uppercase tracking-wider mb-3">
-                Kontak Resmi
-              </h2>
-              <div className="space-y-2.5 text-sm">
-                {profile?.whatsapp ? (
-                  <a
-                    href={formatWhatsappHref(profile.whatsapp)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-h-[44px] rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--text-main)] transition-colors duration-150"
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Phone className="w-4 h-4 text-[var(--success)] shrink-0" aria-hidden="true" />
-                      <span className="truncate tabular-nums">WhatsApp: {profile.whatsapp}</span>
-                    </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[var(--text-faint)] shrink-0" aria-hidden="true" />
-                  </a>
-                ) : (
-                  <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border-hairline)] text-xs text-[var(--text-faint)]">
-                    <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>WhatsApp resmi belum tersedia</span>
-                  </div>
-                )}
-
-                {profile?.email ? (
-                  <a
-                    href={`mailto:${profile.email}`}
-                    className="flex items-center gap-2.5 px-3.5 py-2.5 min-h-[44px] rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--text-main)] transition-colors duration-150"
-                  >
-                    <Mail className="w-4 h-4 text-[var(--accent)] shrink-0" aria-hidden="true" />
-                    <span className="truncate">{profile.email}</span>
-                  </a>
-                ) : (
-                  <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border-hairline)] text-xs text-[var(--text-faint)]">
-                    <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Email resmi belum tersedia</span>
-                  </div>
-                )}
-
-                {profile?.instagram && (
-                  <p className="text-xs text-[var(--text-muted)] pt-1">
-                    Instagram: <span className="text-[var(--text-main)] font-medium">{profile.instagram}</span>
-                  </p>
-                )}
-              </div>
+              <h2 className="text-xs font-semibold text-[var(--text-main)] uppercase tracking-wider mb-3">Hubungi Kami</h2>
+              {socials.length > 0 ? (
+                <ul className="flex flex-wrap gap-3">
+                  {socials.map((s) => (
+                    <li key={s.key}>
+                      <a
+                        href={s.href}
+                        target={s.external ? '_blank' : undefined}
+                        rel={s.external ? 'noopener noreferrer' : undefined}
+                        aria-label={s.label}
+                        title={s.label}
+                        className="group flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                      >
+                        <s.Icon className="h-6 w-6" style={{ color: s.color }} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-[var(--text-faint)]">Kontak resmi belum tersedia.</p>
+              )}
+              {profile?.whatsapp && (
+                <p className="mt-4 text-sm tabular-nums">
+                  WhatsApp: <span className="text-[var(--text-main)] font-medium">{profile.whatsapp}</span>
+                </p>
+              )}
+              {profile?.email && <p className="mt-1 text-sm break-all">Email: <span className="text-[var(--text-main)] font-medium">{profile.email}</span></p>}
             </div>
-          </div>
-
-          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-[var(--text-faint)] gap-2">
-            <p>&copy; {CURRENT_YEAR} {orgName}.</p>
-            <p>{regionLabel}</p>
           </div>
         </Container>
       </footer>

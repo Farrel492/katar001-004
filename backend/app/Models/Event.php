@@ -21,6 +21,7 @@ class Event extends Model
         'summary',
         'description',
         'category',
+        'organizer_bidang',
         'starts_at',
         'ends_at',
         'location',
@@ -37,11 +38,21 @@ class Event extends Model
 
     protected $appends = [
         'cover_url',
+        'organizer_label',
     ];
 
     public function getCoverUrlAttribute(): ?string
     {
         return $this->cover_path ? Storage::disk('public')->url($this->cover_path) : null;
+    }
+
+    public function getOrganizerLabelAttribute(): ?string
+    {
+        if (! $this->organizer_bidang) {
+            return null;
+        }
+
+        return config("permissions.bidang.{$this->organizer_bidang}");
     }
 
     public function creator(): BelongsTo

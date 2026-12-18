@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Calendar, MapPin, Clock, ArrowRight } from 'lucide-react'
-import { Container, PageHeader, EmptyState, ErrorState, Badge, Spinner, Button, Card, FilterChips, Reveal } from '@/components/ui'
+import { Container, PageHero, EmptyState, ErrorState, Badge, Spinner, Button, Card, FilterChips, Reveal } from '@/components/ui'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { getPublicEvents, type EventData } from '@/lib/api'
 
@@ -84,12 +84,10 @@ export default function AgendaPage() {
   }
 
   return (
+        <>
+        <PageHero label="Agenda" title={<>Agenda <span className="grad-word">kegiatan</span></>} description="Jadwal kegiatan mendatang dan arsip agenda warga RT 001 RW 004." />
         <div className="py-10 space-y-8">
           <Container>
-            <PageHeader
-              title="Agenda Kegiatan"
-              description="Jadwal kegiatan mendatang dan arsip agenda warga RT 001 RW 004."
-            />
 
               {/* Tab & Filter Bar */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-8 pb-4 border-b border-[var(--border-hairline)]">
@@ -182,7 +180,7 @@ export default function AgendaPage() {
                                     return (
                   <Reveal key={ev.id} index={idx}>
                   <Card
-                    className="hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] transition-all duration-200"
+                    className="lift"
                   >
                     <article className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5">
                       {/* Tile kalender */}
@@ -190,7 +188,7 @@ export default function AgendaPage() {
                         className="shrink-0 w-[88px] self-start sm:self-center overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-base)] text-center"
                         aria-label={`${weekday}, ${Number(dayNum)} ${monthShort} ${year}`}
                       >
-                        <div className="bg-[var(--accent)] py-1 text-[11px] font-extrabold uppercase tracking-widest text-[var(--primary-text)]">
+                        <div className="bg-[var(--primary)] py-1 text-[11px] font-extrabold uppercase tracking-widest text-[var(--primary-text)]">
                           {monthShort}
                         </div>
                         <div className="pt-1.5 text-3xl font-extrabold leading-none tabular-nums text-[var(--text-main)]">{dayNum}</div>
@@ -201,6 +199,7 @@ export default function AgendaPage() {
                       <div className="flex-1 min-w-0 space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge variant="info">{ev.category}</Badge>
+                          {ev.organizer_label && <Badge variant="preview">{ev.organizer_label}</Badge>}
                           <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-[var(--text-muted)] tabular-nums">
                             <Clock className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" aria-hidden="true" />
                             {time}
@@ -269,5 +268,6 @@ export default function AgendaPage() {
                 )}
               </Container>
             </div>
+        </>
             )
 }

@@ -144,7 +144,7 @@ export function Modal({
         <button
           type="button"
           onClick={onClose}
-          className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[var(--accent)] cursor-pointer"
+          className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] cursor-pointer"
           aria-label={`Tutup ${title}`}
         >
           <X className="w-5 h-5" />

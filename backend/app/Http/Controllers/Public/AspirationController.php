@@ -63,6 +63,9 @@ class AspirationController extends Controller
             'category' => $aspiration->category,
             'subject' => $aspiration->subject,
             'public_reply' => $aspiration->public_reply,
+            'handled_by_label' => $aspiration->assigned_bidang
+                ? (config("permissions.bidang.{$aspiration->assigned_bidang}") ?? null)
+                : null,
             'created_at' => $aspiration->created_at->toISOString(),
         ]);
     }
@@ -84,6 +87,9 @@ class AspirationController extends Controller
                 'subject' => $item->subject,
                 'message' => $item->message,
                 'public_reply' => $item->public_reply,
+                'handled_by_label' => $item->assigned_bidang
+                    ? (config("permissions.bidang.{$item->assigned_bidang}") ?? null)
+                    : null,
                 'created_at' => $item->created_at->toISOString(),
             ];
         });

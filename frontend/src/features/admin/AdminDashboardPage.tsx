@@ -10,15 +10,17 @@ import {
   Badge,
   Skeleton,
   ErrorState,
+  FilterChips,
 } from '@/components/ui'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useAdminAuth } from '@/features/admin/context/AdminAuthContext'
-import { getAdminDashboard, type AdminDashboardData } from '@/lib/api'
+import { getAdminDashboard, type AdminActivityItem, type AdminDashboardData } from '@/lib/api'
 import { formatDate, formatDateTime, formatRupiah } from '@/lib/format'
 
 export default function AdminDashboardPage() {
   useDocumentTitle('Dashboard Admin', true)
-  const { currentUser } = useAdminAuth()
+  const { currentUser, can } = useAdminAuth()
+  const [activityTab, setActivityTab] = useState<'all' | 'mine'>('all')
 
   const [data, setData] = useState<AdminDashboardData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -51,30 +53,30 @@ export default function AdminDashboardPage() {
 
   const attentionItems: AttentionItem[] = data
     ? [
-      ...(data.attention.aspirations_new > 0
+      ...(((data.attention?.aspirations_new ?? 0) > 0)
         ? [{
-          label: `${data.attention.aspirations_new} aspirasi baru menunggu ditinjau`,
+          label: `${data.attention?.aspirations_new} aspirasi baru menunggu ditinjau`,
           to: '/admin/aspirasi',
           variant: 'info' as const,
         }]
         : []),
-      ...(data.attention.events_draft > 0
+      ...(((data.attention?.events_draft ?? 0) > 0)
         ? [{
-          label: `${data.attention.events_draft} agenda belum terbit`,
+          label: `${data.attention?.events_draft} agenda belum terbit`,
           to: '/admin/agenda',
           variant: 'draft' as const,
         }]
         : []),
-      ...(data.attention.albums_draft > 0
+      ...(((data.attention?.albums_draft ?? 0) > 0)
         ? [{
-          label: `${data.attention.albums_draft} album galeri belum terbit`,
+          label: `${data.attention?.albums_draft} album galeri belum terbit`,
           to: '/admin/galeri',
           variant: 'draft' as const,
         }]
         : []),
-      ...(data.attention.finance_draft > 0
+      ...(((data.attention?.finance_draft ?? 0) > 0)
         ? [{
-          label: `${data.attention.finance_draft} transaksi kas draft`,
+          label: `${data.attention?.finance_draft} transaksi kas draft`,
           to: '/admin/keuangan',
           variant: 'warning' as const,
         }]
@@ -135,6 +137,7 @@ export default function AdminDashboardPage() {
             </Card>
 
             {/* 2. Kas Ringkas */}
+            {can('finance.view') && data.finance && (
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle className="text-base sm:text-lg flex items-center gap-2">
@@ -179,8 +182,10 @@ export default function AdminDashboardPage() {
                 </div>
               </CardContent>
             </Card>
+            )}
 
             {/* 3. Agenda Terdekat */}
+            {can('agenda.manage') && (
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle className="text-base sm:text-lg flex items-center gap-2">
@@ -195,11 +200,11 @@ export default function AdminDashboardPage() {
                 </Link>
               </CardHeader>
               <CardContent className="p-5 sm:p-6">
-                {data.upcoming_events.length === 0 ? (
+                {(data.upcoming_events ?? []).length === 0 ? (
                   <p className="text-sm text-[var(--text-muted)]">Belum ada agenda mendatang.</p>
                 ) : (
                   <ul className="divide-y divide-[var(--border-hairline)]">
-                    {data.upcoming_events.map((ev) => (
+                    {(data.upcoming_events ?? []).map((ev) => (
                       <li key={ev.id} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-[var(--text-main)] truncate">
@@ -218,35 +223,56 @@ export default function AdminDashboardPage() {
                 )}
               </CardContent>
             </Card>
+            )}
 
-            {/* 4. Aktivitas Terakhir */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base sm:text-lg flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
-                  Aktivitas Terakhir
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-5 sm:p-6">
-                {data.recent_activity.length === 0 ? (
-                  <p className="text-sm text-[var(--text-muted)]">Belum ada aktivitas tercatat.</p>
-                ) : (
-                  <ul className="divide-y divide-[var(--border-hairline)]">
-                    {data.recent_activity.map((act, idx) => (
-                      <li key={`${act.action}-${idx}`} className="py-2.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-3 text-sm">
-                        <p className="text-[var(--text-main)] min-w-0">
-                          <span className="font-semibold">{act.actor_name}</span>{' '}
-                          <span className="text-[var(--text-muted)]">{act.label_id.toLowerCase()}</span>
-                        </p>
-                        <span className="text-xs text-[var(--text-faint)] tabular-nums shrink-0">
-                          {act.created_at ? formatDateTime(act.created_at) : '-'}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
+            {/* 4. Aktivitas: superadmin = seluruh akun + akun saya; lainnya = akun sendiri */}
+            {(() => {
+              const isSuper = currentUser?.role === 'superadmin'
+              const hasTabs = isSuper
+              const showMine = !isSuper || activityTab === 'mine'
+              const rows: AdminActivityItem[] = (showMine ? data.my_activity : data.recent_activity) ?? []
+              const title = isSuper ? 'Aktivitas Terakhir' : 'Aktivitas Saya'
+              return (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                      <Activity className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+                      {title}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-5 sm:p-6 space-y-4">
+                    {hasTabs && (
+                      <FilterChips
+                        label="Pilih pantauan aktivitas"
+                        value={activityTab}
+                        onChange={(v) => setActivityTab(v as 'all' | 'mine')}
+                        options={[
+                          { value: 'all', label: 'Seluruh akun' },
+                          { value: 'mine', label: 'Akun saya' },
+                        ]}
+                      />
+                    )}
+                    {rows.length === 0 ? (
+                      <p className="text-sm text-[var(--text-muted)]">Belum ada aktivitas tercatat.</p>
+                    ) : (
+                      <ul className="divide-y divide-[var(--border-hairline)]">
+                        {rows.map((act, idx) => (
+                          <li key={`${act.action}-${idx}`} className="py-2.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-3 text-sm">
+                            <p className="text-[var(--text-main)] min-w-0">
+                              <span className="font-semibold">{showMine ? 'Anda' : act.actor_name}</span>{' '}
+                              <span className="text-[var(--text-muted)]">{act.label_id.toLowerCase()}</span>
+                            </p>
+                            <span className="text-xs text-[var(--text-faint)] tabular-nums shrink-0">
+                              {act.created_at ? formatDateTime(act.created_at) : '-'}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </CardContent>
+                </Card>
+              )
+            })()}
           </div>
         )}
       </div>

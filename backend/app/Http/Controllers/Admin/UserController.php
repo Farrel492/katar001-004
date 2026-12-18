@@ -16,6 +16,26 @@ use Illuminate\Validation\Rule;
 class UserController extends Controller
 {
     /**
+     * Daftar opsi bidang, izin, dan preset untuk form Manajemen Akun.
+     */
+    public function options()
+    {
+        $bidang = collect(config('permissions.bidang', []))
+            ->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label])
+            ->values();
+
+        $permissions = collect(config('permissions.permissions', []))
+            ->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label])
+            ->values();
+
+        return response()->json([
+            'bidang' => $bidang,
+            'permissions' => $permissions,
+            'presets' => config('permissions.presets', []),
+        ]);
+    }
+
+    /**
      * Tampilkan daftar akun pengguna.
      * Hanya akun belum terhapus (soft delete), superadmin duluan lalu urut nama, maksimal 200.
      */
@@ -44,6 +64,9 @@ class UserController extends Controller
         $usernameInput = strtolower(trim((string) $request->input('username')));
         $request->merge(['username' => $usernameInput]);
 
+        $validBidang = array_keys(config('permissions.bidang', []));
+        $validPermissions = array_keys(config('permissions.permissions', []));
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'username' => [
@@ -52,7 +75,10 @@ class UserController extends Controller
                 'regex:/^[a-z0-9._-]{3,50}$/',
                 Rule::unique('users', 'username'),
             ],
-            'role' => ['required', 'string', Rule::in(['admin', 'superadmin'])],
+            'role' => ['required', 'string', Rule::in(['admin', 'pengurus'])],
+            'bidang' => ['nullable', 'required_if:role,pengurus', 'string', Rule::in($validBidang)],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', Rule::in($validPermissions)],
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',
             'name.max' => 'Nama pengguna maksimal 100 karakter.',
@@ -60,15 +86,26 @@ class UserController extends Controller
             'username.regex' => 'Username hanya boleh terdiri dari huruf kecil, angka, titik, strip, dan garis bawah (3-50 karakter).',
             'username.unique' => 'Username sudah digunakan, termasuk oleh akun yang dinonaktifkan.',
             'role.required' => 'Peran akun wajib dipilih.',
-            'role.in' => 'Peran akun harus berupa admin atau superadmin.',
+            'role.in' => 'Peran akun harus berupa admin atau pengurus.',
+            'bidang.required_if' => 'Bidang wajib dipilih untuk akun pengurus.',
+            'bidang.in' => 'Bidang yang dipilih tidak valid.',
+            'permissions.array' => 'Format daftar izin tidak valid.',
+            'permissions.*.in' => 'Terdapat izin yang tidak dikenali.',
         ]);
 
         $tempPassword = $this->generateTemporaryPassword($validated['username']);
+        $isPengurus = $validated['role'] === 'pengurus';
+        $bidang = $isPengurus ? ($validated['bidang'] ?? null) : null;
+        $rawPermissions = $isPengurus && ! empty($validated['permissions'])
+            ? array_values(array_unique($validated['permissions']))
+            : null;
 
         $user = User::create([
             'name' => $validated['name'],
             'username' => $validated['username'],
             'role' => $validated['role'],
+            'bidang' => $bidang,
+            'permissions' => $rawPermissions,
             'password' => Hash::make($tempPassword),
             'is_active' => true,
             'must_change_password' => true,
@@ -77,6 +114,9 @@ class UserController extends Controller
         // Audit log (TANPA kata sandi)
         AuditLogger::log($request->user(), 'user_created', $request, [
             'target_user_id' => $user->id,
+            'role' => $validated['role'],
+            'bidang' => $bidang,
+            'permissions' => $rawPermissions,
         ]);
 
         return response()->json([
@@ -94,15 +134,24 @@ class UserController extends Controller
         $currentUserRole = $this->extractRoleString($request->user());
         $targetUserRole = $this->extractRoleString($user);
 
+        $validBidang = array_keys(config('permissions.bidang', []));
+        $validPermissions = array_keys(config('permissions.permissions', []));
+
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:100'],
-            'role' => ['sometimes', 'required', 'string', Rule::in(['admin', 'superadmin'])],
+            'role' => ['sometimes', 'required', 'string', Rule::in(['admin', 'pengurus'])],
+            'bidang' => ['sometimes', 'nullable', 'string', Rule::in($validBidang)],
+            'permissions' => ['sometimes', 'nullable', 'array'],
+            'permissions.*' => ['string', Rule::in($validPermissions)],
             'is_active' => ['sometimes', 'required', 'boolean'],
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',
             'name.max' => 'Nama pengguna maksimal 100 karakter.',
             'role.required' => 'Peran akun wajib dipilih.',
-            'role.in' => 'Peran akun harus berupa admin atau superadmin.',
+            'role.in' => 'Peran akun harus berupa admin atau pengurus.',
+            'bidang.in' => 'Bidang yang dipilih tidak valid.',
+            'permissions.array' => 'Format daftar izin tidak valid.',
+            'permissions.*.in' => 'Terdapat izin yang tidak dikenali.',
             'is_active.required' => 'Status aktif akun wajib ditentukan.',
             'is_active.boolean' => 'Status aktif harus bernilai benar atau salah.',
         ]);
@@ -142,6 +191,15 @@ class UserController extends Controller
             }
         }
 
+        $newRole = $request->has('role') ? $validated['role'] : $targetUserRole;
+        $newBidang = $request->has('bidang') ? ($validated['bidang'] ?? null) : $user->bidang;
+        if ($newRole === 'pengurus' && empty($newBidang)) {
+            return response()->json([
+                'message' => 'Bidang wajib dipilih untuk akun pengurus.',
+                'errors' => ['bidang' => ['Bidang wajib dipilih untuk akun pengurus.']],
+            ], 422);
+        }
+
         $from = [];
         $to = [];
 
@@ -155,6 +213,36 @@ class UserController extends Controller
             $from['role'] = $targetUserRole;
             $to['role'] = $validated['role'];
             $user->role = $validated['role'];
+        }
+
+        if ($newRole === 'pengurus') {
+            if ($request->has('bidang') && $newBidang !== $user->bidang) {
+                $from['bidang'] = $user->bidang;
+                $to['bidang'] = $newBidang;
+                $user->bidang = $newBidang;
+            }
+
+            if ($request->has('permissions')) {
+                $nextPermissions = ! empty($validated['permissions'])
+                    ? array_values(array_unique($validated['permissions']))
+                    : null;
+                if ($nextPermissions !== $user->permissions) {
+                    $from['permissions'] = $user->permissions;
+                    $to['permissions'] = $nextPermissions;
+                    $user->permissions = $nextPermissions;
+                }
+            }
+        } else {
+            if ($user->bidang !== null) {
+                $from['bidang'] = $user->bidang;
+                $to['bidang'] = null;
+                $user->bidang = null;
+            }
+            if ($user->permissions !== null) {
+                $from['permissions'] = $user->permissions;
+                $to['permissions'] = null;
+                $user->permissions = null;
+            }
         }
 
         if ($request->has('is_active') && (bool) $validated['is_active'] !== (bool) $user->is_active) {
@@ -341,6 +429,10 @@ class UserController extends Controller
             'name' => $user->name,
             'username' => $user->username,
             'role' => $this->extractRoleString($user),
+            'bidang' => $user->bidang,
+            'bidang_label' => $user->bidangLabel(),
+            'permissions' => $user->effectivePermissions(),
+            'custom_permissions' => $user->permissions,
             'is_active' => (bool) $user->is_active,
             'must_change_password' => (bool) $user->must_change_password,
             'last_login_at' => $user->last_login_at?->toIso8601String(),

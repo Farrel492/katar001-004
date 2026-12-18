@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   FolderPlus,
   Layers,
+  ChevronDown,
 } from 'lucide-react'
 import {
   Button,
@@ -54,15 +55,6 @@ interface OrganizationMembersTabProps {
   onSuccess: (message: string) => void
   onError: (message: string) => void
 }
-
-const TIER_OPTIONS: Array<{ value: MemberTier; label: string }> = [
-  { value: 'pelindung', label: 'Pelindung' },
-  { value: 'ketua', label: 'Ketua' },
-  { value: 'pembina', label: 'Pembina' },
-  { value: 'wakil', label: 'Wakil Ketua' },
-  { value: 'inti', label: 'Pengurus Inti' },
-  { value: 'anggota', label: 'Anggota Divisi' },
-]
 
 const NON_DIVISION_TIERS: Array<{ tier: Exclude<MemberTier, 'anggota'>; label: string }> = [
   { tier: 'pelindung', label: 'Pelindung' },
@@ -120,6 +112,11 @@ export default function OrganizationMembersTab({
 
   // Modal Foto
   const [photoTarget, setPhotoTarget] = useState<OrganizationMemberData | null>(null)
+  const [viewPhoto, setViewPhoto] = useState<OrganizationMemberData | null>(null)
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
+
+  // Satu pilihan "Kelompok" menentukan tingkat sekaligus divisi: 'tier:inti' atau 'div:3'
+  const [kelompok, setKelompok] = useState<string>('')
 
   // Konfirmasi Hapus Pengurus
   const [deleteTarget, setDeleteTarget] = useState<OrganizationMemberData | null>(null)
@@ -166,11 +163,8 @@ export default function OrganizationMembersTab({
 
   const openAddModal = () => {
     setEditingMember(null)
-    setForm({
-      ...INITIAL_MEMBER_FORM,
-      tier: divisions.length > 0 ? 'anggota' : 'inti',
-      division_id: divisions[0]?.id ?? null,
-    })
+    setForm({ ...INITIAL_MEMBER_FORM, tier: 'inti', division_id: null })
+    setKelompok('')
     setFormError(null)
     setFieldErrors({})
     setIsFormOpen(true)
@@ -183,11 +177,18 @@ export default function OrganizationMembersTab({
       name: member.name,
       position: member.position,
       tier: memberTier,
-      division_id: memberTier === 'anggota' ? (member.division_id ?? divisions[0]?.id ?? null) : null,
+      division_id: memberTier === 'anggota' ? (member.division_id ?? null) : null,
       period: member.period || '',
       bio: member.bio || '',
       is_visible: Boolean(member.is_visible),
     })
+    setKelompok(
+      memberTier === 'anggota'
+        ? member.division_id
+          ? `div:${member.division_id}`
+          : ''
+        : `tier:${memberTier}`,
+    )
     setFormError(null)
     setFieldErrors({})
     setIsFormOpen(true)
@@ -198,17 +199,20 @@ export default function OrganizationMembersTab({
     setFormError(null)
     setFieldErrors({})
 
-    if (form.tier === 'anggota' && !form.division_id) {
-      setFieldErrors({ division_id: ['Pilih divisi untuk Anggota Divisi.'] })
+    if (!kelompok) {
+      setFieldErrors({ kelompok: ['Pilih kelompok agar pengurus tampil di tempat yang benar.'] })
       return
     }
+    const isDiv = kelompok.startsWith('div:')
+    const chosenTier: MemberTier = isDiv ? 'anggota' : (kelompok.slice(5) as MemberTier)
+    const chosenDivision = isDiv ? Number(kelompok.slice(4)) : null
 
     setIsSubmittingForm(true)
     const payload: MemberPayload = {
       name: form.name.trim(),
       position: form.position.trim(),
-      tier: form.tier,
-      division_id: form.tier === 'anggota' ? form.division_id : null,
+      tier: chosenTier,
+      division_id: chosenDivision,
       period: form.period?.trim() || null,
       bio: form.bio?.trim() || null,
       is_visible: form.is_visible,
@@ -556,7 +560,7 @@ export default function OrganizationMembersTab({
               Susunan Pengurus Organisasi
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Daftar dikelompokkan berdasarkan tingkat kepengurusan dan divisi. Atur urutan Naik/Turun per kelompok.
+              Daftar dikelompokkan per kelompok (tingkat atau divisi). Ketuk judul kelompok untuk melipat, dan atur urutan Naik/Turun di dalam kelompok.
             </p>
           </div>
           <Button type="button" onClick={openAddModal} className="min-h-[44px] shrink-0">
@@ -584,17 +588,40 @@ export default function OrganizationMembersTab({
 
               return (
                 <Card key={group.key}>
-                  <CardHeader className="pb-3 border-b border-[var(--border-hairline)] flex flex-row items-center justify-between gap-2">
-                    <div>
-                      <CardTitle className="text-base">{group.title}</CardTitle>
-                      {group.subtitle && (
-                        <p className="text-xs text-[var(--text-muted)] mt-0.5">{group.subtitle}</p>
-                      )}
-                    </div>
-                    <Badge variant="info">{group.items.length} orang</Badge>
+                  <CardHeader className="p-0 border-b border-[var(--border-hairline)]">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCollapsedGroups((prev) => {
+                          const next = new Set(prev)
+                          if (next.has(group.key)) next.delete(group.key)
+                          else next.add(group.key)
+                          return next
+                        })
+                      }
+                      aria-expanded={!collapsedGroups.has(group.key)}
+                      className="flex w-full min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
+                    >
+                      <span>
+                        <CardTitle className="text-base">{group.title}</CardTitle>
+                        {group.subtitle && (
+                          <span className="block text-xs text-[var(--text-muted)] mt-0.5">{group.subtitle}</span>
+                        )}
+                      </span>
+                      <span className="flex items-center gap-3">
+                        <Badge variant="info">{group.items.length} orang</Badge>
+                        <ChevronDown
+                          className={`w-5 h-5 text-[var(--text-muted)] transition-transform motion-reduce:transition-none ${collapsedGroups.has(group.key) ? '' : 'rotate-180'}`}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </button>
                   </CardHeader>
 
-                  <CardContent className="p-0 divide-y divide-[var(--border-hairline)]">
+                  <CardContent
+                    className="p-0 divide-y divide-[var(--border-hairline)]"
+                    hidden={collapsedGroups.has(group.key)}
+                  >
                     {group.items.map((row, index) => (
                       <div
                         key={row.id ?? `${row.name}-${index}`}
@@ -629,13 +656,20 @@ export default function OrganizationMembersTab({
                           </div>
 
                           {row.photo_url ? (
-                            <img
-                              src={row.photo_url}
-                              alt={row.name}
-                              className="w-11 h-11 rounded-xl object-cover border border-[var(--border-strong)] shrink-0"
-                            />
+                            <button
+                              type="button"
+                              onClick={() => setViewPhoto(row)}
+                              aria-label={`Lihat foto ${row.name} lebih besar`}
+                              className="shrink-0 cursor-zoom-in rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                            >
+                              <img
+                                src={row.photo_url}
+                                alt={row.name}
+                                className="w-16 h-16 rounded-full object-cover border-2 border-[var(--border-strong)]"
+                              />
+                            </button>
                           ) : (
-                            <div className="w-11 h-11 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] flex items-center justify-center text-xs font-bold text-[var(--accent)] shrink-0">
+                            <div className="w-16 h-16 rounded-full bg-[var(--bg-elevated)] border-2 border-[var(--border-strong)] flex items-center justify-center text-sm font-bold text-[var(--accent)] shrink-0">
                               {getInitials(row.name)}
                             </div>
                           )}
@@ -752,43 +786,20 @@ export default function OrganizationMembersTab({
           />
 
           <Select
-            label="Tingkat Kepengurusan"
-            value={form.tier}
+            label="Kelompok"
+            value={kelompok}
             onChange={(e) => {
-              const nextTier = e.target.value as MemberTier
-              setForm((p) => ({
-                ...p,
-                tier: nextTier,
-                division_id: nextTier === 'anggota' ? (p.division_id ?? divisions[0]?.id ?? null) : null,
-              }))
-              setFieldErrors((prev) => ({ ...prev, division_id: [], tier: [] }))
+              setKelompok(e.target.value)
+              setFieldErrors((prev) => ({ ...prev, kelompok: [] }))
             }}
-            options={TIER_OPTIONS}
-            errorMessage={fieldErrors.tier?.[0]}
+            helperText="Satu pilihan ini menentukan di mana pengurus tampil pada struktur organisasi."
+            options={[
+              { value: '', label: '-- Pilih kelompok --' },
+              ...NON_DIVISION_TIERS.map((t) => ({ value: `tier:${t.tier}`, label: t.label })),
+              ...divisions.map((d) => ({ value: `div:${d.id}`, label: `Divisi ${d.name}` })),
+            ]}
+            errorMessage={fieldErrors.kelompok?.[0]}
           />
-
-          {form.tier === 'anggota' && (
-            <Select
-              label="Divisi"
-              value={form.division_id ? String(form.division_id) : ''}
-              onChange={(e) => {
-                setForm((p) => ({
-                  ...p,
-                  division_id: e.target.value ? Number(e.target.value) : null,
-                }))
-                setFieldErrors((prev) => ({ ...prev, division_id: [] }))
-              }}
-              options={
-                divisions.length > 0
-                  ? [
-                      { value: '', label: '-- Pilih Divisi --' },
-                      ...divisions.map((d) => ({ value: String(d.id), label: d.name })),
-                    ]
-                  : [{ value: '', label: 'Belum ada divisi tersedia' }]
-              }
-              errorMessage={fieldErrors.division_id?.[0]}
-            />
-          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
@@ -886,6 +897,23 @@ export default function OrganizationMembersTab({
               </Button>
             </div>
           </div>
+        )}
+      </Modal>
+
+      {/* Pratinjau foto besar */}
+      <Modal
+        isOpen={Boolean(viewPhoto)}
+        onClose={() => setViewPhoto(null)}
+        title={viewPhoto?.name ?? 'Foto pengurus'}
+        description={viewPhoto?.position}
+        size="md"
+      >
+        {viewPhoto?.photo_url && (
+          <img
+            src={viewPhoto.photo_url}
+            alt={`Foto ${viewPhoto.name}`}
+            className="mx-auto max-h-[70vh] w-full rounded-xl object-contain"
+          />
         )}
       </Modal>
 

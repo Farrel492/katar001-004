@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
-import { X, Menu, MapPin } from 'lucide-react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Container, WhatsAppIcon, GmailIcon, InstagramIcon, FacebookIcon, YouTubeIcon, BRAND_COLOR } from '@/components/ui'
+import { X, Menu, MapPin, Phone, Mail } from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation, ScrollRestoration } from 'react-router-dom'
+import { Container, Mascot, WhatsAppIcon, GmailIcon, InstagramIcon, FacebookIcon, YouTubeIcon, BRAND_COLOR } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { getPublicProfile, type OrganizationProfileData } from '@/lib/api'
 import { getActiveLogoUrl, DEFAULT_LOGO_ALT } from '@/lib/branding'
@@ -41,6 +41,14 @@ export default function PublicLayout() {
   const menuButtonRef = useRef<HTMLButtonElement | null>(null)
   const mobilePanelRef = useRef<HTMLDivElement | null>(null)
   const location = useLocation()
+
+  // Halaman warga memakai tema terang; admin tetap gelap (atribut dilepas saat layout ini dilepas)
+  useEffect(() => {
+    document.documentElement.dataset.theme = 'light'
+    return () => {
+      delete document.documentElement.dataset.theme
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -141,6 +149,7 @@ export default function PublicLayout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-base)] text-[var(--text-main)] text-[17px] leading-[1.65]">
+      <ScrollRestoration />
       {/* Skip Link Aksesibilitas */}
       <a
         href="#main-content"
@@ -149,8 +158,34 @@ export default function PublicLayout() {
         Lewati ke konten
       </a>
 
+      {/* Bilah info atas (hanya data nyata dari profil) */}
+      <div className="hidden md:block bg-[var(--bg-elevated)] border-b border-[var(--border-hairline)] text-xs text-[var(--text-muted)]">
+        <Container>
+          <div className="flex items-center justify-between h-9 gap-6">
+            <span className="inline-flex items-center gap-1.5 truncate">
+              <MapPin className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" aria-hidden="true" />
+              <span className="truncate">{address}</span>
+            </span>
+            <span className="inline-flex items-center gap-5 shrink-0">
+              {profile?.whatsapp && (
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <Phone className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  {profile.whatsapp}
+                </span>
+              )}
+              {profile?.email && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  {profile.email}
+                </span>
+              )}
+            </span>
+          </div>
+        </Container>
+      </div>
+
       {/* Header Ringkas */}
-      <header className="sticky top-0 z-40 w-full bg-[var(--bg-base)] border-b border-[var(--border-hairline)]">
+      <header className="sticky top-0 z-40 w-full bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] shadow-[0_6px_18px_-14px_rgba(92,64,20,0.35)]">
         <Container>
           <div className="flex items-center justify-between h-16 sm:h-18 gap-4">
             {/* Identitas RT / Organisasi */}
@@ -187,7 +222,7 @@ export default function PublicLayout() {
                   className={({ isActive }) =>
                     cn(
                       'px-3.5 py-2 min-h-[44px] inline-flex items-center rounded-[var(--radius-sm)] text-sm font-medium transition-colors duration-150',
-                      'hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]',
+                      'hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]',
                       isActive
                         ? 'text-[var(--accent)] font-semibold bg-[var(--bg-elevated)] border border-[var(--border-hairline)]'
                         : 'text-[var(--text-muted)] border border-transparent',
@@ -292,8 +327,26 @@ export default function PublicLayout() {
         <Outlet context={{ profile, profileLoading } satisfies PublicOutletContext} />
       </main>
 
+      {/* Tombol WhatsApp melayang dengan denyut */}
+      {profile?.whatsapp && (
+        <a
+          href={formatWhatsappHref(profile.whatsapp)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Hubungi pengurus lewat WhatsApp"
+          className="pulse-ring fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-lg transition-transform duration-200 hover:scale-110 active:scale-95"
+        >
+          <WhatsAppIcon className="h-7 w-7 text-white" />
+        </a>
+      )}
+
+      <Mascot />
+
+      {/* Pita merah-emas */}
+      <div className="ribbon mt-16" aria-hidden="true" />
+
       {/* Footer Resmi (tanpa tautan admin) */}
-      <footer className="bg-[var(--bg-surface)] border-t border-[var(--border-hairline)] text-[var(--text-muted)] pt-14 pb-10 mt-16">
+      <footer className="bg-[var(--bg-surface)] border-t border-[var(--border-hairline)] text-[var(--text-muted)] pt-14 pb-10">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
             {/* Identitas & Alamat */}

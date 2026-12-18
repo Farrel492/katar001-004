@@ -135,6 +135,154 @@ class FinanceExcelExporter
     }
 
     /**
+     * Hasilkan binary .xlsx untuk rentang bulan (from..to).
+     *
+     * @return array{content:string,count:int,filename:string}
+     */
+    public function exportRange(int $fromYear, int $fromMonth, int $toYear, int $toMonth): array
+    {
+        $period = $this->buildPeriodData($fromYear, $fromMonth, $toYear, $toMonth);
+        $fromYm = sprintf('%04d-%02d', $fromYear, $fromMonth);
+        $toYm = sprintf('%04d-%02d', $toYear, $toMonth);
+
+        $spreadsheet = new Spreadsheet();
+        $summarySheet = $spreadsheet->getActiveSheet();
+        $summarySheet->setTitle('Ringkasan');
+
+        $fromLabel = self::MONTH_NAMES[$fromMonth] . " {$fromYear}";
+        $toLabel = self::MONTH_NAMES[$toMonth] . " {$toYear}";
+        $this->writeStringCell($summarySheet, 'A1', "Kas Karang Taruna RT 001 RW 004 — Ringkasan {$fromLabel} s.d. {$toLabel}");
+        $summarySheet->getStyle('A1')->getFont()->setBold(true)->setSize(13);
+
+        $headers = ['Bulan', 'Saldo Awal', 'Total Pemasukan', 'Total Pengeluaran', 'Saldo Akhir'];
+        foreach ($headers as $idx => $label) {
+            $col = $this->colLetter($idx + 1);
+            $this->writeStringCell($summarySheet, "{$col}3", $label);
+        }
+        $summarySheet->getStyle('A3:E3')->getFont()->setBold(true);
+        $summarySheet->freezePane('A4');
+
+        $summaryRow = 4;
+        foreach ($period['months'] as $mData) {
+            $mLabel = self::MONTH_NAMES[$mData['month']] . ' ' . $mData['year'];
+            $this->writeStringCell($summarySheet, "A{$summaryRow}", $mLabel);
+            $this->writeCurrencyCell($summarySheet, "B{$summaryRow}", $mData['opening']);
+            $this->writeCurrencyCell($summarySheet, "C{$summaryRow}", $mData['income']);
+            $this->writeCurrencyCell($summarySheet, "D{$summaryRow}", $mData['expense']);
+            $this->writeCurrencyCell($summarySheet, "E{$summaryRow}", $mData['ending']);
+            $summaryRow++;
+
+            if ($mData['transactions']->isNotEmpty()) {
+                $monthSheet = $spreadsheet->createSheet();
+                $monthSheet->setTitle($mLabel);
+                $this->populateMonthSheet(
+                    $monthSheet,
+                    $mData['year'],
+                    $mData['month'],
+                    $mData['opening'],
+                    $mData['transactions']
+                );
+            }
+        }
+
+        $this->writeStringCell($summarySheet, "A{$summaryRow}", 'Total');
+        $this->writeCurrencyCell($summarySheet, "B{$summaryRow}", $period['opening']);
+        $this->writeCurrencyCell($summarySheet, "C{$summaryRow}", $period['income']);
+        $this->writeCurrencyCell($summarySheet, "D{$summaryRow}", $period['expense']);
+        $this->writeCurrencyCell($summarySheet, "E{$summaryRow}", $period['ending']);
+        $summarySheet->getStyle("A{$summaryRow}:E{$summaryRow}")->getFont()->setBold(true);
+
+        foreach (range('A', 'E') as $col) {
+            $summarySheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        $spreadsheet->setActiveSheetIndex(0);
+
+        return [
+            'content' => $this->renderXlsxBinary($spreadsheet),
+            'count' => $period['count'],
+            'filename' => "kas-karang-taruna-{$fromYm}_{$toYm}.xlsx",
+        ];
+    }
+
+    /**
+     * Kumpulkan data terstruktur periode (dipakai bersama oleh ekspor Excel rentang & PDF).
+     *
+     * @return array{
+     *     opening:int,
+     *     income:int,
+     *     expense:int,
+     *     ending:int,
+     *     count:int,
+     *     months:array<int, array{year:int,month:int,month_name:string,opening:int,income:int,expense:int,ending:int,transactions:Collection<int, FinanceTransaction>}>
+     * }
+     */
+    public function buildPeriodData(int $fromYear, int $fromMonth, int $toYear, int $toMonth): array
+    {
+        $rangeStart = sprintf('%04d-%02d-01', $fromYear, $fromMonth);
+        $rangeEnd = Carbon::createFromDate($toYear, $toMonth, 1)->endOfMonth()->toDateString();
+
+        $transactions = FinanceTransaction::query()
+            ->where('status', 'published')
+            ->whereBetween('transaction_date', [$rangeStart, $rangeEnd])
+            ->with('category:id,name')
+            ->orderBy('transaction_date', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
+
+        $grouped = [];
+        foreach ($transactions as $tx) {
+            $ym = substr($this->formatDateString($tx->transaction_date), 0, 7);
+            $grouped[$ym][] = $tx;
+        }
+
+        $periodOpening = $this->calculateBalanceBefore($rangeStart);
+        $runningOpening = $periodOpening;
+        $totalIncome = 0;
+        $totalExpense = 0;
+        $months = [];
+
+        $cursor = Carbon::createFromDate($fromYear, $fromMonth, 1);
+        $endCursor = Carbon::createFromDate($toYear, $toMonth, 1);
+
+        while ($cursor->lessThanOrEqualTo($endCursor)) {
+            $y = (int) $cursor->year;
+            $m = (int) $cursor->month;
+            $ym = $cursor->format('Y-m');
+            $items = collect($grouped[$ym] ?? []);
+
+            $mIncome = (int) $items->where('type', 'income')->sum('amount');
+            $mExpense = (int) $items->where('type', 'expense')->sum('amount');
+            $mEnding = $runningOpening + $mIncome - $mExpense;
+
+            $months[] = [
+                'year' => $y,
+                'month' => $m,
+                'month_name' => self::MONTH_NAMES[$m],
+                'opening' => $runningOpening,
+                'income' => $mIncome,
+                'expense' => $mExpense,
+                'ending' => $mEnding,
+                'transactions' => $items,
+            ];
+
+            $totalIncome += $mIncome;
+            $totalExpense += $mExpense;
+            $runningOpening = $mEnding;
+            $cursor->addMonth();
+        }
+
+        return [
+            'opening' => $periodOpening,
+            'income' => $totalIncome,
+            'expense' => $totalExpense,
+            'ending' => $runningOpening,
+            'count' => $transactions->count(),
+            'months' => $months,
+        ];
+    }
+
+    /**
      * Hasilkan binary .xlsx untuk satu bulan saja (YYYY-MM).
      *
      * @return array{content:string,count:int,filename:string}

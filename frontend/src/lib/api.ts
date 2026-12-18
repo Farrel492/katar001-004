@@ -114,11 +114,16 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     }
   }
 
+  export type UserRoleKey = 'superadmin' | 'admin' | 'pengurus';
+
   export interface AdminUser {
     id: number;
     name: string;
     username: string;
-    role: 'superadmin' | 'admin';
+    role: UserRoleKey;
+    bidang?: string | null;
+    bidang_label?: string | null;
+    permissions?: string[];
     must_change_password: boolean;
   }
 
@@ -126,7 +131,11 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     id: number;
     name: string;
     username: string;
-    role: 'superadmin' | 'admin';
+    role: UserRoleKey;
+    bidang?: string | null;
+    bidang_label?: string | null;
+    permissions?: string[];
+    custom_permissions?: string[] | null;
     is_active: boolean;
     must_change_password: boolean;
     last_login_at: string | null;
@@ -141,13 +150,27 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
   export interface CreateUserPayload {
     name: string;
     username: string;
-    role: 'admin' | 'superadmin';
+    role: 'admin' | 'pengurus';
+    bidang?: string | null;
+    permissions?: string[] | null;
   }
 
   export interface UpdateUserPayload {
     name?: string;
-    role?: 'admin' | 'superadmin';
+    role?: 'admin' | 'pengurus';
+    bidang?: string | null;
+    permissions?: string[] | null;
     is_active?: boolean;
+  }
+
+  export interface UserOptions {
+    bidang: Array<{ key: string; label: string }>;
+    permissions: Array<{ key: string; label: string }>;
+    presets: Record<string, string[]>;
+  }
+
+  export async function getUserOptions(): Promise<UserOptions> {
+    return await apiClient<UserOptions>('/api/admin/users/options');
   }
 
   export interface CreateUserResponse {
@@ -505,6 +528,8 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     summary: string;
     description: string;
     category: string;
+    organizer_bidang?: string | null;
+    organizer_label?: string | null;
     starts_at: string;
     ends_at: string | null;
     location: string | null;
@@ -563,6 +588,7 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     summary: string;
     description: string;
     category: string;
+    organizer_bidang?: string | null;
     starts_at: string;
     ends_at?: string | null;
     location?: string | null;
@@ -771,6 +797,7 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     public_reply?: string | null;
     is_public: boolean;
     handled_by?: number | null;
+    assigned_bidang?: string | null;
     handler?: {
       id: number;
       name: string;
@@ -789,6 +816,7 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     subject: string;
     message: string;
     public_reply?: string | null;
+    handled_by_label?: string | null;
     created_at: string;
   }
 
@@ -801,6 +829,7 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     category: AspirationCategory;
     subject: string;
     public_reply?: string | null;
+    handled_by_label?: string | null;
     created_at: string;
   }
 
@@ -842,12 +871,14 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     status?: string;
     category?: string;
     search?: string;
+    assigned_bidang?: string;
     page?: number;
   }): Promise<PaginatedResponse<AspirationData>> {
     const query = new URLSearchParams();
     if (params?.status) query.set('status', params.status);
     if (params?.category) query.set('category', params.category);
     if (params?.search) query.set('search', params.search);
+    if (params?.assigned_bidang) query.set('assigned_bidang', params.assigned_bidang);
     if (params?.page) query.set('page', String(params.page));
 
     const qs = query.toString();
@@ -869,6 +900,7 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
       internal_note?: string | null;
       public_reply?: string | null;
       is_public?: boolean;
+      assigned_bidang?: string | null;
     },
   ): Promise<AspirationData> {
     return await apiClient<AspirationData>(`/api/admin/aspirations/${id}`, {
@@ -911,6 +943,7 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     opening_date: string;
     public_mode: FinancePublicMode;
     access_code?: string;
+    access_code_display?: string;
     access_version?: number;
     access_code_created_at?: string | null;
     updated_by?: number | null;
@@ -1123,6 +1156,15 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     });
   }
 
+  export async function setAdminFinanceCustomCode(
+    code: string,
+  ): Promise<FinanceSettingData & { message?: string; strength?: unknown }> {
+    return await apiClient<FinanceSettingData & { message?: string; strength?: unknown }>(
+      '/api/admin/finance/public-access/code',
+      { method: 'PUT', body: JSON.stringify({ code }) },
+    );
+  }
+
   export async function regenerateAdminFinanceCode(): Promise<FinanceSettingData & { message?: string }> {
     return await apiClient<FinanceSettingData & { message?: string }>(
       '/api/admin/finance/settings/regenerate-code',
@@ -1240,21 +1282,13 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     return `/api/admin/finance/transactions/${id}/proof`;
   }
 
-  export async function downloadAdminFinanceExcel(
-    mode: 'year' | 'month',
-    value: string,
-  ): Promise<void> {
-    const query = mode === 'year'
-      ? `year=${encodeURIComponent(value)}`
-      : `month=${encodeURIComponent(value)}`;
-    const url = `/api/admin/finance/export/${mode}?${query}`;
+  async function downloadFinanceFile(url: string, fallbackName: string): Promise<void> {
     const xsrfToken = getXsrfToken();
-
     const response = await fetch(url, {
       method: 'GET',
       credentials: 'include',
       headers: {
-        Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/json',
+        Accept: 'application/octet-stream, application/json',
         'X-Requested-With': 'XMLHttpRequest',
         ...(xsrfToken ? { 'X-XSRF-TOKEN': xsrfToken } : {}),
       },
@@ -1269,7 +1303,7 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
         ? await response.json().catch(() => null)
         : null;
       throw new ApiError(
-        payload?.message || `Gagal mengunduh berkas Excel (Status: ${response.status})`,
+        payload?.message || `Gagal mengunduh berkas (Status: ${response.status})`,
         response.status,
         payload,
       );
@@ -1277,7 +1311,7 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
 
     const disposition = response.headers.get('content-disposition') ?? '';
     const match = disposition.match(/filename\*?=(?:UTF-8'')?"?([^";\r\n]+)"?/i);
-    const filename = match?.[1] || `kas-karang-taruna-${value}.xlsx`;
+    const filename = match?.[1] || fallbackName;
 
     const blob = await response.blob();
     const objectUrl = URL.createObjectURL(blob);
@@ -1293,11 +1327,83 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     }
   }
 
+  export type FinanceExportFormat = 'xlsx' | 'pdf';
+
+  export async function downloadAdminFinanceExcel(
+    mode: 'year' | 'month',
+    value: string,
+  ): Promise<void> {
+    const query = mode === 'year'
+      ? `year=${encodeURIComponent(value)}`
+      : `month=${encodeURIComponent(value)}`;
+    await downloadFinanceFile(`/api/admin/finance/export/${mode}?${query}`, `kas-karang-taruna-${value}.xlsx`);
+  }
+
+  /** Ekspor rentang bulan (YYYY-MM sampai YYYY-MM, maksimal 36 bulan) ke Excel atau PDF. */
+  export async function downloadAdminFinanceRange(
+    from: string,
+    to: string,
+    format: FinanceExportFormat,
+  ): Promise<void> {
+    const query = `from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&format=${format}`;
+    await downloadFinanceFile(`/api/admin/finance/export/range?${query}`, `kas-karang-taruna-${from}-sd-${to}.${format}`);
+  }
+
+  export async function downloadAdminFinanceImportTemplate(): Promise<void> {
+    await downloadFinanceFile('/api/admin/finance/import/template', 'template-impor-kas-karang-taruna.xlsx');
+  }
+
+  export interface FinanceImportRow {
+    row_number: number;
+    sheet: string;
+    parsed: {
+      transaction_date: string | null;
+      description: string | null;
+      category: string | null;
+      category_id: number | null;
+      type: 'income' | 'expense' | null;
+      amount: number | null;
+    };
+    status: 'ok' | 'duplicate' | 'error' | string;
+    message: string;
+  }
+
+  export interface FinanceImportPreview {
+    token: string;
+    summary: { total: number; valid: number; duplicate: number; error: number };
+    rows: FinanceImportRow[];
+  }
+
+  export async function previewAdminFinanceImport(file: File): Promise<FinanceImportPreview> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return await apiClient<FinanceImportPreview>('/api/admin/finance/import/preview', {
+      method: 'POST',
+      body: formData,
+    });
+  }
+
+  export async function commitAdminFinanceImport(
+    token: string,
+  ): Promise<{ message: string; created: number; skipped: number }> {
+    return await apiClient<{ message: string; created: number; skipped: number }>(
+      '/api/admin/finance/import/commit',
+      { method: 'POST', body: JSON.stringify({ token }) },
+    );
+  }
+
   /* ============================================================================
    * Dashboard Admin
    * ============================================================================ */
 
-  export interface AdminDashboardData {
+  export interface AdminActivityItem {
+  action: string;
+  label_id: string;
+  actor_name: string;
+  created_at: string | null;
+}
+
+export interface AdminDashboardData {
     attention: {
       aspirations_new: number;
       events_draft: number;
@@ -1316,12 +1422,9 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
       expense_month: number;
       last_published_at: string | null;
     };
-    recent_activity: Array<{
-      action: string;
-      label_id: string;
-      actor_name: string;
-      created_at: string | null;
-    }>;
+    recent_activity: AdminActivityItem[];
+    my_activity?: AdminActivityItem[];
+    sections?: Record<string, unknown>;
   }
 
   export async function getAdminDashboard(): Promise<AdminDashboardData> {

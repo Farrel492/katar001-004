@@ -29,6 +29,13 @@ export default function AdminLoginPage() {
   const [credError, setCredError] = useState(false)
 
   useEffect(() => {
+    document.documentElement.dataset.theme = 'light'
+    return () => {
+      delete document.documentElement.dataset.theme
+    }
+  }, [])
+
+  useEffect(() => {
     getPublicProfile()
       .then((res) => {
         if (res.data?.logo_url) setLogoUrl(res.data.logo_url)
@@ -66,84 +73,86 @@ export default function AdminLoginPage() {
   return (
     <main className="min-h-screen bg-[var(--bg-base)] text-[var(--text-main)] flex items-center justify-center p-4">
       <Container size="narrow">
-        <div className="max-w-md mx-auto">
-              <div className="text-center mb-8 space-y-3">
-                <div className="w-16 h-16 rounded-full overflow-hidden border border-[var(--border-strong)] bg-black mx-auto flex items-center justify-center">
-                  <img
-                    src={getActiveLogoUrl(logoUrl)}
-                    alt={DEFAULT_LOGO_ALT}
-                    width={64}
-                    height={64}
-                    className="w-full h-full object-cover scale-105 rounded-full"
-                  />
-                </div>
-                <h1 className="text-2xl font-extrabold text-[var(--text-main)] tracking-tight">
-                  Portal Administrasi Pengurus
-                </h1>
-                <p className="text-sm text-[var(--text-muted)]">
-                  Karang Taruna RT 001 RW 004 &bull; Akses Khusus Internal
-                </p>
+        <div className="max-w-md mx-auto stagger-in">
+          <div className="text-center mb-8 space-y-3">
+            <div className="logo-ring w-16 h-16 rounded-full mx-auto my-7">
+              <div className="w-full h-full rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-elevated)] flex items-center justify-center">
+                <img
+                  src={getActiveLogoUrl(logoUrl)}
+                  alt={DEFAULT_LOGO_ALT}
+                  width={64}
+                  height={64}
+                  className="w-full h-full object-cover scale-125 rounded-full"
+                />
               </div>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Masuk ke Akun Admin</CardTitle>
-                  <CardDescription>
-                    Gunakan akun pengurus yang telah terdaftar.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {errorMsg && (
-                    <div
-                      className="mb-6 p-4 rounded-[var(--radius-sm)] bg-[var(--danger-surface)] border border-[var(--danger-border)] text-[var(--danger-text)] text-xs flex items-start gap-2.5"
-                      role="alert"
-                    >
-                      <AlertTriangle className="w-4 h-4 text-[var(--danger)] shrink-0 mt-0.5" aria-hidden="true" />
-                      <div>{errorMsg}</div>
-                    </div>
-                  )}
-
-                  <form key={shakeKey} onSubmit={handleSubmit} className={cn('space-y-4', shakeKey > 0 && 'soft-shake')}>
-                    <FloatingInput
-                      label="Username atau Email"
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      autoComplete="username"
-                      invalid={credError}
-                      required
-                    />
-
-                    <FloatingInput
-                      label="Kata Sandi"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      autoComplete="current-password"
-                      invalid={credError}
-                      required
-                    />
-
-                    <div className="pt-2">
-                      <Button type="submit" className="w-full" disabled={isLoading}>
-                        {isLoading ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
-                            Memverifikasi...
-                          </>
-                        ) : (
-                          <>
-                            <Lock className="w-4 h-4 mr-2" aria-hidden="true" />
-                            Masuk ke Dashboard
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </form>
-                </CardContent>
-              </Card>
             </div>
-          </Container>
-        </main>
-        )
+            <h1 className="text-2xl font-extrabold text-[var(--text-main)] tracking-tight">
+              Portal Administrasi Pengurus
+            </h1>
+            <p className="text-sm text-[var(--text-muted)]">
+              Karang Taruna RT 001 RW 004 &bull; Akses Khusus Internal
+            </p>
+          </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Masuk ke Akun Admin</CardTitle>
+              <CardDescription>
+                Gunakan akun pengurus yang telah terdaftar.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {errorMsg && (
+                <div
+                  className="mb-6 p-4 rounded-[var(--radius-sm)] bg-[var(--danger-surface)] border border-[var(--danger-border)] text-[var(--danger-text)] text-xs flex items-start gap-2.5"
+                  role="alert"
+                >
+                  <AlertTriangle className="w-4 h-4 text-[var(--danger)] shrink-0 mt-0.5" aria-hidden="true" />
+                  <div>{errorMsg}</div>
+                </div>
+              )}
+
+              <form key={shakeKey} onSubmit={handleSubmit} className={cn('space-y-4', shakeKey > 0 && 'soft-shake')}>
+                <FloatingInput
+                  label="Username atau Email"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  autoComplete="username"
+                  invalid={credError}
+                  required
+                />
+
+                <FloatingInput
+                  label="Kata Sandi"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  invalid={credError}
+                  required
+                />
+
+                <div className="pt-2">
+                  <Button type="submit" className="w-full" disabled={isLoading}>
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
+                        Memverifikasi...
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="w-4 h-4 mr-2" aria-hidden="true" />
+                        Masuk ke Dashboard
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </Container>
+    </main>
+  )
 }

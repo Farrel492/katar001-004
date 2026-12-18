@@ -87,6 +87,9 @@ class AuthController extends Controller
             'name' => $user->name,
             'username' => $user->username,
             'role' => $role,
+            'bidang' => $user->bidang,
+            'bidang_label' => $user->bidangLabel(),
+            'permissions' => $user->effectivePermissions(),
             'must_change_password' => (bool) $user->must_change_password,
         ]);
     }

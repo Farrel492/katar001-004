@@ -79,7 +79,10 @@ export default function EventDetailPage() {
 
                     <article className="space-y-6">
                       <div className="space-y-3">
-                        <Badge variant="info">{event.category}</Badge>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="info">{event.category}</Badge>
+                          {event.organizer_label && <Badge variant="preview">Penyelenggara: {event.organizer_label}</Badge>}
+                        </div>
                         <h1 className="text-2xl sm:text-4xl font-extrabold text-[var(--text-main)] tracking-tight leading-tight">
                           {event.title}
                         </h1>

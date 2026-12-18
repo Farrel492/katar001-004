@@ -69,3 +69,51 @@
   /* Minimum Mobile Touch Target */
   --min-touch-target: 44px;
 }
+
+/* Tema terang untuk halaman warga (krem + emas, teks cokelat tua).
+   Diaktifkan lewat <html data-theme="light"> oleh PublicLayout; admin tetap gelap.
+   Emas murni hanya untuk tombol/dekorasi; teks aksen memakai emas tua agar kontras >= 4.5:1. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-base: #FFFBF0;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFF3D1;
+  --border-hairline: rgba(92, 64, 20, 0.12);
+  --border-subtle: var(--border-hairline);
+  --border-strong: rgba(92, 64, 20, 0.28);
+
+  --text-main: #2B1D0E;
+  --text-muted: #6B5A44;
+  --text-faint: #7A6850;
+  --text-link: #8A5A00;
+
+  --primary: #EDB717;
+  --primary-hover: #D9A612;
+  --primary-text: #2B1D0E;
+  --accent: #8A5A00;
+  --accent-hover: #6F4800;
+  --gold-bright: #EDB717;
+  --highlight-yellow: #F7EE17;
+  --brand-red: #C62828;
+
+  --success: #157F3C;
+  --success-text: #157F3C;
+  --success-surface: #E6F6EC;
+  --success-border: #9BD3AE;
+  --warning: #B7791F;
+  --warning-text: #7A5200;
+  --warning-surface: #FFF1CC;
+  --warning-border: #E8C56A;
+  --danger: #C62828;
+  --danger-hover: #A81E1E;
+  --danger-text: #B42318;
+  --danger-surface: #FDECEA;
+  --danger-border: #F0A8A0;
+  --info: #8A5A00;
+  --info-text: #6B4A00;
+  --info-surface: #FFF3D1;
+  --info-border: #E8C56A;
+
+  --shadow-minimal: 0 1px 2px 0 rgba(92, 64, 20, 0.08), 0 6px 18px -8px rgba(92, 64, 20, 0.18);
+}
+:root { --gold-bright: #EDB717; }

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateEventRequest extends FormRequest
 {
@@ -18,6 +19,7 @@ class UpdateEventRequest extends FormRequest
             'summary' => ['sometimes', 'required', 'string', 'max:300'],
             'description' => ['sometimes', 'required', 'string'],
             'category' => ['sometimes', 'required', 'string', 'max:50'],
+            'organizer_bidang' => ['sometimes', 'nullable', 'string', Rule::in(array_keys(config('permissions.bidang', [])))],
             'starts_at' => ['sometimes', 'required', 'date'],
             'ends_at' => [
                 'nullable',
@@ -48,6 +50,7 @@ class UpdateEventRequest extends FormRequest
             'ends_at.date' => 'Format waktu selesai acara tidak valid.',
             'location.max' => 'Lokasi maksimal 150 karakter.',
             'status.in' => 'Status hanya boleh draft atau published.',
+            'organizer_bidang.in' => 'Bidang penyelenggara tidak valid.',
         ];
     }
 
@@ -68,6 +71,9 @@ class UpdateEventRequest extends FormRequest
         }
         if ($this->has('location')) {
             $data['location'] = strip_tags(trim($this->location));
+        }
+        if ($this->has('organizer_bidang')) {
+            $data['organizer_bidang'] = $this->filled('organizer_bidang') ? trim((string) $this->organizer_bidang) : null;
         }
         if (! empty($data)) {
             $this->merge($data);

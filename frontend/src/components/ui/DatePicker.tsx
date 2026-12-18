@@ -163,7 +163,7 @@ export function DatePicker({ label, value, onChange, mode = 'date', minYear = 20
                             key={y}
                             type="button"
                             onClick={() => { setVy(y); setYearView(false) }}
-                            className={cn(cell, y === vy ? 'bg-[var(--accent)] font-bold text-[var(--primary-text)]' : 'text-[var(--text-main)] hover:bg-[var(--bg-surface)]')}
+                            className={cn(cell, y === vy ? 'bg-[var(--primary)] font-bold text-[var(--primary-text)]' : 'text-[var(--text-main)] hover:bg-[var(--bg-surface)]')}
                         >
                             {y}
                         </button>
@@ -175,7 +175,7 @@ export function DatePicker({ label, value, onChange, mode = 'date', minYear = 20
                         const sel = parsed?.y === vy && parsed.m === i
                         return (
                             <button key={m} type="button" aria-pressed={sel} onClick={() => pick(`${vy}-${pad(i + 1)}`)}
-                                className={cn(cell, 'px-1', sel ? 'bg-[var(--accent)] font-bold text-[var(--primary-text)]' : 'text-[var(--text-main)] hover:bg-[var(--bg-surface)]')}>
+                                className={cn(cell, 'px-1', sel ? 'bg-[var(--primary)] font-bold text-[var(--primary-text)]' : 'text-[var(--text-main)] hover:bg-[var(--bg-surface)]')}>
                                 {m.slice(0, 3)}
                             </button>
                         )
@@ -194,7 +194,7 @@ export function DatePicker({ label, value, onChange, mode = 'date', minYear = 20
                             const isToday = v === iso(today.getFullYear(), today.getMonth(), today.getDate())
                             return (
                                 <button key={v} type="button" aria-pressed={sel} aria-label={`${d} ${MONTHS[vm]} ${vy}`} onClick={() => pick(v)}
-                                    className={cn(cell, sel ? 'bg-[var(--accent)] font-bold text-[var(--primary-text)]' : 'text-[var(--text-main)] hover:bg-[var(--bg-surface)]', !sel && isToday && 'border border-[var(--accent)]')}>
+                                    className={cn(cell, sel ? 'bg-[var(--primary)] font-bold text-[var(--primary-text)]' : 'text-[var(--text-main)] hover:bg-[var(--bg-surface)]', !sel && isToday && 'border border-[var(--accent)]')}>
                                     {d}
                                 </button>
                             )

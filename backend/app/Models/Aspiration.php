@@ -24,6 +24,7 @@ class Aspiration extends Model
         'is_public',
         'ip_hash',
         'handled_by',
+        'assigned_bidang',
     ];
 
     protected $casts = [

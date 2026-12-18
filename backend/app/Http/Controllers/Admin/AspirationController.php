@@ -24,6 +24,10 @@ class AspirationController extends Controller
             $query->where('category', $request->query('category'));
         }
 
+        if ($request->filled('assigned_bidang')) {
+            $query->where('assigned_bidang', $request->query('assigned_bidang'));
+        }
+
         if ($request->filled('search')) {
             $search = '%' . trim($request->query('search')) . '%';
             $query->where(function ($q) use ($search) {
@@ -82,9 +86,11 @@ class AspirationController extends Controller
     {
         $oldStatus = $aspiration->status;
         $oldIsPublic = (bool) $aspiration->is_public;
+        $oldAssignedBidang = $aspiration->assigned_bidang;
 
         $newStatus = $request->has('status') ? $request->status : $oldStatus;
         $newIsPublic = $request->has('is_public') ? (bool) $request->is_public : $oldIsPublic;
+        $newAssignedBidang = $request->has('assigned_bidang') ? $request->assigned_bidang : $oldAssignedBidang;
 
         // is_public=true ditolak 422 bila status spam/rejected
         if ($newIsPublic && in_array($newStatus, ['spam', 'rejected'], true)) {
@@ -106,6 +112,9 @@ class AspirationController extends Controller
         if ($request->has('is_public')) {
             $payload['is_public'] = $newIsPublic;
         }
+        if ($request->has('assigned_bidang')) {
+            $payload['assigned_bidang'] = $newAssignedBidang;
+        }
         $payload['handled_by'] = $request->user()->id;
 
         $aspiration->update($payload);
@@ -124,6 +133,14 @@ class AspirationController extends Controller
             $action = $newIsPublic ? 'aspiration_published' : 'aspiration_unpublished';
             AuditLogger::log($request->user(), $action, $request, [
                 'aspiration_id' => $aspiration->id,
+            ]);
+        }
+
+        if ($newAssignedBidang !== $oldAssignedBidang) {
+            AuditLogger::log($request->user(), 'aspiration_assigned', $request, [
+                'aspiration_id' => $aspiration->id,
+                'from' => $oldAssignedBidang,
+                'to' => $newAssignedBidang,
             ]);
         }
 

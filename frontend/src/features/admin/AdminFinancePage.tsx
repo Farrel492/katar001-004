@@ -69,6 +69,9 @@ import {
   ApiError,
 } from '@/lib/api'
 import { formatRupiah, formatDate } from '@/lib/format'
+import { useAdminAuth } from './context/AdminAuthContext'
+import { FinanceToolsPanel } from './FinanceToolsPanel'
+import { CustomAccessCode } from './CustomAccessCode'
 
 const MONTH_FULL_NAMES = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -109,6 +112,7 @@ function getAdminYearOptions(): number[] {
 }
 
 export default function AdminFinancePage() {
+  const { can } = useAdminAuth()
   useDocumentTitle('Kelola Keuangan', true)
 
   const [transactions, setTransactions] = useState<FinanceTransactionData[]>([])
@@ -676,6 +680,7 @@ export default function AdminFinancePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {can('finance.settings') && (
           <Button
             variant="secondary"
             size="sm"
@@ -685,7 +690,9 @@ export default function AdminFinancePage() {
             <Tag className="w-4 h-4 mr-2" />
             Kategori
           </Button>
+          )}
 
+          {can('finance.settings') && (
           <Button
             variant="secondary"
             size="sm"
@@ -695,7 +702,9 @@ export default function AdminFinancePage() {
             <Settings className="w-4 h-4 mr-2" />
             Saldo Awal
           </Button>
+          )}
 
+          {can('finance.draft') && (
           <Button
             variant="primary"
             size="sm"
@@ -705,6 +714,7 @@ export default function AdminFinancePage() {
             <Plus className="w-4 h-4 mr-2" />
             Tambah Transaksi
           </Button>
+          )}
         </div>
       </div>
 
@@ -781,6 +791,7 @@ export default function AdminFinancePage() {
               </div>
 
               {/* Pengaturan: Satu Blok Mode Tampilan Keuangan untuk Warga */}
+              {can('finance.settings') && (
               <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
                 <CardHeader className="p-4 sm:p-5 pb-3 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
@@ -955,10 +966,12 @@ export default function AdminFinancePage() {
                       <p className="text-xs text-[var(--text-muted)]">
                         Membuat kode baru membuat seluruh perangkat lama terkunci kembali hingga memasukkan kode baru.
                       </p>
+                      <CustomAccessCode onSaved={(res) => setSettings(res)} showToast={showToast} />
                     </div>
                   )}
                 </CardContent>
               </Card>
+              )}
 
               {/* Panel Ekspor Excel (.xlsx) */}
               <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
@@ -1033,6 +1046,8 @@ export default function AdminFinancePage() {
                   </div>
                 </CardContent>
               </Card>
+
+              <FinanceToolsPanel canImport={can('finance.draft')} showToast={showToast} onImported={() => void loadData()} />
 
               {/* Filter dan Pencarian */}
                 <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
@@ -1270,7 +1285,8 @@ export default function AdminFinancePage() {
                                           </Button>
 
                                           {/* Tombol Publikasi / Tarik Kembali ke Draf */}
-                                          {tx.status === 'draft' ? (
+                                          {can('finance.publish') && (
+                                          tx.status === 'draft' ? (
                                             <Button
                                               variant="ghost"
                                               size="sm"
@@ -1292,7 +1308,7 @@ export default function AdminFinancePage() {
                                             >
                                               <RotateCcw className="w-4 h-4" />
                                             </Button>
-                                          )}
+                                          ))}
 
                                           {/* Tombol Hapus: tersedia untuk semua transaksi */}
                                           <Button

@@ -18,6 +18,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import PublicLayout from '@/app/layouts/PublicLayout'
 import AdminLayout from '@/app/layouts/AdminLayout'
 import RequireSuperadmin from '@/features/admin/RequireSuperadmin'
+import RequirePermission from '@/features/admin/RequirePermission'
 import NotFoundPage from '@/features/NotFoundPage'
 import RouteErrorPage from '@/features/RouteErrorPage'
 
@@ -110,46 +111,71 @@ export const router = createBrowserRouter([
           })),
       },
       {
-        path: 'profil',
-        lazy: () =>
-          import('@/features/admin/AdminProfilePage').then((m) => ({
-            Component: m.default,
-          })),
+        element: <RequirePermission permission="profile.manage" />,
+        children: [
+          {
+            path: 'profil',
+            lazy: () =>
+              import('@/features/admin/AdminProfilePage').then((m) => ({
+                Component: m.default,
+              })),
+          },
+        ],
       },
       {
-        path: 'agenda',
-        lazy: () =>
-          import('@/features/admin/AdminAgendaPage').then((m) => ({
-            Component: m.default,
-          })),
+        element: <RequirePermission permission="agenda.manage" />,
+        children: [
+          {
+            path: 'agenda',
+            lazy: () =>
+              import('@/features/admin/AdminAgendaPage').then((m) => ({
+                Component: m.default,
+              })),
+          },
+        ],
       },
       {
-        path: 'galeri',
-        lazy: () =>
-          import('@/features/admin/AdminGalleryPage').then((m) => ({
-            Component: m.default,
-          })),
+        element: <RequirePermission permission="gallery.manage" />,
+        children: [
+          {
+            path: 'galeri',
+            lazy: () =>
+              import('@/features/admin/AdminGalleryPage').then((m) => ({
+                Component: m.default,
+              })),
+          },
+          {
+            path: 'galeri/:id',
+            lazy: () =>
+              import('@/features/admin/AdminGalleryDetailPage').then((m) => ({
+                Component: m.default,
+              })),
+          },
+        ],
       },
       {
-        path: 'galeri/:id',
-        lazy: () =>
-          import('@/features/admin/AdminGalleryDetailPage').then((m) => ({
-            Component: m.default,
-          })),
+        element: <RequirePermission permission="finance.view" />,
+        children: [
+          {
+            path: 'keuangan',
+            lazy: () =>
+              import('@/features/admin/AdminFinancePage').then((m) => ({
+                Component: m.default,
+              })),
+          },
+        ],
       },
       {
-        path: 'keuangan',
-        lazy: () =>
-          import('@/features/admin/AdminFinancePage').then((m) => ({
-            Component: m.default,
-          })),
-      },
-      {
-        path: 'aspirasi',
-        lazy: () =>
-          import('@/features/admin/AdminAspirationPage').then((m) => ({
-            Component: m.default,
-          })),
+        element: <RequirePermission permission="aspiration.manage" />,
+        children: [
+          {
+            path: 'aspirasi',
+            lazy: () =>
+              import('@/features/admin/AdminAspirationPage').then((m) => ({
+                Component: m.default,
+              })),
+          },
+        ],
       },
       {
         path: 'pengguna',

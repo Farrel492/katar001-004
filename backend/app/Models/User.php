@@ -13,7 +13,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Enums\UserRole;
 
-#[Fillable(['name', 'email', 'password', 'username', 'role', 'is_active', 'must_change_password', 'last_login_at'])]
+#[Fillable(['name', 'email', 'password', 'username', 'role', 'bidang', 'permissions', 'is_active', 'must_change_password', 'last_login_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -31,9 +31,66 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => \App\Enums\UserRole::class,
+            'permissions' => 'array',
             'is_active' => 'boolean',
             'must_change_password' => 'boolean',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    public function roleString(): string
+    {
+        return $this->role instanceof \BackedEnum ? $this->role->value : (string) $this->role;
+    }
+
+    public function bidangLabel(): ?string
+    {
+        if (! $this->bidang) {
+            return null;
+        }
+
+        return config("permissions.bidang.{$this->bidang}");
+    }
+
+    /**
+     * Daftar izin efektif akun ini.
+     * Admin & Superadmin memiliki seluruh izin; Pengurus memakai kolom permissions atau preset bidangnya.
+     *
+     * @return array<int, string>
+     */
+    public function effectivePermissions(): array
+    {
+        $allPermissions = array_keys(config('permissions.permissions', []));
+        $role = $this->roleString();
+
+        if (in_array($role, ['admin', 'superadmin'], true)) {
+            return $allPermissions;
+        }
+
+        if ($role !== 'pengurus') {
+            return [];
+        }
+
+        if (is_array($this->permissions)) {
+            return array_values(array_intersect($allPermissions, $this->permissions));
+        }
+
+        if ($this->bidang) {
+            $preset = config("permissions.presets.{$this->bidang}", []);
+            return array_values(array_intersect($allPermissions, $preset));
+        }
+
+        return [];
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        $role = $this->roleString();
+
+        if (in_array($role, ['admin', 'superadmin'], true)) {
+            return true;
+        }
+
+        return in_array($permission, $this->effectivePermissions(), true);
     }
 }

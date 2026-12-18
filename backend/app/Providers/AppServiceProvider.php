@@ -82,5 +82,12 @@ class AppServiceProvider extends ServiceProvider
                 ->by($request->ip())
                 ->response($tooMany);
         });
+
+        // Impor Excel keuangan admin: 10/menit per pengguna
+        RateLimiter::for('admin-finance-import', function (Request $request) use ($tooMany) {
+            return Limit::perMinute(10)
+                ->by((string) ($request->user()?->id ?: $request->ip()))
+                ->response($tooMany);
+        });
     }
 }

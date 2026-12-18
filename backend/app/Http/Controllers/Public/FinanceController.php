@@ -82,8 +82,8 @@ class FinanceController extends Controller
             ], 403);
         }
 
-        $inputCode = strtoupper(trim((string) $request->input('code')));
-        $expectedCode = $settings->getPlainAccessCode();
+        $inputCode = FinanceSetting::normalizeAccessCode((string) $request->input('code'));
+        $expectedCode = FinanceSetting::normalizeAccessCode($settings->getPlainAccessCode());
 
         if ($settings->public_mode === 'code' && ! hash_equals($expectedCode, $inputCode)) {
             return $this->noStoreJson([

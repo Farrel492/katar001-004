@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { NavLink, Outlet, Link, Navigate, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, Link, Navigate, useLocation, ScrollRestoration } from 'react-router-dom'
 import {
   LayoutDashboard,
   Users,
@@ -62,11 +62,18 @@ function AdminLayoutContent() {
   const [newAspirationsCount, setNewAspirationsCount] = useState<number>(0)
   const [profile, setProfile] = useState<OrganizationProfileData | null>(null)
 
-  const compact = isSidebarCollapsed && !isMobileDrawerOpen
-  const { currentUser, isLoading, logout } = useAdminAuth()
+  useEffect(() => {
+    document.documentElement.dataset.theme = 'light'
+    return () => {
+      delete document.documentElement.dataset.theme
+    }
+  }, [])
+
+  const compact = isSidebarCollapsed
+  const { currentUser, isLoading, logout, can } = useAdminAuth()
   const location = useLocation()
   const menuButtonRef = useRef<HTMLButtonElement | null>(null)
-  const drawerRef = useRef<HTMLElement | null>(null)
+  const drawerRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     getPublicProfile()
@@ -75,7 +82,7 @@ function AdminLayoutContent() {
   }, [location.pathname])
 
   useEffect(() => {
-    if (!currentUser || currentUser.must_change_password) return
+    if (!currentUser || currentUser.must_change_password || !can('aspiration.manage')) return
     let mounted = true
     getAdminAspirationStats()
       .then((stats) => {
@@ -87,7 +94,7 @@ function AdminLayoutContent() {
     return () => {
       mounted = false
     }
-  }, [currentUser, location.pathname])
+  }, [currentUser, location.pathname, can])
 
   // Tutup drawer saat pindah halaman
   useEffect(() => {
@@ -165,13 +172,20 @@ function AdminLayoutContent() {
 
   const isSuperadmin = currentUser?.role === 'superadmin'
   const isPasswordChangeRequired = Boolean(currentUser?.must_change_password)
-  const roleLabel = isSuperadmin ? 'Superadmin' : 'Admin'
+  const roleLabel =
+    currentUser?.role === 'superadmin'
+      ? 'Superadmin'
+      : currentUser?.role === 'pengurus'
+        ? currentUser.bidang_label || 'Pengurus'
+        : 'Admin'
   const initial = (currentUser?.name || currentUser?.username || 'A').charAt(0).toUpperCase()
   const pageTitle = getPageTitle(location.pathname)
 
   if (isPasswordChangeRequired && location.pathname !== '/admin/ganti-sandi') {
     return <Navigate to="/admin/ganti-sandi" replace />
   }
+
+  const allowed = (perm: string, item: NavItem): NavItem[] => (can(perm) ? [item] : [])
 
   const navGroups: NavGroup[] = [
     {
@@ -181,18 +195,18 @@ function AdminLayoutContent() {
     {
       group: 'Konten',
       items: [
-        { to: '/admin/profil', label: 'Profil', icon: Users },
-        { to: '/admin/agenda', label: 'Agenda', icon: Calendar },
-        { to: '/admin/galeri', label: 'Galeri', icon: ImageIcon },
+        ...allowed('profile.manage', { to: '/admin/profil', label: 'Profil', icon: Users }),
+        ...allowed('agenda.manage', { to: '/admin/agenda', label: 'Agenda', icon: Calendar }),
+        ...allowed('gallery.manage', { to: '/admin/galeri', label: 'Galeri', icon: ImageIcon }),
       ],
     },
     {
       group: 'Interaksi',
-      items: [{ to: '/admin/aspirasi', label: 'Aspirasi', icon: MessageSquare }],
+      items: allowed('aspiration.manage', { to: '/admin/aspirasi', label: 'Aspirasi', icon: MessageSquare }),
     },
     {
       group: 'Keuangan',
-      items: [{ to: '/admin/keuangan', label: 'Keuangan', icon: Wallet }],
+      items: allowed('finance.view', { to: '/admin/keuangan', label: 'Keuangan', icon: Wallet }),
     },
     ...(isSuperadmin
       ? [
@@ -208,20 +222,29 @@ function AdminLayoutContent() {
     },
   ]
 
+  const SHORT: Record<string, string> = { '/admin/pengguna': 'Akun' }
+  const fanItems: Array<NavItem & { short?: string }> = (
+    isPasswordChangeRequired
+      ? navGroups.flatMap((g) => g.items).filter((it) => it.to === '/admin/ganti-sandi')
+      : navGroups.flatMap((g) => g.items).filter((it) => it.to !== '/admin/ganti-sandi')
+  ).map((it) => ({ ...it, short: SHORT[it.to] }))
+  const fanCount = fanItems.length
+  const fanRadius = Math.max(140, (54 * (fanCount - 1)) / 1.5)
+  const fanStep = fanCount > 1 ? 54 / fanRadius : 0
+  const fanPos = fanItems.map((_, i) => {
+    const a = Math.PI / 2 - i * fanStep
+    return { x: Math.cos(a) * fanRadius, y: Math.sin(a) * fanRadius, top: a > 1.0 }
+  })
+
   return (
     <div className="min-h-screen flex bg-[var(--bg-base)] text-[var(--text-main)] text-[15px]">
+      <ScrollRestoration />
       {/* Sidebar Desktop & Mobile Drawer */}
       <aside
-        ref={drawerRef}
         id="admin-sidebar"
-        role={isMobileDrawerOpen ? 'dialog' : undefined}
-        aria-modal={isMobileDrawerOpen ? 'true' : undefined}
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] transition-transform duration-200 flex flex-col',
-          compact ? 'md:w-20' : 'md:w-64',
-          isMobileDrawerOpen
-            ? 'translate-x-0 pointer-events-auto visible'
-            : '-translate-x-full pointer-events-none invisible md:translate-x-0 md:pointer-events-auto md:visible',
+          'hidden md:flex fixed inset-y-0 left-0 z-50 flex-col overflow-hidden bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] rounded-r-[2.25rem] transition-[width] duration-200 motion-reduce:transition-none',
+          compact ? 'w-20' : 'w-64',
         )}
         aria-label="Navigasi Panel Admin"
       >
@@ -237,7 +260,7 @@ function AdminLayoutContent() {
             onClick={() => setIsMobileDrawerOpen(false)}
             className={cn('flex items-center gap-3 min-w-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-[var(--radius-sm)] p-1 min-h-[44px]', compact ? 'justify-center' : 'flex-1')}
           >
-            <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--border-strong)] bg-black shrink-0 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-elevated)] shrink-0 flex items-center justify-center">
               <img
                 src={getActiveLogoUrl(profile?.logo_url)}
                 alt={DEFAULT_LOGO_ALT}
@@ -270,26 +293,11 @@ function AdminLayoutContent() {
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             )}
           </button>
-
-          {isMobileDrawerOpen && (
-            <button
-              type="button"
-              onClick={() => {
-                setIsMobileDrawerOpen(false)
-                window.requestAnimationFrame(() => menuButtonRef.current?.focus())
-              }}
-              className="md:hidden shrink-0 min-w-[44px] min-h-[44px] px-2.5 flex items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-xs font-medium text-[var(--text-main)] cursor-pointer"
-              aria-label="Tutup menu navigasi admin"
-            >
-              <X className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Tutup</span>
-            </button>
-          )}
         </div>
 
         {/* Grup Navigasi */}
-        <nav className="flex-1 py-4 px-3 space-y-5 overflow-y-auto" aria-label="Menu Administrasi">
-          {navGroups.map((group, gIdx) => (
+        <nav className="flex-1 pt-6 pb-4 pl-3 pr-0 space-y-5 overflow-y-auto" aria-label="Menu Administrasi">
+          {navGroups.filter((g) => g.items.length > 0).map((group, gIdx) => (
             <div key={group.group ?? `root-${gIdx}`} className="space-y-1">
               {group.group && !compact && (
                 <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-faint)]">
@@ -307,7 +315,7 @@ function AdminLayoutContent() {
                       aria-disabled="true"
                       title="Selesaikan ganti kata sandi sementara terlebih dahulu"
                       className={cn(
-                        'flex items-center gap-3 px-3.5 py-2.5 rounded-[var(--radius-sm)] text-sm font-medium min-h-[44px]',
+                        'flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-l-[28px] text-sm font-medium min-h-[44px]',
                         'text-[var(--text-faint)] opacity-45 cursor-not-allowed select-none',
                       )}
                     >
@@ -327,10 +335,11 @@ function AdminLayoutContent() {
                     onClick={() => setIsMobileDrawerOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-3 px-3.5 py-2.5 rounded-[var(--radius-sm)] text-sm font-medium transition-colors duration-150 min-h-[44px]',
-                        'focus-visible:outline-2 focus-visible:outline-[var(--accent)]',
+                        'flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-l-[28px] text-sm font-medium transition-colors duration-150 motion-reduce:transition-none min-h-[44px]',
+                        'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]',
+                        compact && 'justify-center pl-0 pr-0',
                         isActive
-                          ? 'bg-[var(--primary)] text-[var(--primary-text)] font-semibold hover:bg-[var(--primary-hover)]'
+                          ? 'tongue-on font-semibold'
                           : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)]',
                       )
                     }
@@ -395,14 +404,81 @@ function AdminLayoutContent() {
         </div>
       </aside>
 
-      {/* Backdrop Overlay untuk Mobile Drawer */}
-      {isMobileDrawerOpen && (
+      {/* Menu melingkar (HP) */}
+      <div className="md:hidden">
+        {isMobileDrawerOpen && (
+          <div
+            onClick={() => setIsMobileDrawerOpen(false)}
+            className="fixed inset-0 z-40 bg-black/65 backdrop-blur-[1px]"
+            aria-hidden="true"
+          />
+        )}
         <div
-          onClick={() => setIsMobileDrawerOpen(false)}
-          className="fixed inset-0 z-40 bg-black/70 md:hidden"
-          aria-hidden="true"
-        />
-      )}
+          ref={drawerRef}
+          id="admin-sidebar-fan"
+          role={isMobileDrawerOpen ? 'dialog' : undefined}
+          aria-modal={isMobileDrawerOpen ? 'true' : undefined}
+          aria-label="Menu navigasi admin"
+          className="fixed z-50 right-5 bottom-6 w-16 h-16"
+        >
+          {fanItems.map((item, idx) => {
+            const Icon = item.icon
+            const pos = fanPos[idx]
+            const active = item.end
+              ? location.pathname === item.to
+              : location.pathname.startsWith(item.to)
+            const style: React.CSSProperties = isMobileDrawerOpen
+              ? { transform: `translate(${-pos.x}px, ${-pos.y}px)`, transitionDelay: `${idx * 30}ms` }
+              : { transform: 'translate(0,0) scale(0.4)' }
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={() => setIsMobileDrawerOpen(false)}
+                aria-label={item.label}
+                aria-current={active ? 'page' : undefined}
+                style={style}
+                tabIndex={isMobileDrawerOpen ? 0 : -1}
+                className={cn(
+                  'absolute left-[8px] top-[8px] w-12 h-12 rounded-full flex items-center justify-center border shadow-lg',
+                  'transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none',
+                  'focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2',
+                  active
+                    ? 'bg-[var(--primary)] text-[var(--primary-text)] border-transparent'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-main)] border-[var(--border-strong)]',
+                  isMobileDrawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none invisible',
+                )}
+              >
+                <Icon className="w-5 h-5" aria-hidden={true} />
+                {item.to === '/admin/aspirasi' && newAspirationsCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--danger)] text-[10px] font-bold text-white flex items-center justify-center tabular-nums">
+                    {newAspirationsCount}
+                  </span>
+                )}
+                <span className={cn(pos.top ? 'bottom-full mb-1.5 left-1/2 -translate-x-1/2' : 'right-[56px]', 'absolute whitespace-nowrap rounded-full bg-[var(--bg-surface)] border border-[var(--border-strong)] px-2.5 py-1 text-xs font-bold text-[var(--text-main)] pointer-events-none')}>
+                  {item.short ?? item.label}
+                </span>
+              </NavLink>
+            )
+          })}
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setIsMobileDrawerOpen((v) => !v)}
+            aria-expanded={isMobileDrawerOpen}
+            aria-label={isMobileDrawerOpen ? 'Tutup menu navigasi admin' : 'Buka menu navigasi admin'}
+            className="absolute inset-0 rounded-full bg-[var(--primary)] text-[var(--primary-text)] flex items-center justify-center shadow-[0_10px_30px_rgba(237,183,23,0.4)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          >
+            <span className={cn('transition-transform duration-300 motion-reduce:transition-none', isMobileDrawerOpen && 'rotate-90')}>
+              {isMobileDrawerOpen ? <X className="w-7 h-7" aria-hidden="true" /> : <Menu className="w-7 h-7" aria-hidden="true" />}
+            </span>
+            {!isMobileDrawerOpen && newAspirationsCount > 0 && (
+              <span className="absolute top-0 right-0 w-4 h-4 rounded-full bg-[var(--danger)] ring-2 ring-[var(--bg-base)]" />
+            )}
+          </button>
+        </div>
+      </div>
 
       {/* Konten Utama */}
       <div
@@ -414,17 +490,6 @@ function AdminLayoutContent() {
         {/* Topbar */}
         <header className="h-16 sm:h-18 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] sticky top-0 z-20 flex items-center justify-between px-4 sm:px-8 gap-3">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <button
-              ref={menuButtonRef}
-              type="button"
-              onClick={() => setIsMobileDrawerOpen(true)}
-              aria-expanded={isMobileDrawerOpen}
-              aria-controls="admin-sidebar"
-              aria-label="Buka menu navigasi admin"
-              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--text-main)] cursor-pointer shrink-0"
-            >
-              <Menu className="w-5 h-5" aria-hidden="true" />
-            </button>
             <span className="font-bold text-base sm:text-lg text-[var(--text-main)] truncate">
               {pageTitle}
             </span>
@@ -477,7 +542,7 @@ function AdminLayoutContent() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 min-w-0">
+        <main className="flex-1 p-4 sm:p-8 pb-28 md:pb-8 min-w-0">
           <div key={location.pathname} className="pop-in">
             <Outlet />
           </div>

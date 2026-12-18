@@ -88,7 +88,7 @@ export function DataTable<T>({
               <tr
                 key={keyExtractor(row)}
                 className={cn(
-                  'hover:bg-white/5 transition-colors',
+                  'hover:bg-[var(--bg-elevated)] transition-colors',
                   rowClassName?.(row),
                 )}
               >

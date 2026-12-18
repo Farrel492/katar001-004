@@ -29,6 +29,7 @@ import {
   EmptyState,
   DateTimePicker,
 } from '@/components/ui'
+import { BIDANG_OPTIONS } from '@/lib/bidang'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 import {
@@ -70,6 +71,7 @@ export default function AdminAgendaPage() {
     summary: '',
     description: '',
     category: 'Kegiatan',
+    organizer_bidang: '',
     starts_at: '',
     ends_at: '',
     location: '',
@@ -133,6 +135,7 @@ export default function AdminAgendaPage() {
       summary: '',
       description: '',
       category: 'Kegiatan',
+      organizer_bidang: '',
       starts_at: '',
       ends_at: '',
       location: '',
@@ -159,6 +162,7 @@ export default function AdminAgendaPage() {
       summary: event.summary,
       description: event.description,
       category: event.category,
+      organizer_bidang: event.organizer_bidang || '',
       starts_at: formatForInput(event.starts_at),
       ends_at: formatForInput(event.ends_at),
       location: event.location || '',
@@ -177,6 +181,7 @@ export default function AdminAgendaPage() {
         summary: eventFormData.summary.trim(),
         description: eventFormData.description.trim(),
         category: eventFormData.category,
+        organizer_bidang: eventFormData.organizer_bidang || null,
         starts_at: new Date(eventFormData.starts_at).toISOString(),
         ends_at: eventFormData.ends_at ? new Date(eventFormData.ends_at).toISOString() : null,
         location: eventFormData.location.trim() || null,
@@ -389,6 +394,7 @@ export default function AdminAgendaPage() {
                       <Badge variant="info">
                         {event.category}
                       </Badge>
+                      {event.organizer_label && <Badge variant="preview">{event.organizer_label}</Badge>}
                     </div>
                   </div>
 
@@ -512,6 +518,17 @@ export default function AdminAgendaPage() {
                                     { value: 'Olahraga', label: 'Olahraga / Seni' },
                                     { value: 'Lainnya', label: 'Lainnya' },
                                   ]}
+                                />
+                              </FormField>
+
+                              <FormField label="Bidang Penyelenggara" helperText="Opsional. Tampil di halaman agenda warga.">
+                                <Select
+                                  value={eventFormData.organizer_bidang}
+                                  onChange={(e) => {
+                                    setEventFormData({ ...eventFormData, organizer_bidang: e.target.value })
+                                    setIsEventDirty(true)
+                                  }}
+                                  options={[{ value: '', label: 'Tidak ditentukan' }, ...BIDANG_OPTIONS]}
                                 />
                               </FormField>
 

@@ -61,6 +61,27 @@ class FinanceSetting extends Model
     }
 
     /**
+     * Normalisasi kode akses untuk perbandingan (huruf besar, tanpa tanda hubung).
+     */
+    public static function normalizeAccessCode(string $code): string
+    {
+        return strtoupper(str_replace('-', '', trim($code)));
+    }
+
+    /**
+     * Format tampilan XXXX-XXXX untuk kode 8 karakter.
+     */
+    public static function formatAccessCodeDisplay(string $code): string
+    {
+        $clean = trim($code);
+        if (strlen($clean) === 8 && ! str_contains($clean, '-')) {
+            return substr($clean, 0, 4) . '-' . substr($clean, 4, 4);
+        }
+
+        return $clean;
+    }
+
+    /**
      * Ambil kode akses dalam bentuk teks biasa untuk admin/validasi.
      */
     public function getPlainAccessCode(): string

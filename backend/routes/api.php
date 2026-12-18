@@ -17,6 +17,7 @@ use App\Http\Controllers\Public\FinanceController as PublicFinanceController;
 use App\Http\Controllers\Admin\AspirationController as AdminAspirationController;
 use App\Http\Controllers\Admin\FinanceCategoryController;
 use App\Http\Controllers\Admin\FinanceExportController;
+use App\Http\Controllers\Admin\FinanceImportController;
 use App\Http\Controllers\Admin\FinanceSettingController;
 use App\Http\Controllers\Admin\FinanceTransactionController;
 use Illuminate\Http\Request;
@@ -79,32 +80,34 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->middleware('throttle:admin-password')
             ->name('changePassword');
 
-        // Manajemen Profil Organisasi & Struktur Pengurus (Admin & Superadmin)
-        Route::get('profile', [AdminProfileController::class, 'show'])->name('profile.show');
-        Route::put('profile', [AdminProfileController::class, 'update'])->name('profile.update');
-        Route::post('profile/logo', [AdminProfileController::class, 'uploadLogo'])->name('profile.uploadLogo');
-        Route::delete('profile/logo', [AdminProfileController::class, 'deleteLogo'])->name('profile.deleteLogo');
+        // Manajemen Profil Organisasi & Struktur Pengurus
+        Route::middleware('permission:profile.manage')->group(function () {
+            Route::get('profile', [AdminProfileController::class, 'show'])->name('profile.show');
+            Route::put('profile', [AdminProfileController::class, 'update'])->name('profile.update');
+            Route::post('profile/logo', [AdminProfileController::class, 'uploadLogo'])->name('profile.uploadLogo');
+            Route::delete('profile/logo', [AdminProfileController::class, 'deleteLogo'])->name('profile.deleteLogo');
 
-        Route::prefix('divisions')->name('divisions.')->group(function () {
-            Route::get('', [DivisionController::class, 'index'])->name('index');
-            Route::post('', [DivisionController::class, 'store'])->name('store');
-            Route::post('reorder', [DivisionController::class, 'reorder'])->name('reorder');
-            Route::patch('{division}', [DivisionController::class, 'update'])->name('update');
-            Route::delete('{division}', [DivisionController::class, 'destroy'])->name('destroy');
-        });
+            Route::prefix('divisions')->name('divisions.')->group(function () {
+                Route::get('', [DivisionController::class, 'index'])->name('index');
+                Route::post('', [DivisionController::class, 'store'])->name('store');
+                Route::post('reorder', [DivisionController::class, 'reorder'])->name('reorder');
+                Route::patch('{division}', [DivisionController::class, 'update'])->name('update');
+                Route::delete('{division}', [DivisionController::class, 'destroy'])->name('destroy');
+            });
 
-        Route::prefix('members')->name('members.')->group(function () {
-            Route::get('', [MemberController::class, 'index'])->name('index');
-            Route::post('', [MemberController::class, 'store'])->name('store');
-            Route::post('reorder', [MemberController::class, 'reorder'])->name('reorder');
-            Route::patch('{member}', [MemberController::class, 'update'])->name('update');
-            Route::delete('{member}', [MemberController::class, 'destroy'])->name('destroy');
-            Route::post('{member}/photo', [MemberController::class, 'uploadPhoto'])->name('uploadPhoto');
-            Route::delete('{member}/photo', [MemberController::class, 'deletePhoto'])->name('deletePhoto');
+            Route::prefix('members')->name('members.')->group(function () {
+                Route::get('', [MemberController::class, 'index'])->name('index');
+                Route::post('', [MemberController::class, 'store'])->name('store');
+                Route::post('reorder', [MemberController::class, 'reorder'])->name('reorder');
+                Route::patch('{member}', [MemberController::class, 'update'])->name('update');
+                Route::delete('{member}', [MemberController::class, 'destroy'])->name('destroy');
+                Route::post('{member}/photo', [MemberController::class, 'uploadPhoto'])->name('uploadPhoto');
+                Route::delete('{member}/photo', [MemberController::class, 'deletePhoto'])->name('deletePhoto');
+            });
         });
 
         // Manajemen Agenda (Events)
-        Route::prefix('events')->name('events.')->group(function () {
+        Route::middleware('permission:agenda.manage')->prefix('events')->name('events.')->group(function () {
             Route::get('', [EventController::class, 'index'])->name('index');
             Route::post('', [EventController::class, 'store'])->name('store');
             Route::get('{event}', [EventController::class, 'show'])->name('show');
@@ -117,7 +120,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         // Manajemen Galeri / Album Dokumentasi
-        Route::prefix('albums')->name('albums.')->group(function () {
+        Route::middleware('permission:gallery.manage')->prefix('albums')->name('albums.')->group(function () {
             Route::get('', [AlbumController::class, 'index'])->name('index');
             Route::post('', [AlbumController::class, 'store'])->name('store');
             Route::get('{album}', [AlbumController::class, 'show'])->name('show');
@@ -136,8 +139,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             });
         });
 
-        // Manajemen Aspirasi Warga (Admin & Superadmin Setara)
-        Route::prefix('aspirations')->name('aspirations.')->group(function () {
+        // Manajemen Aspirasi Warga
+        Route::middleware('permission:aspiration.manage')->prefix('aspirations')->name('aspirations.')->group(function () {
             Route::get('', [AdminAspirationController::class, 'index'])->name('index');
             Route::get('stats', [AdminAspirationController::class, 'stats'])->name('stats');
             Route::get('{aspiration}', [AdminAspirationController::class, 'show'])->name('show');
@@ -145,45 +148,68 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('{aspiration}', [AdminAspirationController::class, 'destroy'])->name('destroy');
         });
 
-        // Manajemen Keuangan (Admin & Superadmin Setara)
+        // Manajemen Keuangan
         Route::prefix('finance')->name('finance.')->group(function () {
-            // Pengaturan Saldo Awal & Mode Tampilan Publik
-            Route::get('settings', [FinanceSettingController::class, 'show'])->name('settings.show');
-            Route::put('settings', [FinanceSettingController::class, 'update'])->name('settings.update');
-            Route::post('settings/regenerate-code', [FinanceSettingController::class, 'regenerateCode'])->name('settings.regenerateCode');
+            // Pengaturan Saldo Awal, Mode Tampilan Publik & Kategori
+            Route::middleware('permission:finance.settings')->group(function () {
+                Route::get('settings', [FinanceSettingController::class, 'show'])->name('settings.show');
+                Route::put('settings', [FinanceSettingController::class, 'update'])->name('settings.update');
+                Route::post('settings/regenerate-code', [FinanceSettingController::class, 'regenerateCode'])->name('settings.regenerateCode');
+                Route::put('public-access/code', [FinanceSettingController::class, 'updateCustomCode'])->name('publicAccess.updateCode');
 
-            // Kategori Keuangan
-            Route::prefix('categories')->name('categories.')->group(function () {
-                Route::get('', [FinanceCategoryController::class, 'index'])->name('index');
-                Route::post('', [FinanceCategoryController::class, 'store'])->name('store');
-                Route::patch('{category}', [FinanceCategoryController::class, 'update'])->name('update');
-                Route::delete('{category}', [FinanceCategoryController::class, 'destroy'])->name('destroy');
+                Route::prefix('categories')->name('categories.')->group(function () {
+                    Route::get('', [FinanceCategoryController::class, 'index'])->name('index');
+                    Route::post('', [FinanceCategoryController::class, 'store'])->name('store');
+                    Route::patch('{category}', [FinanceCategoryController::class, 'update'])->name('update');
+                    Route::delete('{category}', [FinanceCategoryController::class, 'destroy'])->name('destroy');
+                });
             });
 
-            // Ekspor Excel (.xlsx)
-            Route::get('export/year', [FinanceExportController::class, 'year'])->name('export.year');
-            Route::get('export/month', [FinanceExportController::class, 'month'])->name('export.month');
+            // Ekspor Excel & PDF
+            Route::middleware('permission:finance.view')->group(function () {
+                Route::get('export/year', [FinanceExportController::class, 'year'])->name('export.year');
+                Route::get('export/month', [FinanceExportController::class, 'month'])->name('export.month');
+                Route::get('export/range', [FinanceExportController::class, 'range'])->name('export.range');
+            });
+
+            // Impor Excel (.xlsx -> Draft)
+            Route::middleware('permission:finance.draft')->prefix('import')->name('import.')->group(function () {
+                Route::get('template', [FinanceImportController::class, 'template'])->name('template');
+                Route::post('preview', [FinanceImportController::class, 'preview'])
+                    ->middleware('throttle:admin-finance-import')
+                    ->name('preview');
+                Route::post('commit', [FinanceImportController::class, 'commit'])
+                    ->middleware('throttle:admin-finance-import')
+                    ->name('commit');
+            });
 
             // Transaksi Keuangan
             Route::prefix('transactions')->name('transactions.')->group(function () {
-                Route::get('', [FinanceTransactionController::class, 'index'])->name('index');
-                Route::post('', [FinanceTransactionController::class, 'store'])->name('store');
-                Route::get('{transaction}', [FinanceTransactionController::class, 'show'])->name('show');
-                Route::patch('{transaction}', [FinanceTransactionController::class, 'update'])->name('update');
-                Route::delete('{transaction}', [FinanceTransactionController::class, 'destroy'])->name('destroy');
-                Route::post('{transaction}/publish', [FinanceTransactionController::class, 'publish'])->name('publish');
-                Route::post('{transaction}/unpublish', [FinanceTransactionController::class, 'unpublish'])->name('unpublish');
-                Route::post('{transaction}/correct', [FinanceTransactionController::class, 'correct'])->name('correct');
+                Route::middleware('permission:finance.view')->group(function () {
+                    Route::get('', [FinanceTransactionController::class, 'index'])->name('index');
+                    Route::get('{transaction}', [FinanceTransactionController::class, 'show'])->name('show');
+                    Route::get('{transaction}/proof', [FinanceTransactionController::class, 'getProof'])->name('getProof');
+                });
 
-                // Bukti Nota (Disk Private)
-                Route::post('{transaction}/proof', [FinanceTransactionController::class, 'uploadProof'])->name('uploadProof');
-                Route::delete('{transaction}/proof', [FinanceTransactionController::class, 'deleteProof'])->name('deleteProof');
-                Route::get('{transaction}/proof', [FinanceTransactionController::class, 'getProof'])->name('getProof');
+                Route::middleware('permission:finance.draft')->group(function () {
+                    Route::post('', [FinanceTransactionController::class, 'store'])->name('store');
+                    Route::patch('{transaction}', [FinanceTransactionController::class, 'update'])->name('update');
+                    Route::delete('{transaction}', [FinanceTransactionController::class, 'destroy'])->name('destroy');
+                    Route::post('{transaction}/proof', [FinanceTransactionController::class, 'uploadProof'])->name('uploadProof');
+                    Route::delete('{transaction}/proof', [FinanceTransactionController::class, 'deleteProof'])->name('deleteProof');
+                });
+
+                Route::middleware('permission:finance.publish')->group(function () {
+                    Route::post('{transaction}/publish', [FinanceTransactionController::class, 'publish'])->name('publish');
+                    Route::post('{transaction}/unpublish', [FinanceTransactionController::class, 'unpublish'])->name('unpublish');
+                    Route::post('{transaction}/correct', [FinanceTransactionController::class, 'correct'])->name('correct');
+                });
             });
         });
 
         // Manajemen Akun Pengguna (Hanya Superadmin Aktif)
         Route::middleware('can:manage-users')->prefix('users')->name('users.')->group(function () {
+            Route::get('options', [UserController::class, 'options'])->name('options');
             Route::get('', [UserController::class, 'index'])->name('index');
             Route::post('', [UserController::class, 'store'])->name('store');
             Route::patch('{user}', [UserController::class, 'update'])->name('update');

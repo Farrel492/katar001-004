@@ -129,20 +129,95 @@ class DashboardTest extends TestCase
         $json = $response->json();
         $this->assertNotNull($json['finance']['last_published_at']);
         $this->assertCount(1, $json['upcoming_events']);
-        $this->assertNotEmpty($json['recent_activity']);
+        $this->assertSame([], $json['recent_activity']);
 
-        $firstActivity = $json['recent_activity'][0];
+        // Superadmin menerima recent_activity dengan label Indonesia tanpa field sensitif
+        $superJson = $this->actingAs($this->superadmin)
+            ->getJson('/api/admin/dashboard')
+            ->assertStatus(200)
+            ->assertJsonPath('finance.balance', 1200000)
+            ->json();
+
+        $this->assertNotEmpty($superJson['recent_activity']);
+        $firstActivity = $superJson['recent_activity'][0];
         $this->assertArrayHasKey('action', $firstActivity);
         $this->assertArrayHasKey('label_id', $firstActivity);
         $this->assertArrayHasKey('actor_name', $firstActivity);
         $this->assertArrayHasKey('created_at', $firstActivity);
         $this->assertArrayNotHasKey('ip_address', $firstActivity);
         $this->assertArrayNotHasKey('metadata', $firstActivity);
+    }
 
-        // Superadmin juga bisa mengakses dashboard
-        $this->actingAs($this->superadmin)
+    public function test_recent_activity_only_visible_to_superadmin_and_labels_are_indonesian(): void
+    {
+        $pengurusA = User::factory()->create([
+            'name' => 'Pengurus Humas A',
+            'username' => 'humas_a_' . uniqid(),
+            'role' => UserRole::PENGURUS->value,
+            'bidang' => 'humas',
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+
+        $pengurusB = User::factory()->create([
+            'name' => 'Pengurus Acara B',
+            'username' => 'acara_b_' . uniqid(),
+            'role' => UserRole::PENGURUS->value,
+            'bidang' => 'acara',
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+
+        AuditLogger::log($this->admin, 'login_success');
+        AuditLogger::log($this->admin, 'password_changed');
+        AuditLogger::log($pengurusA, 'aspiration_status_changed');
+        AuditLogger::log($pengurusB, 'event_created');
+        AuditLogger::log($this->superadmin, 'logout');
+
+        // Pengurus A hanya melihat aktivitasnya sendiri di my_activity, recent_activity []
+        $resA = $this->actingAs($pengurusA)
             ->getJson('/api/admin/dashboard')
             ->assertStatus(200)
-            ->assertJsonPath('finance.balance', 1200000);
+            ->assertJsonPath('recent_activity', []);
+        $myA = $resA->json('my_activity');
+        $this->assertCount(1, $myA);
+        $this->assertSame('aspiration_status_changed', $myA[0]['action']);
+        $this->assertSame('Mengubah status aspirasi', $myA[0]['label_id']);
+        $this->assertSame('Pengurus Humas A', $myA[0]['actor_name']);
+
+        // Pengurus B tidak melihat aktivitas Pengurus A maupun akun lain
+        $resB = $this->actingAs($pengurusB)
+            ->getJson('/api/admin/dashboard')
+            ->assertStatus(200)
+            ->assertJsonPath('recent_activity', []);
+        $myB = $resB->json('my_activity');
+        $this->assertCount(1, $myB);
+        $this->assertSame('event_created', $myB[0]['action']);
+        $this->assertSame('Pengurus Acara B', $myB[0]['actor_name']);
+
+        // Admin hanya melihat aktivitasnya sendiri di my_activity, recent_activity []
+        $resAdmin = $this->actingAs($this->admin)
+            ->getJson('/api/admin/dashboard')
+            ->assertStatus(200)
+            ->assertJsonPath('recent_activity', []);
+        $myAdmin = $resAdmin->json('my_activity');
+        $this->assertCount(2, $myAdmin);
+        $this->assertSame(['password_changed', 'login_success'], array_column($myAdmin, 'action'));
+
+        // Superadmin melihat recent_activity lintas akun dan my_activity miliknya sendiri
+        $superRes = $this->actingAs($this->superadmin)
+            ->getJson('/api/admin/dashboard')
+            ->assertStatus(200);
+
+        $activities = collect($superRes->json('recent_activity'))->keyBy('action');
+        $this->assertCount(5, $superRes->json('recent_activity'));
+        $this->assertSame('Berhasil masuk', $activities['login_success']['label_id']);
+        $this->assertSame('Mengganti kata sandi', $activities['password_changed']['label_id']);
+        $this->assertSame('Keluar dari panel admin', $activities['logout']['label_id']);
+
+        $mySuper = $superRes->json('my_activity');
+        $this->assertCount(1, $mySuper);
+        $this->assertSame('logout', $mySuper[0]['action']);
+        $this->assertSame('Superadmin RT', $mySuper[0]['actor_name']);
     }
 }

@@ -24,6 +24,7 @@ import {
   Spinner,
   EmptyState,
 } from '@/components/ui'
+import { BIDANG_OPTIONS } from '@/lib/bidang'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
   getAdminAspirations,
@@ -85,6 +86,8 @@ export default function AdminAspirationPage() {
   const [formInternalNote, setFormInternalNote] = useState<string>('')
   const [formPublicReply, setFormPublicReply] = useState<string>('')
   const [formIsPublic, setFormIsPublic] = useState<boolean>(false)
+  const [selectedBidang, setSelectedBidang] = useState<string>('')
+  const [formAssignedBidang, setFormAssignedBidang] = useState<string>('')
   const [submitting, setSubmitting] = useState<boolean>(false)
   const [isConfirmPublicChangeOpen, setIsConfirmPublicChangeOpen] = useState<boolean>(false)
 
@@ -108,6 +111,7 @@ export default function AdminAspirationPage() {
         getAdminAspirations({
           status: selectedStatus || undefined,
           category: selectedCategory || undefined,
+          assigned_bidang: selectedBidang || undefined,
           search: searchQuery || undefined,
           page: currentPage,
         }),
@@ -125,7 +129,7 @@ export default function AdminAspirationPage() {
     } finally {
       setLoading(false)
     }
-  }, [selectedStatus, selectedCategory, searchQuery, currentPage, showToast])
+  }, [selectedStatus, selectedCategory, selectedBidang, searchQuery, currentPage, showToast])
 
   useEffect(() => {
     loadData()
@@ -142,6 +146,7 @@ export default function AdminAspirationPage() {
       setFormInternalNote(full.internal_note || '')
       setFormPublicReply(full.public_reply || '')
       setFormIsPublic(full.is_public)
+      setFormAssignedBidang(full.assigned_bidang || '')
 
       // Perbarui status lokal di list jika berubah dari new ke read
       if (item.status === 'new') {
@@ -177,6 +182,7 @@ export default function AdminAspirationPage() {
         internal_note: formInternalNote.trim() || null,
         public_reply: formPublicReply.trim() || null,
         is_public: formIsPublic,
+        assigned_bidang: formAssignedBidang || null,
       })
 
       showToast('Aspirasi berhasil diperbarui.', 'success')
@@ -374,7 +380,7 @@ export default function AdminAspirationPage() {
       {/* Filter dan Kotak Pencarian */}
         <Card className="bg-[var(--bg-surface)] border-[var(--border-hairline)]">
           <CardContent className="p-4 sm:p-5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {/* Input Pencarian */}
               <div className="relative">
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
@@ -401,6 +407,15 @@ export default function AdminAspirationPage() {
                     { value: 'rejected', label: 'Ditolak' },
                     { value: 'spam', label: 'Spam' },
                   ]}
+                />
+              </div>
+
+              {/* Filter Bidang */}
+              <div>
+                <Select
+                  value={selectedBidang}
+                  onChange={(e) => { setSelectedBidang(e.target.value); setCurrentPage(1); }}
+                  options={[{ value: '', label: 'Semua Bidang' }, ...BIDANG_OPTIONS]}
                 />
               </div>
 
@@ -468,6 +483,11 @@ export default function AdminAspirationPage() {
                                 <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-muted)] mr-2">
                                   {CATEGORY_LABELS[item.category] || item.category}
                                 </span>
+                                {item.assigned_bidang && (
+                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[var(--warning-surface)] text-[var(--warning-text)] border border-[var(--warning-border)]">
+                                    {BIDANG_OPTIONS.find((b) => b.value === item.assigned_bidang)?.label ?? item.assigned_bidang}
+                                  </span>
+                                )}
                                 <p className="font-semibold text-[var(--text-main)] truncate group-hover:text-[var(--accent)] transition-colors mt-0.5">
                                   {item.subject}
                                 </p>
@@ -669,6 +689,19 @@ export default function AdminAspirationPage() {
                                     { value: 'rejected', label: 'Ditolak' },
                                     { value: 'spam', label: 'Spam' },
                                   ]}
+                                />
+                              </FormField>
+
+                              {/* Tugaskan ke Bidang */}
+                              <FormField
+                                htmlFor="moderation-bidang"
+                                label="Ditangani oleh Bidang"
+                                helperText="Opsional. Nama bidang tampil ke warga saat melacak."
+                              >
+                                <Select
+                                  value={formAssignedBidang}
+                                  onChange={(e) => setFormAssignedBidang(e.target.value)}
+                                  options={[{ value: '', label: 'Belum ditugaskan' }, ...BIDANG_OPTIONS]}
                                 />
                               </FormField>
 

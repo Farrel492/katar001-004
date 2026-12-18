@@ -42,6 +42,7 @@
 /* Base Body Styles */
 body {
   margin: 0;
+  transition: background-color 200ms ease;
   background-color: var(--bg-base);
   color: var(--text-main);
   font-family: var(--font-family-sans);
@@ -97,9 +98,10 @@ body {
 }
 
 
-.reveal { opacity: 0; transform: translateY(14px);
-  transition: opacity 480ms cubic-bezier(0.22,1,0.36,1) var(--reveal-delay,0ms),
-              transform 480ms cubic-bezier(0.22,1,0.36,1) var(--reveal-delay,0ms); }
+.reveal { opacity: 0; transform: translateY(22px) scale(0.985);
+  transition: opacity 600ms cubic-bezier(0.22,1,0.36,1) var(--reveal-delay,0ms),
+              transform 600ms cubic-bezier(0.22,1,0.36,1) var(--reveal-delay,0ms); }
+.reveal[data-dir='up'] { transform: translateY(-22px) scale(0.985); }
 .reveal[data-visible='true'] { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
 @keyframes soft-shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-4px)} 40%{transform:translateX(4px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(2px)} }
@@ -108,5 +110,151 @@ body {
 @keyframes sheet-in { from{transform:translateY(100%)} to{transform:none} }
 .pop-in { animation: pop-in 140ms ease-out; }
 .sheet-in { animation: sheet-in 220ms cubic-bezier(0.22,1,0.36,1); }
+
 /* Ikon native input tanggal/jam ikut terang di tema gelap */
 :root { color-scheme: dark; }
+:root[data-theme='light'] { color-scheme: light; }
+
+
+/* ===== Sistem animasi bertema Karang Taruna (layer components agar kelas Tailwind tetap menang) ===== */
+@layer components {
+.glass-effect { background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent); }
+
+/* Tombol: tekan, kilau emas, naik halus */
+.btn-fx { position: relative; overflow: hidden; isolation: isolate;
+  transition: transform 160ms cubic-bezier(0.22,1,0.36,1), box-shadow 200ms ease, background-color 150ms ease, border-color 150ms ease; }
+.btn-fx:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -10px rgba(138,90,0,0.55); }
+.btn-fx:active { transform: translateY(0) scale(0.97); box-shadow: none; }
+.btn-fx::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.45) 50%, transparent 65%);
+  transform: translateX(-120%); }
+.btn-fx:hover::after { transform: translateX(120%); transition: transform 650ms ease; }
+@media (prefers-reduced-motion: reduce) { .btn-fx:hover, .btn-fx:active { transform: none; } .btn-fx::after { display: none; } }
+
+/* Kartu mengangkat */
+.lift { transition: transform 260ms cubic-bezier(0.22,1,0.36,1), box-shadow 260ms ease, border-color 200ms ease; }
+.lift:hover { transform: translateY(-6px); box-shadow: 0 18px 34px -18px rgba(138,90,0,0.45); border-color: var(--border-strong); }
+@media (prefers-reduced-motion: reduce) { .lift:hover { transform: none; } }
+
+/* Kata bergradasi emas -> merah logo */
+.grad-word { background: linear-gradient(100deg, #D9A612 0%, #EDB717 40%, #E13438 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  background-size: 200% 100%; animation: grad-slide 6s ease-in-out infinite alternate; }
+@keyframes grad-slide { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+/* Cincin logo berputar (gotong royong: lingkaran yang menyatukan) */
+.logo-ring { position: relative; }
+.logo-ring::before { content: ''; position: absolute; inset: -10px; border-radius: 9999px;
+  border: 2px dashed var(--gold-bright); opacity: .9; animation: spin-slow 26s linear infinite; }
+.logo-ring::after { content: ''; position: absolute; inset: -22px; border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--brand-red) 45%, transparent); animation: spin-slow 40s linear infinite reverse; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+/* Melayang (kartu statistik) */
+.float-y { animation: float-y 5s ease-in-out infinite; }
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+/* Pita merah-emas pemisah */
+.ribbon { height: 6px; background: repeating-linear-gradient(-45deg, var(--brand-red) 0 14px, var(--gold-bright) 14px 28px); background-size: 40px 40px; animation: ribbon-move 2.4s linear infinite; }
+@keyframes ribbon-move { to { background-position: 40px 0; } }
+
+/* Marquee dokumentasi */
+.marquee-track { display: flex; width: max-content; gap: 16px; animation: marquee 38s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(calc(-50% - 8px)); } }
+
+/* Denyut tombol WhatsApp */
+.pulse-ring { position: relative; }
+.pulse-ring::before { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: #25D366; opacity: .5; animation: pulse-ring 2.2s ease-out infinite; z-index: -1; }
+@keyframes pulse-ring { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* Konfeti emas (dipakai saat aspirasi terkirim) */
+.confetti-piece { position: fixed; top: -12px; width: 9px; height: 14px; z-index: 90; pointer-events: none; animation: confetti-fall var(--dur,2.4s) cubic-bezier(.3,.6,.4,1) forwards; }
+@keyframes confetti-fall { to { transform: translate3d(var(--dx,0), 105vh, 0) rotate(var(--rot,540deg)); opacity: .9; } }
+
+/* Masuk bertahap halaman login admin */
+.stagger-in > * { opacity: 0; animation: stagger-in 560ms cubic-bezier(0.22,1,0.36,1) forwards; }
+.stagger-in > *:nth-child(1){animation-delay:60ms} .stagger-in > *:nth-child(2){animation-delay:140ms}
+.stagger-in > *:nth-child(3){animation-delay:220ms} .stagger-in > *:nth-child(4){animation-delay:300ms}
+.stagger-in > *:nth-child(5){animation-delay:380ms} .stagger-in > *:nth-child(6){animation-delay:460ms}
+@keyframes stagger-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .stagger-in > * { opacity: 1; animation: none; } .grad-word, .ribbon, .float-y, .marquee-track { animation: none; } }
+
+}
+
+/* ===== Animasi kartun (panggung ilustrasi & maskot) ===== */
+@layer components {
+  .cg { transform-box: fill-box; }
+  .c-bounce { transform-origin: 50% 100%; animation: c-bounce 2.6s ease-in-out infinite; }
+  .c-bounce-fast { transform-origin: 50% 100%; animation: c-bounce 1.5s ease-in-out infinite; }
+  .c-sway { transform-origin: 50% 100%; animation: c-sway 3.6s ease-in-out infinite; }
+  .c-swing { transform-origin: 0% 0%; animation: c-swing 1.4s ease-in-out infinite; }
+  .c-wave { transform-origin: 10% 90%; animation: c-wave 1.8s ease-in-out infinite; }
+  .c-cloud { animation: c-cloud 18s ease-in-out infinite; }
+  .c-cloud-slow { animation: c-cloud 26s ease-in-out infinite reverse; }
+  .c-sun { transform-origin: 50% 50%; animation: c-spin 26s linear infinite; }
+  .c-blink { transform-origin: 50% 50%; animation: c-blink 4.2s ease-in-out infinite; }
+  .c-twinkle { transform-origin: 50% 50%; animation: c-twinkle 2.6s ease-in-out infinite; }
+  .c-ball { animation: c-ball 3.2s ease-in-out infinite; }
+  .c-fly { animation: c-fly 7s ease-in-out infinite; }
+  .c-wing { transform-origin: 50% 50%; animation: c-wing .5s ease-in-out infinite; }
+  .c-note { animation: c-note 3s ease-out infinite; }
+  .c-lantern { transform-origin: 50% 0%; animation: c-lantern 3.2s ease-in-out infinite; }
+  .c-speak { transform-origin: 20% 100%; animation: c-speak 4.8s ease-in-out infinite; }
+  .c-paper { animation: c-paper 3.4s ease-in infinite; }
+  .c-sticker { position: absolute; z-index: 30; pointer-events: none; font-weight: 800; white-space: nowrap;
+    animation: c-sticker 1.5s cubic-bezier(.2,.8,.3,1) forwards; }
+  .c-mascot-wave { transform-origin: 20% 85%; animation: c-wave 1.6s ease-in-out infinite; }
+  .c-pop { animation: c-pop 320ms cubic-bezier(.2,1.2,.3,1) both; }
+
+  @keyframes c-bounce { 0%,100%{transform:translateY(0) scale(1,1)} 30%{transform:translateY(-12px) scale(.96,1.05)} 55%{transform:translateY(0) scale(1.05,.94)} 75%{transform:translateY(-4px)} }
+  @keyframes c-sway { 0%,100%{transform:rotate(-3.5deg)} 50%{transform:rotate(3.5deg)} }
+  @keyframes c-swing { 0%,100%{transform:rotate(-22deg)} 50%{transform:rotate(22deg)} }
+  @keyframes c-wave { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-22deg)} 50%{transform:rotate(10deg)} 75%{transform:rotate(-16deg)} }
+  @keyframes c-cloud { 0%,100%{transform:translateX(-36px)} 50%{transform:translateX(40px)} }
+  @keyframes c-spin { to{transform:rotate(360deg)} }
+  @keyframes c-blink { 0%,46%,52%,100%{transform:scaleY(1)} 49%{transform:scaleY(.1)} }
+  @keyframes c-twinkle { 0%,100%{transform:scale(.7);opacity:.45} 50%{transform:scale(1.2);opacity:1} }
+  @keyframes c-ball { 0%{transform:translate(0,0) rotate(0)} 30%{transform:translate(120px,-70px) rotate(200deg)} 55%{transform:translate(235px,-22px) rotate(380deg)} 70%{transform:translate(255px,6px) rotate(440deg)} 100%{transform:translate(0,0) rotate(720deg)} }
+  @keyframes c-fly { 0%,100%{transform:translate(0,0)} 25%{transform:translate(26px,-18px)} 50%{transform:translate(54px,4px)} 75%{transform:translate(22px,14px)} }
+  @keyframes c-wing { 0%,100%{transform:scaleX(1)} 50%{transform:scaleX(.35)} }
+  @keyframes c-note { 0%{transform:translateY(0) scale(.7);opacity:0} 20%{opacity:1} 100%{transform:translateY(-70px) scale(1.15) rotate(12deg);opacity:0} }
+  @keyframes c-lantern { 0%,100%{transform:rotate(-5deg);filter:drop-shadow(0 0 4px rgba(237,183,23,.5))} 50%{transform:rotate(5deg);filter:drop-shadow(0 0 12px rgba(237,183,23,.95))} }
+  @keyframes c-speak { 0%,12%{transform:scale(0);opacity:0} 20%,44%{transform:scale(1);opacity:1} 54%,100%{transform:scale(0);opacity:0} }
+  @keyframes c-paper { 0%{transform:translateY(-34px) rotate(-12deg);opacity:0} 15%{opacity:1} 70%{transform:translateY(0) rotate(6deg);opacity:1} 100%{transform:translateY(8px);opacity:0} }
+  @keyframes c-sticker { 0%{transform:translate(-50%,-50%) scale(.2) rotate(-18deg);opacity:0} 30%{transform:translate(-50%,-90%) scale(1.15) rotate(6deg);opacity:1} 100%{transform:translate(-50%,-190%) scale(.9) rotate(-8deg);opacity:0} }
+  @keyframes c-pop { from{transform:scale(.6) translateY(8px);opacity:0} to{transform:none;opacity:1} }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-bounce,.c-bounce-fast,.c-sway,.c-swing,.c-wave,.c-cloud,.c-cloud-slow,.c-sun,.c-blink,.c-twinkle,.c-ball,.c-fly,.c-wing,.c-note,.c-lantern,.c-paper,.c-mascot-wave { animation: none !important; }
+  .c-speak { animation: none !important; transform: scale(1); opacity: 1; }
+}
+
+/* Sidebar lengkung: item aktif berbentuk "lidah" emas dengan sudut cekung */
+@layer components {
+  .tongue-on {
+    position: relative;
+    background: var(--primary);
+    color: var(--primary-text);
+  }
+  .tongue-on::before,
+  .tongue-on::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 18px;
+    height: 18px;
+    background: transparent;
+    pointer-events: none;
+  }
+  .tongue-on::before {
+    top: -18px;
+    border-bottom-right-radius: 18px;
+    box-shadow: 6px 6px 0 6px var(--primary);
+  }
+  .tongue-on::after {
+    bottom: -18px;
+    border-top-right-radius: 18px;
+    box-shadow: 6px -6px 0 6px var(--primary);
+  }
+}

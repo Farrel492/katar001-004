@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin.active' => \App\Http\Middleware\EnsureAdminActive::class,
             'admin.password_change' => \App\Http\Middleware\ForcePasswordChange::class,
+            'permission' => \App\Http\Middleware\EnsureHasPermission::class,
         ]);
         $middleware->statefulApi();
         $middleware->encryptCookies(except: ['katar_finance_access']);

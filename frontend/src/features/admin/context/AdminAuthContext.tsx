@@ -7,6 +7,8 @@ export interface AdminAuthContextType {
   isLoading: boolean;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  /** Admin dan superadmin boleh semua; pengurus mengikuti daftar izin dari server. */
+  can: (permission: string) => boolean;
 }
 
 const AdminAuthContext = createContext<AdminAuthContextType | undefined>(undefined);
@@ -43,8 +45,17 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const can = useCallback(
+    (permission: string) => {
+      if (!currentUser) return false;
+      if (currentUser.role === 'superadmin' || currentUser.role === 'admin') return true;
+      return (currentUser.permissions ?? []).includes(permission);
+    },
+    [currentUser],
+  );
+
   return (
-    <AdminAuthContext.Provider value={{ currentUser, isLoading, logout, refreshUser: fetchUser }}>
+    <AdminAuthContext.Provider value={{ currentUser, isLoading, logout, refreshUser: fetchUser, can }}>
       {children}
     </AdminAuthContext.Provider>
   );

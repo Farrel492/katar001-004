@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreEventRequest extends FormRequest
 {
@@ -18,6 +19,7 @@ class StoreEventRequest extends FormRequest
             'summary' => ['required', 'string', 'max:300'],
             'description' => ['required', 'string'],
             'category' => ['required', 'string', 'max:50'],
+            'organizer_bidang' => ['nullable', 'string', Rule::in(array_keys(config('permissions.bidang', [])))],
             'starts_at' => ['required', 'date'],
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'location' => ['nullable', 'string', 'max:150'],
@@ -40,6 +42,7 @@ class StoreEventRequest extends FormRequest
             'ends_at.after_or_equal' => 'Waktu selesai harus sama atau setelah waktu mulai acara.',
             'location.max' => 'Lokasi maksimal 150 karakter.',
             'status.in' => 'Status hanya boleh draft atau published.',
+            'organizer_bidang.in' => 'Bidang penyelenggara tidak valid.',
         ];
     }
 
@@ -50,6 +53,7 @@ class StoreEventRequest extends FormRequest
             'summary' => $this->summary ? strip_tags(trim($this->summary)) : null,
             'description' => $this->description ? strip_tags(trim($this->description)) : null,
             'category' => $this->category ? strip_tags(trim($this->category)) : null,
+            'organizer_bidang' => $this->filled('organizer_bidang') ? trim((string) $this->organizer_bidang) : null,
             'location' => $this->location ? strip_tags(trim($this->location)) : null,
         ]);
     }

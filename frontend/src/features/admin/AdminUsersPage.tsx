@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { UserRoleFields, permsPayload, type RoleFieldsValue } from './UserRoleFields';
 import {
   Users,
   UserPlus,
@@ -23,7 +24,6 @@ import {
   CardHeader,
   PageHeader,
   Input,
-  Select,
   Skeleton,
   EmptyState,
   ErrorState,
@@ -34,6 +34,8 @@ import {
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import {
   getUsers,
+  getUserOptions,
+  type UserOptions,
   createUser,
   updateUser,
   resetUserPassword,
@@ -74,7 +76,8 @@ export default function AdminUsersPage() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [addName, setAddName] = useState('');
   const [addUsername, setAddUsername] = useState('');
-  const [addRole, setAddRole] = useState<'admin' | 'superadmin'>('admin');
+  const [addFields, setAddFields] = useState<RoleFieldsValue>({ role: 'admin', bidang: '', perms: [] });
+  const [userOptions, setUserOptions] = useState<UserOptions | null>(null);
   const [addError, setAddError] = useState<string | null>(null);
   const [addValidationErrors, setAddValidationErrors] = useState<Record<string, string[]>>({});
   const [isSubmittingAdd, setIsSubmittingAdd] = useState(false);
@@ -87,7 +90,7 @@ export default function AdminUsersPage() {
   // Modal Edit
   const [editingUser, setEditingUser] = useState<ManagedUser | null>(null);
   const [editName, setEditName] = useState('');
-  const [editRole, setEditRole] = useState<'admin' | 'superadmin'>('admin');
+  const [editFields, setEditFields] = useState<RoleFieldsValue>({ role: 'admin', bidang: '', perms: [] });
   const [editIsActive, setEditIsActive] = useState(true);
   const [editError, setEditError] = useState<string | null>(null);
   const [editValidationErrors, setEditValidationErrors] = useState<Record<string, string[]>>({});
@@ -128,6 +131,10 @@ export default function AdminUsersPage() {
     loadData();
   }, [loadData]);
 
+  useEffect(() => {
+    getUserOptions().then(setUserOptions).catch(() => setUserOptions(null));
+  }, []);
+
   const showToast = (message: string) => {
     setToastMessage(message);
     setTimeout(() => {
@@ -139,7 +146,7 @@ export default function AdminUsersPage() {
   const handleOpenAdd = () => {
     setAddName('');
     setAddUsername('');
-    setAddRole('admin');
+    setAddFields({ role: 'admin', bidang: '', perms: [] });
     setAddError(null);
     setAddValidationErrors({});
     setIsAddOpen(true);
@@ -160,7 +167,9 @@ export default function AdminUsersPage() {
       const res = await createUser({
         name: addName.trim(),
         username: addUsername.trim(),
-        role: addRole,
+        role: addFields.role,
+        bidang: addFields.role === 'pengurus' ? addFields.bidang || null : null,
+        permissions: permsPayload(addFields, userOptions),
       });
 
       setIsAddOpen(false);
@@ -209,7 +218,11 @@ export default function AdminUsersPage() {
   const handleOpenEdit = (user: ManagedUser) => {
     setEditingUser(user);
     setEditName(user.name);
-    setEditRole(user.role);
+    setEditFields({
+      role: user.role === 'pengurus' ? 'pengurus' : 'admin',
+      bidang: user.bidang ?? '',
+      perms: user.permissions ?? [],
+    });
     setEditIsActive(user.is_active);
     setEditError(null);
     setEditValidationErrors({});
@@ -231,7 +244,13 @@ export default function AdminUsersPage() {
     try {
       await updateUser(editingUser.id, {
         name: editName.trim(),
-        role: editRole,
+        ...(editingUser.role === 'superadmin'
+          ? {}
+          : {
+              role: editFields.role,
+              bidang: editFields.role === 'pengurus' ? editFields.bidang || null : null,
+              permissions: permsPayload(editFields, userOptions),
+            }),
         is_active: editIsActive,
       });
 
@@ -479,7 +498,7 @@ export default function AdminUsersPage() {
                         ) : (
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border select-none bg-[var(--bg-elevated)] border-[var(--border-strong)] text-[var(--text-main)]">
                             <Shield className="w-3.5 h-3.5 text-[var(--text-muted)]" aria-hidden="true" />
-                            Admin
+                            {u.role === 'pengurus' ? `Pengurus · ${u.bidang_label ?? '-'}` : 'Admin'}
                           </span>
                         )}
                       </td>
@@ -601,7 +620,7 @@ export default function AdminUsersPage() {
                       ) : (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border select-none bg-[var(--bg-elevated)] border-[var(--border-strong)] text-[var(--text-main)]">
                           <Shield className="w-3.5 h-3.5 text-[var(--text-muted)]" aria-hidden="true" />
-                          Admin
+                          {u.role === 'pengurus' ? `Pengurus · ${u.bidang_label ?? '-'}` : 'Admin'}
                         </span>
                       )}
                     </div>
@@ -693,16 +712,7 @@ export default function AdminUsersPage() {
             required
           />
 
-          <Select
-            label="Peran Akun"
-            value={addRole}
-            onChange={(e) => setAddRole(e.target.value as 'admin' | 'superadmin')}
-            options={[
-              { value: 'admin', label: 'Admin (Pengelola Konten, Agenda, Kas)' },
-              { value: 'superadmin', label: 'Superadmin (Akses Penuh & Manajemen Akun)' },
-            ]}
-            errorMessage={addValidationErrors.role?.[0]}
-          />
+          <UserRoleFields value={addFields} onChange={setAddFields} options={userOptions} errors={addValidationErrors} />
 
           <div className="p-3.5 rounded-xl bg-[var(--info-surface)] border border-[var(--info-border)] text-[var(--info-text)] text-xs">
             Kata sandi sementara akan dibuat otomatis oleh sistem dan ditampilkan kepada Anda setelah akun berhasil disimpan.
@@ -847,21 +857,18 @@ export default function AdminUsersPage() {
               </p>
             </div>
 
-            <Select
-              label="Peran Akun"
-              value={editRole}
-              disabled={editingUser.is_self}
-              onChange={(e) => setEditRole(e.target.value as 'admin' | 'superadmin')}
-              helperText={
-                editingUser.is_self
-                  ? 'Anda tidak dapat mengubah peran akun Anda sendiri.'
-                  : undefined
-              }
-              options={[
-                { value: 'admin', label: 'Admin (Pengelola Konten, Agenda, Kas)' },
-                { value: 'superadmin', label: 'Superadmin (Akses Penuh & Manajemen Akun)' },
-              ]}
-            />
+            {editingUser.role === 'superadmin' ? (
+              <p className="text-xs text-[var(--text-muted)]">Akun Superadmin memiliki akses penuh dan jenisnya tidak dapat diubah dari sini.</p>
+            ) : (
+              <UserRoleFields
+                value={editFields}
+                onChange={setEditFields}
+                options={userOptions}
+                errors={editValidationErrors}
+                roleDisabled={editingUser.is_self}
+                roleHelper={editingUser.is_self ? 'Anda tidak dapat mengubah jenis akun Anda sendiri.' : undefined}
+              />
+            )}
 
             {/* Status Aktif */}
             <div className="space-y-1.5 pt-1">

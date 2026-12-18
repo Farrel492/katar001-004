@@ -23,7 +23,7 @@ export function FilterChips({ label, value, options, onChange, className }: Filt
                         className={cn(
                             'min-h-[44px] shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors',
                             active
-                                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--primary-text)]'
+                                ? 'border-[var(--accent)] bg-[var(--primary)] text-[var(--primary-text)]'
                                 : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text-main)]',
                         )}
                     >

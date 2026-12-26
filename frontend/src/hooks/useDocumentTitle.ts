@@ -5,7 +5,7 @@ import { useEffect } from 'react'
  */
 export function useDocumentTitle(title: string, noIndex = false) {
   useEffect(() => {
-    const fullTitle = `${title} — Karang Taruna RT 001 RW 004`
+    const fullTitle = `${title} Katar 01/04`
     document.title = fullTitle
 
     let metaRobots = document.querySelector<HTMLMetaElement>('meta[name="robots"]')

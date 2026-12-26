@@ -139,6 +139,9 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     is_active: boolean;
     must_change_password: boolean;
     last_login_at: string | null;
+    /** Online bila ada aktivitas dalam beberapa menit terakhir dan belum keluar. */
+    is_online?: boolean;
+    last_seen_at?: string | null;
     created_at: string;
     is_self: boolean;
   }
@@ -883,6 +886,73 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
 
     const qs = query.toString();
     return await apiClient<PaginatedResponse<AspirationData>>(`/api/admin/aspirations${qs ? `?${qs}` : ''}`);
+  }
+
+  export interface AuditLogItem {
+    id: number;
+    action: string;
+    label_id: string;
+    actor_id: number | null;
+    actor_name: string;
+    actor_username: string | null;
+    ip_address: string | null;
+    created_at: string;
+  }
+
+  export interface AuditLogOptions {
+    actions: Array<{ key: string; label: string }>;
+    users: Array<{ id: number; name: string; username: string }>;
+  }
+
+  export async function getAuditLogOptions(): Promise<AuditLogOptions> {
+    return await apiClient<AuditLogOptions>('/api/admin/audit-logs/options');
+  }
+
+  export async function getAuditLogs(params: {
+    from?: string;
+    to?: string;
+    user_id?: string;
+    action?: string;
+    page?: number;
+  }): Promise<PaginatedResponse<AuditLogItem>> {
+    const query = new URLSearchParams();
+    if (params.from) query.set('from', params.from);
+    if (params.to) query.set('to', params.to);
+    if (params.user_id) query.set('user_id', params.user_id);
+    if (params.action) query.set('action', params.action);
+    if (params.page) query.set('page', String(params.page));
+    const qs = query.toString();
+    return await apiClient<PaginatedResponse<AuditLogItem>>(`/api/admin/audit-logs${qs ? `?${qs}` : ''}`);
+  }
+
+  export interface AuditLogDeletePayload {
+    mode: 'all' | 'older_than';
+    months?: number;
+    confirm: string;
+  }
+
+  export async function deleteAuditLogs(payload: AuditLogDeletePayload): Promise<{ deleted: number; message: string }> {
+    return await apiClient<{ deleted: number; message: string }>('/api/admin/audit-logs', {
+      method: 'DELETE',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  export interface AdminNotifications {
+    aspirations_new: number;
+    events_draft: number;
+    albums_draft: number;
+    finance_draft: number;
+    activity_unread: number;
+    total: number;
+  }
+
+  export async function getAdminNotifications(): Promise<AdminNotifications> {
+    return await apiClient<AdminNotifications>('/api/admin/notifications');
+  }
+
+  export async function markActivitySeen(): Promise<{ message: string }> {
+    return await apiClient<{ message: string }>('/api/admin/notifications/activity-seen', { method: 'POST' });
   }
 
   export async function getAdminAspirationStats(): Promise<AspirationStats> {

@@ -62,6 +62,26 @@ function formatIndonesianDate(isoString: string | null): string {
   }
 }
 
+function PresenceBadge({ online, lastSeen }: { online: boolean; lastSeen: string | null }) {
+  return online ? (
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border bg-[var(--success-surface)] text-[var(--success-text)] border-[var(--success-border)]">
+      <span className="relative flex h-2 w-2" aria-hidden="true">
+        <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--success)] opacity-60 motion-safe:animate-ping" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--success)]" />
+      </span>
+      Online
+    </span>
+  ) : (
+    <span
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border-hairline)]"
+      title={lastSeen ? `Terakhir aktif ${formatIndonesianDate(lastSeen)}` : 'Belum pernah aktif atau sudah keluar'}
+    >
+      <span className="h-2 w-2 rounded-full bg-[var(--text-faint)]" aria-hidden="true" />
+      Offline
+    </span>
+  )
+}
+
 export default function AdminUsersPage() {
   useDocumentTitle('Manajemen Akun Pengguna', true);
 
@@ -130,6 +150,15 @@ export default function AdminUsersPage() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  // Segarkan status online/offline tanpa menampilkan skeleton
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      getUsers().then((res) => setUsers(res.data)).catch(() => { });
+    }, 30000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     getUserOptions().then(setUserOptions).catch(() => setUserOptions(null));
@@ -458,7 +487,8 @@ export default function AdminUsersPage() {
                   <th scope="col" className="px-6 py-4">Nama Pengurus</th>
                   <th scope="col" className="px-6 py-4">Username</th>
                   <th scope="col" className="px-6 py-4">Peran</th>
-                  <th scope="col" className="px-6 py-4">Status</th>
+                  <th scope="col" className="px-6 py-4">Status Akun</th>
+                  <th scope="col" className="px-6 py-4">Kehadiran</th>
                   <th scope="col" className="px-6 py-4">Login Terakhir</th>
                   <th scope="col" className="px-6 py-4 text-right">Aksi</th>
                 </tr>
@@ -514,6 +544,9 @@ export default function AdminUsersPage() {
                             Nonaktif
                           </span>
                         )}
+                      </td>
+                      <td className="px-6 py-4">
+                        <PresenceBadge online={Boolean(u.is_online)} lastSeen={u.last_seen_at ?? null} />
                       </td>
                       <td className="px-6 py-4 text-xs text-[var(--text-muted)] tabular-nums">
                         {formatIndonesianDate(u.last_login_at)}
@@ -624,9 +657,10 @@ export default function AdminUsersPage() {
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] tabular-nums">
-                      Login: {formatIndonesianDate(u.last_login_at)}
-                    </span>
+                    <div className="flex flex-col items-end gap-1">
+                      <PresenceBadge online={Boolean(u.is_online)} lastSeen={u.last_seen_at ?? null} />
+                      <span className="text-[11px] tabular-nums">Login: {formatIndonesianDate(u.last_login_at)}</span>
+                    </div>
                   </div>
 
                   {/* Tombol Aksi Mobile (Target sentuh min 44px) */}

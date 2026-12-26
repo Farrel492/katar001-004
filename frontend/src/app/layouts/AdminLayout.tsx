@@ -16,11 +16,13 @@ import {
   ShieldCheck,
   Image as ImageIcon,
   KeyRound,
+  History,
 } from 'lucide-react'
 import { Badge, Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { AdminAuthProvider, useAdminAuth } from '@/features/admin/context/AdminAuthContext'
-import { getAdminAspirationStats, getPublicProfile, type OrganizationProfileData } from '@/lib/api'
+import { getPublicProfile, type OrganizationProfileData } from '@/lib/api'
+import { useAdminNotifications } from '@/features/admin/useAdminNotifications'
 import { getActiveLogoUrl, DEFAULT_LOGO_ALT } from '@/lib/branding'
 
 interface NavItem {
@@ -43,6 +45,7 @@ const ROUTE_TITLES: Array<{ prefix: string; title: string; exact?: boolean }> = 
   { prefix: '/admin/aspirasi', title: 'Aspirasi Warga' },
   { prefix: '/admin/keuangan', title: 'Keuangan' },
   { prefix: '/admin/pengguna', title: 'Manajemen Akun' },
+  { prefix: '/admin/log-aktivitas', title: 'Log Aktivitas' },
   { prefix: '/admin/ganti-sandi', title: 'Ganti Kata Sandi' },
 ]
 
@@ -59,7 +62,6 @@ function AdminLayoutContent() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
-  const [newAspirationsCount, setNewAspirationsCount] = useState<number>(0)
   const [profile, setProfile] = useState<OrganizationProfileData | null>(null)
 
   useEffect(() => {
@@ -81,20 +83,32 @@ function AdminLayoutContent() {
       .catch(() => { })
   }, [location.pathname])
 
-  useEffect(() => {
-    if (!currentUser || currentUser.must_change_password || !can('aspiration.manage')) return
-    let mounted = true
-    getAdminAspirationStats()
-      .then((stats) => {
-        if (mounted && stats) {
-          setNewAspirationsCount(stats.new || 0)
-        }
-      })
-      .catch(() => { })
-    return () => {
-      mounted = false
+  const { notifications } = useAdminNotifications(
+    Boolean(currentUser && !currentUser.must_change_password),
+    location.pathname,
+  )
+
+  const badgeFor = (to: string): { count: number; label: string } => {
+    switch (to) {
+      case '/admin/aspirasi': return { count: notifications.aspirations_new, label: 'aspirasi baru' }
+      case '/admin/agenda': return { count: notifications.events_draft, label: 'agenda masih draf' }
+      case '/admin/galeri': return { count: notifications.albums_draft, label: 'album masih draf' }
+      case '/admin/keuangan': return { count: notifications.finance_draft, label: 'transaksi draf belum terbit' }
+      case '/admin/log-aktivitas': return { count: notifications.activity_unread, label: 'aktivitas belum dilihat' }
+      default: return { count: 0, label: '' }
     }
-  }, [currentUser, location.pathname, can])
+  }
+  const totalBadges = ['/admin/aspirasi', '/admin/agenda', '/admin/galeri', '/admin/keuangan', '/admin/log-aktivitas']
+    .reduce((n, to) => n + badgeFor(to).count, 0)
+
+  // Judul tab menampilkan jumlah notifikasi agar tidak terlewat saat tab di latar belakang
+  useEffect(() => {
+    const clean = document.title.replace(/^\(\d+\)\s/, '')
+    document.title = totalBadges > 0 ? `(${totalBadges > 99 ? '99+' : totalBadges}) ${clean}` : clean
+    return () => {
+      document.title = document.title.replace(/^\(\d+\)\s/, '')
+    }
+  }, [totalBadges, location.pathname])
 
   // Tutup drawer saat pindah halaman
   useEffect(() => {
@@ -212,7 +226,10 @@ function AdminLayoutContent() {
       ? [
         {
           group: 'Sistem',
-          items: [{ to: '/admin/pengguna', label: 'Manajemen Akun', icon: ShieldCheck }],
+          items: [
+            { to: '/admin/pengguna', label: 'Manajemen Akun', icon: ShieldCheck },
+            { to: '/admin/log-aktivitas', label: 'Log Aktivitas', icon: History },
+          ],
         },
       ]
       : []),
@@ -222,7 +239,7 @@ function AdminLayoutContent() {
     },
   ]
 
-  const SHORT: Record<string, string> = { '/admin/pengguna': 'Akun' }
+  const SHORT: Record<string, string> = { '/admin/pengguna': 'Akun', '/admin/log-aktivitas': 'Log' }
   const fanItems: Array<NavItem & { short?: string }> = (
     isPasswordChangeRequired
       ? navGroups.flatMap((g) => g.items).filter((it) => it.to === '/admin/ganti-sandi')
@@ -348,10 +365,10 @@ function AdminLayoutContent() {
                       <>
                         <div className="relative shrink-0">
                           <Icon className="w-5 h-5 shrink-0" aria-hidden={true} />
-                          {compact && item.to === '/admin/aspirasi' && newAspirationsCount > 0 && (
+                          {compact && badgeFor(item.to).count > 0 && (
                             <span
-                              className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[var(--accent)] rounded-full ring-2 ring-[var(--bg-surface)]"
-                              title={`${newAspirationsCount} aspirasi baru`}
+                              className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[var(--danger)] rounded-full ring-2 ring-[var(--bg-surface)]"
+                              title={`${badgeFor(item.to).count} ${badgeFor(item.to).label}`}
                             />
                           )}
                         </div>
@@ -363,17 +380,18 @@ function AdminLayoutContent() {
                             >
                               {item.label}
                             </span>
-                            {item.to === '/admin/aspirasi' && newAspirationsCount > 0 && (
+                            {badgeFor(item.to).count > 0 && (
                               <span
                                 className={cn(
-                                  'px-2 py-0.5 text-[11px] font-bold rounded-[var(--radius-sm)] tabular-nums shrink-0',
+                                  'min-w-[22px] px-1.5 py-0.5 text-center text-[11px] font-bold rounded-full tabular-nums shrink-0',
                                   isActive
-                                    ? 'bg-black/15 text-[var(--primary-text)]'
-                                    : 'bg-[var(--warning-surface)] text-[var(--accent)] border border-[var(--warning-border)]',
+                                    ? 'bg-[var(--danger)] text-white'
+                                    : 'bg-[var(--danger)] text-white shadow-sm',
                                 )}
-                                title={`${newAspirationsCount} aspirasi berstatus baru`}
+                                title={`${badgeFor(item.to).count} ${badgeFor(item.to).label}`}
+                                aria-label={`${badgeFor(item.to).count} ${badgeFor(item.to).label}`}
                               >
-                                {newAspirationsCount}
+                                {badgeFor(item.to).count > 99 ? '99+' : badgeFor(item.to).count}
                               </span>
                             )}
                           </>
@@ -451,9 +469,9 @@ function AdminLayoutContent() {
                 )}
               >
                 <Icon className="w-5 h-5" aria-hidden={true} />
-                {item.to === '/admin/aspirasi' && newAspirationsCount > 0 && (
+                {badgeFor(item.to).count > 0 && (
                   <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--danger)] text-[10px] font-bold text-white flex items-center justify-center tabular-nums">
-                    {newAspirationsCount}
+                    {badgeFor(item.to).count > 99 ? '99+' : badgeFor(item.to).count}
                   </span>
                 )}
                 <span className={cn(pos.top ? 'bottom-full mb-1.5 left-1/2 -translate-x-1/2' : 'right-[56px]', 'absolute whitespace-nowrap rounded-full bg-[var(--bg-surface)] border border-[var(--border-strong)] px-2.5 py-1 text-xs font-bold text-[var(--text-main)] pointer-events-none')}>
@@ -473,8 +491,10 @@ function AdminLayoutContent() {
             <span className={cn('transition-transform duration-300 motion-reduce:transition-none', isMobileDrawerOpen && 'rotate-90')}>
               {isMobileDrawerOpen ? <X className="w-7 h-7" aria-hidden="true" /> : <Menu className="w-7 h-7" aria-hidden="true" />}
             </span>
-            {!isMobileDrawerOpen && newAspirationsCount > 0 && (
-              <span className="absolute top-0 right-0 w-4 h-4 rounded-full bg-[var(--danger)] ring-2 ring-[var(--bg-base)]" />
+            {!isMobileDrawerOpen && totalBadges > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[var(--danger)] text-[11px] font-bold text-white ring-2 ring-[var(--bg-base)] flex items-center justify-center tabular-nums">
+                {totalBadges > 99 ? '99+' : totalBadges}
+              </span>
             )}
           </button>
         </div>

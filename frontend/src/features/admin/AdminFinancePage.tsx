@@ -73,11 +73,6 @@ import { useAdminAuth } from './context/AdminAuthContext'
 import { FinanceToolsPanel } from './FinanceToolsPanel'
 import { CustomAccessCode } from './CustomAccessCode'
 
-const MONTH_FULL_NAMES = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-]
-
 const PROOF_ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const PROOF_MAX_BYTES = 2 * 1024 * 1024
 
@@ -96,21 +91,6 @@ function getCurrentJakartaMonthYear(): { year: string; month: string } {
   }
 }
 
-function getAdminYearOptions(): number[] {
-  const now = new Date()
-  const parts = new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    timeZone: 'Asia/Jakarta',
-  }).formatToParts(now)
-  const currentYear = Number(parts.find((p) => p.type === 'year')?.value || now.getFullYear())
-  const maxYear = currentYear + 10
-  const years: number[] = []
-  for (let y = maxYear; y >= 2020; y--) {
-    years.push(y)
-  }
-  return years
-}
-
 export default function AdminFinancePage() {
   const { can } = useAdminAuth()
   useDocumentTitle('Kelola Keuangan', true)
@@ -124,7 +104,6 @@ export default function AdminFinancePage() {
   const [totalItems, setTotalItems] = useState(0)
 
   // Filter & Pencarian (Tahun Dinamis: 2020..tahun berjalan + 10)
-  const adminYearOptions = getAdminYearOptions()
   const initialJakartaPeriod = getCurrentJakartaMonthYear()
   const [exportYear, setExportYear] = useState(initialJakartaPeriod.year)
   const [exportMonthYear, setExportMonthYear] = useState(initialJakartaPeriod.year)
@@ -987,14 +966,12 @@ export default function AdminFinancePage() {
                   {/* Ekspor Per Tahun */}
                   <div className="p-3.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end gap-3">
                     <div className="flex-1 min-w-0">
-                      <Select
+                      <DatePicker
                         label="Pilih Tahun"
+                        mode="year"
                         value={exportYear}
-                        onChange={(e) => setExportYear(e.target.value)}
-                        options={adminYearOptions.map((y) => ({
-                          value: String(y),
-                          label: `Tahun ${y}`,
-                        }))}
+                        minYear={2015}
+                        onChange={(v) => v && setExportYear(v)}
                       />
                     </div>
                     <Button
@@ -1012,24 +989,18 @@ export default function AdminFinancePage() {
 
                   {/* Ekspor Per Bulan */}
                   <div className="p-3.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end gap-3">
-                    <div className="flex-1 min-w-0 grid grid-cols-2 gap-2">
-                      <Select
+                    <div className="flex-1 min-w-0">
+                      <DatePicker
                         label="Pilih Bulan"
-                        value={exportMonthPart}
-                        onChange={(e) => setExportMonthPart(e.target.value)}
-                        options={MONTH_FULL_NAMES.map((name, idx) => ({
-                          value: String(idx + 1).padStart(2, '0'),
-                          label: name,
-                        }))}
-                      />
-                      <Select
-                        label="Tahun Bulan"
-                        value={exportMonthYear}
-                        onChange={(e) => setExportMonthYear(e.target.value)}
-                        options={adminYearOptions.map((y) => ({
-                          value: String(y),
-                          label: String(y),
-                        }))}
+                        mode="month"
+                        value={`${exportMonthYear}-${exportMonthPart}`}
+                        minYear={2015}
+                        onChange={(v) => {
+                          if (!v) return
+                          const [yy, mm] = v.split('-')
+                          setExportMonthYear(yy)
+                          setExportMonthPart(mm)
+                        }}
                       />
                     </div>
                     <Button
@@ -1067,39 +1038,31 @@ export default function AdminFinancePage() {
 
                       {/* Tahun Dinamis (2020..tahun berjalan + 10) */}
                       <div>
-                        <Select
-                          aria-label="Filter tahun transaksi"
+                        <DatePicker
+                          label="Tahun"
+                          mode="year"
                           value={filterYearPart}
-                          onChange={(e) => {
-                            const nextYear = e.target.value
-                            setFilterYearPart(nextYear)
-                            if (!nextYear) setFilterMonthPart('')
+                          clearable
+                          placeholder="Semua Tahun"
+                          minYear={2015}
+                          onChange={(v) => {
+                            setFilterYearPart(v)
+                            if (!v) setFilterMonthPart('')
                             setCurrentPage(1)
                           }}
-                          options={[
-                            { value: '', label: 'Semua Tahun' },
-                            ...adminYearOptions.map((y) => ({
-                              value: String(y),
-                              label: `Tahun ${y}`,
-                            })),
-                          ]}
                         />
                       </div>
 
                       {/* Bulan */}
                       <div>
-                        <Select
-                          aria-label="Filter bulan transaksi"
+                        <DatePicker
+                          label="Bulan"
+                          mode="monthOnly"
                           value={filterMonthPart}
                           disabled={!filterYearPart}
-                          onChange={(e) => { setFilterMonthPart(e.target.value); setCurrentPage(1); }}
-                          options={[
-                            { value: '', label: 'Semua Bulan' },
-                            ...MONTH_FULL_NAMES.map((name, idx) => ({
-                              value: String(idx + 1).padStart(2, '0'),
-                              label: name,
-                            })),
-                          ]}
+                          clearable
+                          placeholder="Semua Bulan"
+                          onChange={(v) => { setFilterMonthPart(v); setCurrentPage(1) }}
                         />
                       </div>
 

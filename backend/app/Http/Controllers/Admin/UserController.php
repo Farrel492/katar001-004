@@ -250,8 +250,9 @@ class UserController extends Controller
             $to['is_active'] = (bool) $validated['is_active'];
             $user->is_active = (bool) $validated['is_active'];
 
-            // Jika dinonaktifkan, hapus semua sesi akun tersebut
+            // Jika dinonaktifkan, hapus semua sesi akun tersebut dan kosongkan last_seen_at
             if (! (bool) $validated['is_active']) {
+                $user->last_seen_at = null;
                 $this->invalidateUserSessions($user->id);
             }
         }
@@ -301,6 +302,7 @@ class UserController extends Controller
 
         $user->password = Hash::make($newPassword);
         $user->must_change_password = true;
+        $user->last_seen_at = null;
         $user->save();
 
         // Hapus semua sesi & token aktif akun target
@@ -434,6 +436,8 @@ class UserController extends Controller
             'permissions' => $user->effectivePermissions(),
             'custom_permissions' => $user->permissions,
             'is_active' => (bool) $user->is_active,
+            'is_online' => $user->isOnline(),
+            'last_seen_at' => $user->last_seen_at?->toIso8601String(),
             'must_change_password' => (bool) $user->must_change_password,
             'last_login_at' => $user->last_login_at?->toIso8601String(),
             'created_at' => $user->created_at?->toIso8601String(),

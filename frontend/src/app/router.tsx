@@ -191,6 +191,19 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        path: 'log-aktivitas',
+        element: <RequireSuperadmin />,
+        children: [
+          {
+            index: true,
+            lazy: () =>
+              import('@/features/admin/AdminActivityLogPage').then((m) => ({
+                Component: m.default,
+              })),
+          },
+        ],
+      },
+      {
         path: 'ganti-sandi',
         lazy: () =>
           import('@/features/admin/AdminChangePasswordPage').then((m) => ({

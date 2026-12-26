@@ -11,6 +11,7 @@ use App\Models\FinanceTransaction;
 use App\Models\OrganizationDivision;
 use App\Models\OrganizationMember;
 use App\Models\User;
+use App\Support\AuditActionLabels;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -18,77 +19,6 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    private const ACTION_LABELS = [
-        'login_success' => 'Berhasil masuk',
-        'login_failed' => 'Gagal masuk',
-        'logout' => 'Keluar dari panel admin',
-        'password_changed' => 'Mengganti kata sandi',
-        'admin_login' => 'Masuk ke panel admin',
-        'admin_logout' => 'Keluar dari panel admin',
-        'admin_password_changed' => 'Mengubah kata sandi',
-        'profile_updated' => 'Memperbarui profil organisasi',
-        'logo_changed' => 'Mengubah logo organisasi',
-        'profile_logo_uploaded' => 'Mengunggah logo organisasi',
-        'profile_logo_deleted' => 'Menghapus logo organisasi',
-        'member_created' => 'Menambahkan anggota pengurus',
-        'member_updated' => 'Memperbarui data pengurus',
-        'member_deleted' => 'Menghapus anggota pengurus',
-        'member_reordered' => 'Mengatur ulang urutan pengurus',
-        'photo_changed' => 'Mengubah foto pengurus',
-        'photo_uploaded' => 'Mengunggah foto album',
-        'photo_deleted' => 'Menghapus foto album',
-        'photo_reordered' => 'Mengatur ulang urutan foto',
-        'division_created' => 'Menambahkan divisi organisasi',
-        'division_updated' => 'Memperbarui divisi organisasi',
-        'division_deleted' => 'Menghapus divisi organisasi',
-        'division_reordered' => 'Mengatur ulang urutan divisi',
-        'event_created' => 'Membuat agenda baru',
-        'event_updated' => 'Memperbarui agenda',
-        'event_deleted' => 'Menghapus agenda',
-        'event_published' => 'Menerbitkan agenda',
-        'event_unpublished' => 'Menarik agenda ke draf',
-        'event_cover_uploaded' => 'Mengunggah sampul agenda',
-        'event_cover_deleted' => 'Menghapus sampul agenda',
-        'album_created' => 'Membuat album galeri baru',
-        'album_updated' => 'Memperbarui album galeri',
-        'album_deleted' => 'Menghapus album galeri',
-        'album_published' => 'Menerbitkan album galeri',
-        'album_unpublished' => 'Menarik album ke draf',
-        'album_photos_uploaded' => 'Mengunggah foto ke album',
-        'album_photo_deleted' => 'Menghapus foto album',
-        'album_cover_set' => 'Mengatur sampul album',
-        'aspiration_updated' => 'Memperbarui status/tanggapan aspirasi',
-        'aspiration_status_changed' => 'Mengubah status aspirasi',
-        'aspiration_assigned' => 'Menugaskan aspirasi ke bidang',
-        'aspiration_published' => 'Menampilkan aspirasi ke publik',
-        'aspiration_unpublished' => 'Menyembunyikan aspirasi dari publik',
-        'aspiration_deleted' => 'Menghapus aspirasi',
-        'finance_setting_updated' => 'Mengatur saldo awal kas',
-        'finance_opening_changed' => 'Mengubah saldo awal kas',
-        'finance_public_mode_changed' => 'Mengubah mode tampilan keuangan publik',
-        'finance_access_code_changed' => 'Mengubah kode akses keuangan',
-        'finance_access_code_regenerated' => 'Membuat kode akses keuangan baru',
-        'finance_category_created' => 'Menambahkan kategori keuangan',
-        'finance_category_updated' => 'Memperbarui kategori keuangan',
-        'finance_category_deleted' => 'Menghapus kategori keuangan',
-        'finance_tx_created' => 'Mencatat transaksi kas',
-        'finance_tx_updated' => 'Memperbarui transaksi kas',
-        'finance_tx_deleted' => 'Menghapus transaksi kas',
-        'finance_tx_published' => 'Menerbitkan transaksi kas',
-        'finance_tx_unpublished' => 'Menarik transaksi ke draf',
-        'finance_tx_corrected' => 'Mencatat koreksi transaksi kas',
-        'finance_proof_uploaded' => 'Mengunggah bukti nota transaksi',
-        'finance_proof_deleted' => 'Menghapus bukti nota transaksi',
-        'finance_proof_changed' => 'Mengubah bukti nota transaksi',
-        'finance_exported' => 'Mengekspor laporan kas',
-        'finance_imported' => 'Mengimpor transaksi kas',
-        'user_created' => 'Membuat akun pengguna baru',
-        'user_created_cli' => 'Membuat akun lewat CLI',
-        'user_updated' => 'Memperbarui akun pengguna',
-        'user_password_reset' => 'Mereset kata sandi pengguna',
-        'user_deleted' => 'Menghapus akun pengguna',
-    ];
-
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -230,7 +160,7 @@ class DashboardController extends Controller
 
                     return [
                         'action' => $action,
-                        'label' => self::ACTION_LABELS[$action] ?? ucfirst(str_replace('_', ' ', $action)),
+                        'label' => AuditActionLabels::label($action),
                         'actor_name' => $row->actor_name ?? 'Sistem',
                         'created_at' => $row->created_at
                             ? Carbon::parse($row->created_at)->toIso8601String()
@@ -279,7 +209,7 @@ class DashboardController extends Controller
 
                 return [
                     'action' => $action,
-                    'label_id' => self::ACTION_LABELS[$action] ?? ucfirst(str_replace('_', ' ', $action)),
+                    'label_id' => AuditActionLabels::label($action),
                     'actor_name' => $row->actor_name ?? 'Sistem',
                     'created_at' => $row->created_at
                         ? Carbon::parse($row->created_at)->toIso8601String()

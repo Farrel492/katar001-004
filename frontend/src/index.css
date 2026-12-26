@@ -206,6 +206,15 @@ body {
     animation: c-sticker 1.5s cubic-bezier(.2,.8,.3,1) forwards; }
   .c-mascot-wave { transform-origin: 20% 85%; animation: c-wave 1.6s ease-in-out infinite; }
   .c-pop { animation: c-pop 320ms cubic-bezier(.2,1.2,.3,1) both; }
+  .c-flutter { transform-origin: 50% 0%; animation: c-flutter 2.2s ease-in-out infinite; }
+  .c-flap { transform-origin: 0% 50%; animation: c-flap 1.8s ease-in-out infinite; }
+  .c-climb { animation: c-climb 2.4s ease-in-out infinite; }
+  .c-tug { animation: c-tug 2.6s ease-in-out infinite; }
+  .c-hop { transform-origin: 50% 100%; animation: c-hop .7s ease-in-out infinite; }
+  .c-dash { animation: c-dash 4.2s linear infinite; }
+  .c-drip { animation: c-drip 1.8s ease-in infinite; }
+  .c-float { animation: c-float 5s ease-in-out infinite; }
+  .c-cheer { transform-origin: 50% 100%; animation: c-cheer 1s ease-in-out infinite; }
 
   @keyframes c-bounce { 0%,100%{transform:translateY(0) scale(1,1)} 30%{transform:translateY(-12px) scale(.96,1.05)} 55%{transform:translateY(0) scale(1.05,.94)} 75%{transform:translateY(-4px)} }
   @keyframes c-sway { 0%,100%{transform:rotate(-3.5deg)} 50%{transform:rotate(3.5deg)} }
@@ -223,10 +232,19 @@ body {
   @keyframes c-speak { 0%,12%{transform:scale(0);opacity:0} 20%,44%{transform:scale(1);opacity:1} 54%,100%{transform:scale(0);opacity:0} }
   @keyframes c-paper { 0%{transform:translateY(-34px) rotate(-12deg);opacity:0} 15%{opacity:1} 70%{transform:translateY(0) rotate(6deg);opacity:1} 100%{transform:translateY(8px);opacity:0} }
   @keyframes c-sticker { 0%{transform:translate(-50%,-50%) scale(.2) rotate(-18deg);opacity:0} 30%{transform:translate(-50%,-90%) scale(1.15) rotate(6deg);opacity:1} 100%{transform:translate(-50%,-190%) scale(.9) rotate(-8deg);opacity:0} }
+  @keyframes c-flutter { 0%,100%{transform:rotate(-7deg)} 50%{transform:rotate(7deg)} }
+  @keyframes c-flap { 0%,100%{transform:scaleX(1) skewY(0)} 50%{transform:scaleX(.86) skewY(-4deg)} }
+  @keyframes c-climb { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+  @keyframes c-tug { 0%,100%{transform:translateX(-16px)} 50%{transform:translateX(16px)} }
+  @keyframes c-hop { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-16px) rotate(4deg)} }
+  @keyframes c-dash { 0%{transform:translateX(0);opacity:1} 86%{transform:translateX(120px);opacity:1} 100%{transform:translateX(130px);opacity:0} }
+  @keyframes c-drip { 0%{transform:translateY(0) scale(.6);opacity:0} 20%{opacity:1;transform:translateY(0) scale(1)} 100%{transform:translateY(26px) scale(.9);opacity:0} }
+  @keyframes c-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  @keyframes c-cheer { 0%,100%{transform:translateY(0)} 40%{transform:translateY(-10px)} }
   @keyframes c-pop { from{transform:scale(.6) translateY(8px);opacity:0} to{transform:none;opacity:1} }
 }
 @media (prefers-reduced-motion: reduce) {
-  .c-bounce,.c-bounce-fast,.c-sway,.c-swing,.c-wave,.c-cloud,.c-cloud-slow,.c-sun,.c-blink,.c-twinkle,.c-ball,.c-fly,.c-wing,.c-note,.c-lantern,.c-paper,.c-mascot-wave { animation: none !important; }
+  .c-bounce,.c-bounce-fast,.c-sway,.c-swing,.c-wave,.c-cloud,.c-cloud-slow,.c-sun,.c-blink,.c-twinkle,.c-ball,.c-fly,.c-wing,.c-note,.c-lantern,.c-paper,.c-mascot-wave,.c-flutter,.c-flap,.c-climb,.c-tug,.c-hop,.c-dash,.c-drip,.c-float,.c-cheer { animation: none !important; }
   .c-speak { animation: none !important; transform: scale(1); opacity: 1; }
 }
 

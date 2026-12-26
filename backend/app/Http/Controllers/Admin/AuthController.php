@@ -42,8 +42,10 @@ class AuthController extends Controller
         // Regenerate session to prevent fixation
         $request->session()->regenerate();
 
-        // Update last_login_at
-        $user->last_login_at = now();
+        // Update last_login_at & last_seen_at
+        $now = now();
+        $user->last_login_at = $now;
+        $user->last_seen_at = $now;
         $user->save();
 
         // Log audit login_success
@@ -64,6 +66,9 @@ class AuthController extends Controller
                 }
             }
             AuditLogger::log($request->user(), 'logout', $request);
+            User::withoutTimestamps(function () use ($request): void {
+                User::whereKey($request->user()->id)->update(['last_seen_at' => null]);
+            });
         }
 
         Auth::guard('web')->logout();

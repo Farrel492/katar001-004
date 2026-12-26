@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Download, FileSpreadsheet, FileText, Upload, CheckCircle2, AlertTriangle, Copy as CopyIcon } from 'lucide-react'
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, FilterChips, Select } from '@/components/ui'
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DatePicker, FilterChips } from '@/components/ui'
 import { formatRupiah } from '@/lib/format'
 import {
   ApiError,
@@ -12,31 +12,16 @@ import {
   type FinanceImportPreview,
 } from '@/lib/api'
 
-const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
-
 type Toaster = (message: string, type?: 'success' | 'error' | 'info') => void
 
 function errMsg(e: unknown, fallback: string) {
   return e instanceof ApiError ? e.message : fallback
 }
 
-function MonthPicker({ label, value, onChange, years }: { label: string; value: string; onChange: (v: string) => void; years: number[] }) {
-  const [y, m] = value.split('-')
-  return (
-    <div className="grid grid-cols-2 gap-2">
-      <Select label={`${label} (bulan)`} value={m} onChange={(e) => onChange(`${y}-${e.target.value}`)}
-        options={MONTHS.map((n, i) => ({ value: String(i + 1).padStart(2, '0'), label: n }))} />
-      <Select label={`${label} (tahun)`} value={y} onChange={(e) => onChange(`${e.target.value}-${m}`)}
-        options={years.map((yy) => ({ value: String(yy), label: String(yy) }))} />
-    </div>
-  )
-}
-
 /** Ekspor rentang bulan (Excel/PDF) dan impor Excel dengan pratinjau; impor hanya menghasilkan draf. */
 export function FinanceToolsPanel({ canImport, showToast, onImported }: { canImport: boolean; showToast: Toaster; onImported: () => void }) {
   const now = new Date()
   const thisYear = now.getFullYear()
-  const years = useMemo(() => Array.from({ length: 6 }, (_, i) => thisYear - 4 + i), [thisYear])
   const currentMonth = String(now.getMonth() + 1).padStart(2, '0')
 
   const [preset, setPreset] = useState<'q1' | 'q2' | 'q3' | 'q4' | 'custom'>('custom')
@@ -138,12 +123,11 @@ export function FinanceToolsPanel({ canImport, showToast, onImported }: { canImp
           />
           {preset === 'custom' ? (
             <div className="grid grid-cols-1 gap-3">
-              <MonthPicker label="Dari" value={from} onChange={setFrom} years={years} />
-              <MonthPicker label="Sampai" value={to} onChange={setTo} years={years} />
+              <DatePicker label="Dari bulan" mode="month" minYear={2015} value={from} onChange={(v) => v && setFrom(v)} />
+              <DatePicker label="Sampai bulan" mode="month" minYear={2015} value={to} onChange={(v) => v && setTo(v)} />
             </div>
           ) : (
-            <Select label="Tahun" value={presetYear} onChange={(e) => setPresetYear(e.target.value)}
-              options={years.map((y) => ({ value: String(y), label: String(y) }))} />
+            <DatePicker label="Tahun" mode="year" minYear={2015} value={presetYear} onChange={(v) => v && setPresetYear(v)} />
           )}
           <p className={rangeInvalid ? 'text-xs text-[var(--danger-text)]' : 'text-xs text-[var(--text-muted)]'} role={rangeInvalid ? 'alert' : undefined}>
             {rangeInvalid ? 'Bulan awal tidak boleh setelah bulan akhir.' : `Rentang: ${range.from} s.d. ${range.to}`}

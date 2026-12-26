@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DivisionController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\AlbumController;
 use App\Http\Controllers\Admin\MemberController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Middleware\FinanceNoStoreHeaders;
@@ -72,8 +74,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->middleware('throttle:admin-login')
         ->name('login');
 
-    Route::middleware(['auth:sanctum', 'admin.active', 'admin.password_change'])->group(function () {
+    Route::middleware(['auth:sanctum', 'admin.active', 'admin.password_change', 'track.last_seen'])->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('notifications', [NotificationController::class, 'index'])
+            ->middleware('throttle:120,1')
+            ->name('notifications.index');
+        Route::post('notifications/activity-seen', [NotificationController::class, 'markActivitySeen'])
+            ->middleware('can:manage-users')
+            ->name('notifications.activitySeen');
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('me', [AuthController::class, 'me'])->name('me');
         Route::put('me/password', [AuthController::class, 'changePassword'])
@@ -215,6 +223,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::patch('{user}', [UserController::class, 'update'])->name('update');
             Route::post('{user}/reset-password', [UserController::class, 'resetPassword'])->name('resetPassword');
             Route::delete('{user}', [UserController::class, 'destroy'])->name('destroy');
+        });
+
+        // Log Aktivitas Audit (Hanya Superadmin Aktif)
+        Route::middleware('can:manage-users')->prefix('audit-logs')->name('auditLogs.')->group(function () {
+            Route::get('options', [AuditLogController::class, 'options'])->name('options');
+            Route::get('', [AuditLogController::class, 'index'])->name('index');
+            Route::delete('', [AuditLogController::class, 'purge'])
+                ->middleware('throttle:5,1')
+                ->name('purge');
         });
     });
 });

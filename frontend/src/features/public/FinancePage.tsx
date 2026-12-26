@@ -21,6 +21,7 @@ import {
   EmptyState,
   ErrorState,
   Listbox,
+  DatePicker,
   FilterChips,
   Reveal,
   SectionLabel,
@@ -473,11 +474,13 @@ export default function FinancePage() {
             </Button>
 
             {/* Pilihan Tahun */}
-            <Listbox
+            <DatePicker
               label="Tahun grafik"
+              mode="year"
               value={String(selectedYear)}
-              onChange={(v) => setSelectedYear(Number(v))}
-              options={availableYears.map((y) => ({ value: String(y), label: `Tahun ${y}` }))}
+              minYear={Math.min(...availableYears)}
+              maxYear={Math.max(...availableYears)}
+              onChange={(v) => v && setSelectedYear(Number(v))}
               className="min-w-[10rem]"
             />
           </div>
@@ -673,25 +676,28 @@ export default function FinancePage() {
               <CardContent className="p-4">
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <Listbox
+                    <DatePicker
                       label="Bulan"
+                      mode="monthOnly"
                       value={filterMonthPart}
                       disabled={!filterYearPart}
+                      clearable
+                      placeholder="Semua Bulan"
                       onChange={(v) => { setFilterMonthPart(v); setCurrentPage(1) }}
-                      options={[
-                        { value: '', label: 'Semua Bulan' },
-                        ...MONTH_FULL_NAMES.map((name, idx) => ({ value: String(idx + 1).padStart(2, '0'), label: name })),
-                      ]}
                     />
-                    <Listbox
+                    <DatePicker
                       label="Tahun"
+                      mode="year"
                       value={filterYearPart}
+                      clearable
+                      placeholder="Semua Tahun"
+                      minYear={Math.min(...availableYears)}
+                      maxYear={Math.max(...availableYears)}
                       onChange={(v) => {
                         setFilterYearPart(v)
                         if (!v) setFilterMonthPart('')
                         setCurrentPage(1)
                       }}
-                      options={[{ value: '', label: 'Semua Tahun' }, ...availableYears.map((y) => ({ value: String(y), label: String(y) }))]}
                     />
                     <Listbox
                       label="Kategori"
